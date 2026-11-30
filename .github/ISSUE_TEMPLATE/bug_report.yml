@@ -1,0 +1,84 @@
+name: Bug 反馈 / Bug report
+description: 报告崩溃、功能异常、数据丢失或显示问题 / Report a reproducible problem.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈 GTNH-HN 的问题。可使用中文或英文填写；不确定的项目写“不清楚 / Unknown”即可。
+        Please describe what happened and how to reproduce it. Chinese and English are both welcome.
+  - type: input
+    id: hn_version
+    attributes:
+      label: HN 版本 / HN version
+      description: 填写完整 JAR 文件名；预览版请附提交号（如有）。 / Full JAR filename; commit if using a preview build.
+      placeholder: gtnh-hn-0.4.4-alpha-GTNH-2.9.1.jar
+    validations:
+      required: true
+  - type: input
+    id: pack_version
+    attributes:
+      label: GTNH 版本 / GTNH version
+      placeholder: 2.9.1
+    validations:
+      required: true
+  - type: dropdown
+    id: feature
+    attributes:
+      label: 涉及功能 / Affected feature
+      options:
+        - 高级结构终端 / Advanced Structure Terminal
+        - AE 下单、发配、P2P 或卡片 / AE planning, dispatch, P2P or cards
+        - 集成样板、自动命名 / Integrated patterns or automatic renaming
+        - 二合一总线、仓室或存储总线 / Dual buses, hatches or storage buses
+        - ME 元件聚合存储器 / ME Cell Aggregation Storage
+        - 聚变、等离子锻炉功率控制 / Fusion or plasma forge power control
+        - 无线线缆 / Wireless Cable
+        - 传送门 / Portal
+        - BC 范围设置 / BuildCraft ranges
+        - 更新检查、安装或兼容 / Updater, installation or compatibility
+        - 其他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 游戏环境 / Environment
+      options:
+        - 单人游戏 / Single player
+        - 多人服务器 / Dedicated server
+        - 局域网联机 / LAN
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 最小复现步骤 / Steps to reproduce
+      description: 写明机器、仓室、卡片、模式和接线方式。与 AE 有关时请说明样板位置、输入输出及子网结构。
+      placeholder: |
+        1. 放置…… / Place …
+        2. 设置…… / Configure …
+        3. 下单或操作…… / Request or interact …
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: 预期与实际表现 / Expected and actual behavior
+      placeholder: |
+        预期 / Expected:
+        实际 / Actual:
+        是否稳定复现、是否重启后恢复 / Frequency and whether restarting helps:
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 日志、截图或录像 / Logs, screenshots or video
+      description: 可拖入文件。崩溃请附 crash-reports；其他异常请附 logs/fml-client-latest.log 或服务端日志。文字报错请尽量提供原文。
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: 补充环境 / Additional environment details
+      description: Java 版本、系统、额外模组和修改的 HN 配置；显示问题请附材质包、光影及 Angelica 设置。

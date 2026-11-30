@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 中文使用手册 / Chinese guide
+    url: https://github.com/arturia-Xayah/gtnh-hn/blob/main/docs/wiki/README.md
+    about: 查看各功能的使用方式、限制与配置。
+  - name: English guide
+    url: https://github.com/arturia-Xayah/gtnh-hn/blob/main/docs/wiki/README.en.md
+    about: Read feature guides, limitations and configuration instructions.

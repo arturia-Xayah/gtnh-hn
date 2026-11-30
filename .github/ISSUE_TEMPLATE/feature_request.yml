@@ -1,0 +1,32 @@
+name: 功能建议 / Feature request
+description: 提出新功能、便利性改进或现有功能调整 / Suggest an improvement.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: 请先描述要解决的问题，再描述你希望的操作方式。可使用中文或英文。 / Start with the problem, then describe your preferred behavior.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题 / Problem or use case
+      description: 当前需要怎样操作？哪里麻烦或容易出错？ / What is difficult or error-prone today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望实现什么 / Proposed behavior
+      description: 可以举例说明界面、输入输出、模式或配置。 / Examples of UI, inputs, outputs or settings help.
+    validations:
+      required: true
+  - type: textarea
+    id: balance
+    attributes:
+      label: 解锁阶段、成本与原版行为 / Progression, cost and vanilla behavior
+      description: 如有想法，说明配方、耗电、容量、默认开关，以及是否改变原版限制。 / Optional thoughts on recipes, cost, limits and defaults.
+  - type: textarea
+    id: reference
+    attributes:
+      label: 参考与替代方案 / References and alternatives
+      description: 如参考其他模组，请附项目链接、版本或截图，并注明希望借鉴哪些部分。 / Link the mod/version or screenshots and explain the relevant behavior.
