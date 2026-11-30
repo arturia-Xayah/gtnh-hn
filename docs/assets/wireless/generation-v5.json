@@ -1,0 +1,36 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-30",
+  "prompts": [
+    {
+      "key": "output",
+      "refs": [
+        "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_output.png"
+      ],
+      "prompt": "Edit target: the attached approved 32x32 Minecraft machine OUTPUT face. Make a strict recolor-only edit: preserve the EXACT layout, pixel positions, border, navy background, four outward diagonal arrows, central ring and central dot. Change ONLY the currently light cyan ARROWS and CENTRAL DOT to subdued pale warm gold / ivory amber. Keep the surrounding ring cyan and the casing blue-gray unchanged. Gold must be low saturation and moderately bright, not orange neon. No new detail, no new borders, no geometry changes, no symbols, no texture noise, no glow. Return only this single square flat tile, full bleed, fully opaque; faithfully enlarge the original pixel grid with crisp square pixel edges. This is an edit, do not redesign or reinterpret the object. Maintain exactly a 32x32 logical pixel grid, all outside pixels invariant."
+    },
+    {
+      "key": "side",
+      "refs": [
+        "src/main/resources/assets/structureterminal/textures/blocks/projector_side.png",
+        "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_input.png"
+      ],
+      "prompt": "Create ONE new square flat 32x32 logical-pixel Minecraft machine SIDE texture for the same machine family as both references. Retain their muted blue-gray casing, thin pale blue rectangular stepped border, dark navy panel recess and restrained cyan lines. The new side must look different from the portal projector reference 1, which has a screen-like double horizontal mark. Instead make a practical horizontal, vertically MIRROR-SYMMETRIC mechanical panel: one central dark horizontal recess across middle, paired broad blue-gray inset panels above and below, two short thin cyan trace segments on each side of the middle, geometrically balanced. Every pixel row above the center should correspond to a mirrored row below, including frame and highlights. Simple purposeful pixel clusters with 32x32 logical resolution. No screen, no text, no arrows, no central circle, no glowing reactor, no purple, no orange, no noise, no perspective, no decoration copied from front. Same outline thickness and same color palette as references, no extra outer margin, fully opaque edge to edge. It will be used identically on side and top, so must read well in either orientation. Return one tile only."
+    },
+    {
+      "key": "back",
+      "refs": [
+        "src/main/resources/assets/structureterminal/textures/blocks/projector_top.png"
+      ],
+      "prompt": "Edit the attached 32x32 logical-pixel Minecraft portal-projector top texture into a BACK face for the same device family. KEEP the outer square blue-gray housing/frame axis-aligned and the palette, pixel density and center location the same. Rotate the INNER cyan concentric circular emitter motif and its FOUR radial tabs by 45 degrees: tabs point toward NE, SE, SW, NW rather than N E S W. Keep the rings circular/octagonal rather than replacing the whole center with a diamond. The center stays a small cyan disk, surrounded by the existing navy recess and stepped cyan rings. Exactly four diagonal tabs. Outer border NOT rotated. Native clean pixel art faithful to the reference, 32x32 logical grid, limited flat colors, no gradients/no glow/no perspective/no text/no additional details. Return ONLY one square fully opaque flat block face, no margin."
+    }
+  ],
+  "outputCorrectionPrompt": "Perform ONLY a color replacement on this exact attached pixel-art image. It is an enlarged 32x32 pixel grid; preserve every single shape, pixel block boundary, position, dimension, flat fill, frame and background exactly. Change the FOUR PALE CYAN DIAGONAL OUTWARD ARROWS to pale low-saturation warm gold (#E3CE95), and the small central bright cyan DOT to a slightly darker muted golden color (#C9AC67). Leave the central circular ring cyan. Everything else unchanged, no redrawing, no extra outlines, no lighting, no gradients, no smoothing, no added detail. Identical image except these arrow and center-dot color substitutions. Keep exact square framing and original 32x32 grid (each logical pixel uniformly enlarged).",
+  "unchangedInput": "wireless_cable_input.png from v4",
+  "selectedMasters": [
+    "output-v5.png",
+    "side-v5.png",
+    "back-v5.png"
+  ],
+  "preparation": "Java ImageIO nearest-neighbor preparation at 32x32. Four runtime textures: input, output, side, back. Top and bottom use the side icon; back is opposite the block's configured active face."
+}

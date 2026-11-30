@@ -9,13 +9,13 @@
 有序工作台配方，一次产出两个方块。
 
 ```text
-不锈钢板  IV电路    不锈钢板
-GT EU P2P 末影之眼  GT EU P2P
-不锈钢板  IV电路    不锈钢板
+致密能量单元  普通ME P2P  致密能量单元
+普通ME P2P   ME控制器   普通ME P2P
+致密能量单元  普通ME P2P  致密能量单元
 ```
 
 1. 将一个方块放在电源旁，另一个放在机器或电缆旁。只有正面有效，用扳手调整朝向。
-2. 右键打开界面，分别选择输入、输出模式。正面蓝色为输入，橙色为输出；沿用 GT 像素外壳和能源口图案。
+2. 右键打开界面，分别选择输入、输出模式。正面青蓝箭头向内为输入，浅金箭头向外为输出；沿用传送门主机的蓝灰风格。侧面、顶面和底面共用上下对称面板，横条沿端口前后方向对齐，背面为带斜向连接的圆环；背面始终位于有效面的相反方向。
 3. 选择“队伍频道”或“私人频道”。输入名称并新建，在列表选中频道后点击“加入所选频道”。所有输出加入相同域的同一频道。
 4. 频道列表可上下滚动，悬停查看输入、输出及已加载输出数量；状态提示可悬停查看全文。
 
@@ -42,9 +42,9 @@ GT EU P2P 末影之眼  GT EU P2P
 
 ## English
 
-The Wireless Cable forwards ordinary GT EU without an AE grid. Only its front connects: cyan input, amber output. Rotate it with a wrench. Both endpoints and adjacent devices must be loaded; there is no energy buffer that bridges a real outage.
+The Wireless Cable forwards ordinary GT EU without an AE grid. Only its front connects: cyan inward arrows for input and pale gold outward arrows for output. The blue-gray casing matches the Portal Projector family. Side, top and bottom share a vertically symmetric panel with stripes aligned along the port axis; a circular motif with diagonal tabs marks the back, always opposite the active face. Rotate it with a wrench. Both endpoints and adjacent devices must be loaded; there is no energy buffer that bridges a real outage.
 
-Craft two using two GT EU P2P tunnels, an Eye of Ender, two IV circuits and four stainless steel plates in the grid above. Right-click, choose Input/Output, select Team or Private, create a named channel, then select it and Join. Scroll the list and hover entries/status for details.
+Craft two using one ME Controller, four ordinary ME P2P tunnels and four Dense Energy Cells in the grid above. Right-click, choose Input/Output, select Team or Private, create a named channel, then select it and Join. Scroll the list and hover entries/status for details.
 
 Names accept 1–32 Chinese characters, ASCII letters, digits and underscores, case-sensitive. Domains are isolated; up to 256 channels per domain. A channel has one active input and multiple outputs. Later inputs show a red `!` and cannot transmit. Unloading the first input retains its reservation; removing it promotes the oldest waiting input. Outputs are tried in join order, not evenly balanced.
 

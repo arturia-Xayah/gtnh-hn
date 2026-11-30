@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## 0.4.4-gamma — GTNH 2.9.1 · 2026-11-30
+
+### 中文
+
+- 无线线缆更换为与传送门主机同系的 32×32 蓝灰材质。输入端使用青蓝箭头与圆心，输出端使用浅金色；侧面、顶面与底面共用对称面板，横条统一沿端口前后方向延伸，背面使用独立圆环纹样。物品图标与世界内方块同步更新，贴图方向跟随端口朝向。
+- 无线线缆配方改为中央 1 个 ME 控制器、四边 4 个普通 ME P2P、四角 4 个致密能量单元，一次产出 2 个。
+- 更新检查器支持 gamma 版本，排序为 alpha → beta → gamma → rc → 正式版，并保持 GTNH 版本匹配与预发布筛选。
+- **升级提示：旧版更新检查器不识别 gamma 后缀，本次请手动下载 JAR，替换旧版；客户端与服务器使用相同版本。**
+
+### English
+
+- Wireless Cables now use 32×32 blue-gray textures matching the Portal Projector family. Cyan arrows and core mark the input; pale gold marks the output. Symmetric side/top/bottom panels have stripes aligned along the port axis, with a separate circular back face. Inventory and world rendering use the new textures and follow port orientation.
+- The recipe now uses one ME Controller in the center, four ordinary ME P2P tunnels on the edges, and four Dense Energy Cells in the corners; output remains two.
+- The updater recognizes gamma versions in the order alpha → beta → gamma → rc → stable, preserving GTNH compatibility and prerelease filtering.
+- **Upgrade note: older updaters do not recognize the gamma suffix. Download this JAR manually and replace the previous version on both client and server.**
+
 ## 0.4.4-beta — GTNH 2.9.1 · 2026-11-30
 
 ### 中文

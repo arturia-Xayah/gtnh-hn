@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -23,8 +24,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import dev.structureterminal.StructureTerminal;
-import gregtech.api.enums.Materials;
-import gregtech.api.enums.OrePrefixes;
 
 public final class WirelessBlock extends BlockContainer {
 
@@ -34,6 +33,8 @@ public final class WirelessBlock extends BlockContainer {
     public IIcon inputIcon;
     @SideOnly(Side.CLIENT)
     public IIcon outputIcon;
+    @SideOnly(Side.CLIENT)
+    public IIcon backIcon;
 
     private WirelessBlock() {
         super(Material.iron);
@@ -55,24 +56,30 @@ public final class WirelessBlock extends BlockContainer {
         GameRegistry.addRecipe(
             new ShapedOreRecipe(
                 new ItemStack(INSTANCE, 2),
+                "EPE",
                 "PCP",
-                "TET",
-                "PCP",
-                'P',
-                OrePrefixes.plate.get(Materials.StainlessSteel)
-                    .toString(),
+                "EPE",
                 'C',
-                OrePrefixes.circuit.get(Materials.IV)
-                    .toString(),
-                'T',
+                AEApi.instance()
+                    .definitions()
+                    .blocks()
+                    .controller()
+                    .maybeStack(1)
+                    .get(),
+                'P',
                 AEApi.instance()
                     .definitions()
                     .parts()
-                    .p2PTunnelGregtech()
+                    .p2PTunnelME()
                     .maybeStack(1)
                     .get(),
                 'E',
-                net.minecraft.init.Items.ender_eye));
+                AEApi.instance()
+                    .definitions()
+                    .blocks()
+                    .energyCellDense()
+                    .maybeStack(1)
+                    .get()));
     }
 
     @Override
@@ -133,9 +140,27 @@ public final class WirelessBlock extends BlockContainer {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister atlas) {
-        blockIcon = atlas.registerIcon("gregtech:iconsets/MACHINE_IV_SIDE");
-        inputIcon = atlas.registerIcon("gregtech:iconsets/OVERLAY_ENERGY_IN_MULTI_4A_IV");
-        outputIcon = atlas.registerIcon("gregtech:iconsets/OVERLAY_ENERGY_OUT_MULTI_4A_IV");
+        blockIcon = atlas.registerIcon("structureterminal:wireless_cable_side");
+        inputIcon = atlas.registerIcon("structureterminal:wireless_cable_input");
+        outputIcon = atlas.registerIcon("structureterminal:wireless_cable_output");
+        backIcon = atlas.registerIcon("structureterminal:wireless_cable_back");
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(int side, int meta) {
+        return side == 3 ? inputIcon : side == 2 ? backIcon : blockIcon;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(IBlockAccess world, int x, int y, int z, int side) {
+        TileEntity tile = world.getTileEntity(x, y, z);
+        if (!(tile instanceof WirelessTile)) return getIcon(side, 0);
+        WirelessTile cable = (WirelessTile) tile;
+        if (side == cable.front.ordinal()) return cable.input ? inputIcon : outputIcon;
+        return side == cable.front.getOpposite()
+            .ordinal() ? backIcon : blockIcon;
     }
 
     public static final class Item extends ItemBlock {

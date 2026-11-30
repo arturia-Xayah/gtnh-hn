@@ -29,12 +29,28 @@ public class ReleaseCatalogTest {
 
     @Test
     public void semanticOrderingIncludesStagesAndNumericalParts() {
-        String[] ordered = { "0.3.2-alpha", "0.3.2-alpha.2", "0.3.2-alpha.10", "0.3.2-beta", "0.3.2-rc.1", "0.3.2",
-            "0.3.10", "0.10.0", "1.0.0" };
+        String[] ordered = { "0.3.2-alpha", "0.3.2-alpha.2", "0.3.2-alpha.10", "0.3.2-beta", "0.3.2-gamma",
+            "0.3.2-gamma.2", "0.3.2-gamma.10", "0.3.2-rc.1", "0.3.2", "0.3.10", "0.10.0", "1.0.0" };
         for (int i = 1; i < ordered.length; i++) assertTrue(ReleaseCatalog.compare(ordered[i - 1], ordered[i]) < 0);
         assertEquals(0, ReleaseCatalog.compare("0.3.2-alpha", "0.3.2-alpha.0"));
         assertFalse(ReleaseCatalog.validVersion("../../file"));
         assertFalse(ReleaseCatalog.validVersion("1.0.0+unknown"));
+    }
+
+    @Test
+    public void gammaIsPreviewAndCanUpgradeToRcOrStable() throws Exception {
+        String gamma = release("0.4.4-gamma", "2.9.1", true);
+        assertEquals("0.4.4-gamma", ReleaseCatalog.select(gamma, "0.4.4-beta", "2.9.1", true, null).version);
+        assertNull(ReleaseCatalog.select(gamma, "0.4.4-beta", "2.9.1", false, null));
+        assertNull(ReleaseCatalog.select(gamma, "0.4.4-beta", "2.9.0", true, null));
+        assertEquals("0.4.4-gamma", ReleaseCatalog.select(gamma, "0.4.4-beta", "2.9.1", false, "0.4.4-gamma").version);
+        assertNull(ReleaseCatalog.select(gamma, "0.4.4-gamma", "2.9.1", true, null));
+        assertEquals(
+            "0.4.4-rc",
+            ReleaseCatalog.select(release("0.4.4-rc", "2.9.1", true), "0.4.4-gamma", "2.9.1", true, null).version);
+        assertEquals(
+            "0.4.4",
+            ReleaseCatalog.select(release("0.4.4", "2.9.1", false), "0.4.4-gamma", "2.9.1", false, null).version);
     }
 
     @Test

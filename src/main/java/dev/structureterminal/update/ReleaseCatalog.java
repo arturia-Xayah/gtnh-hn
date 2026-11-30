@@ -19,7 +19,7 @@ public final class ReleaseCatalog {
     public static final String WEB = "https://github.com/" + REPOSITORY + "/releases";
     public static final long MAX_JAR = 32L * 1024 * 1024;
     private static final Pattern VERSION = Pattern
-        .compile("(\\d+)\\.(\\d+)\\.(\\d+)(?:-(alpha|beta|rc)(?:[.-](\\d+))?)?");
+        .compile("(\\d+)\\.(\\d+)\\.(\\d+)(?:-(alpha|beta|gamma|rc)(?:[.-](\\d+))?)?");
     private static final Pattern PACK = Pattern.compile(
         "(?:^|[^0-9.])(2\\.\\d+\\.\\d+(?:-(?:RC|Beta|Alpha)-?\\d+)?)(?:$|[^A-Za-z0-9.-])",
         Pattern.CASE_INSENSITIVE);
@@ -46,7 +46,7 @@ public final class ReleaseCatalog {
     }
 
     private static int stage(String s) {
-        return s == null ? 3 : "rc".equals(s) ? 2 : "beta".equals(s) ? 1 : 0;
+        return s == null ? 4 : "rc".equals(s) ? 3 : "gamma".equals(s) ? 2 : "beta".equals(s) ? 1 : 0;
     }
 
     public static String packVersion(String text) {

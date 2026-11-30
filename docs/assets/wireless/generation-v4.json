@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-30",
+  "prompt": "Use case: precise-object-edit. Asset type: Minecraft 32x32 pixel-art machine face texture sheet. These TWO source images are the ACTUAL existing portal projector textures in the user's mod: reference 1 is its side face, reference 2 is its top face. Their colors, pixel density, panel border widths and simple industrial sci-fi character are the mandatory target. Create a square exact 2-by-2 atlas of four equally sized tiles, fully opaque and edge-to-edge without margins or separators or captions. TOP LEFT: new wireless energy INPUT face. TOP RIGHT: matching OUTPUT face. BOTTOM LEFT: reproduce reference 1 side panel as closely as possible. BOTTOM RIGHT: reproduce reference 2 top panel as closely as possible. The new input/output faces must look like faces belonging to this EXACT portal projector machine family, with its muted blue-gray outer housing, pale blue narrow concentric rounded-rectangle panel trim, dark navy center and small cyan functional marks. Both fronts use the same existing projector housing and colors: do NOT introduce purple, orange, copper, black industrial grunge, fantasy armor, glows, gradients, screws or vent slots. Preserve the source's small 32x32 pixel look, deliberate solid pixel clusters, uniform flat colors and limited shaded edges; not a rendered metal illustration. In the recessed central area, add a compact cyan energy target/core and four clearly readable pale cyan arrows: INPUT has the arrows pointing INWARD toward the core; OUTPUT has the arrows pointing OUTWARD away from the core. Arrows are the only major design change and should be legible but leave the source border intact. Keep the two front layouts otherwise identical; differentiation is direction, not rainbow color. No text, letters, brand marks or symbols except direction arrows and core. Orthographic FLAT texture sheet only, not a block render. Design with an exact 32-pixel logical grid per quadrant, suitable for nearest-neighbor resizing to 32x32. Match the ACTUAL references, do not reinterpret as ornate modern concept art.",
+  "references": [
+    "src/main/resources/assets/structureterminal/textures/blocks/projector_side.png",
+    "src/main/resources/assets/structureterminal/textures/blocks/projector_top.png"
+  ],
+  "atlas": "docs/assets/wireless/atlas-v4.png",
+  "preparation": "Only generated atlas upper two quadrants used: Java ImageIO nearest-neighbor 32x32 preparation. Runtime side and top are byte-identical copies of original Portal Projector side/top; generated lower atlas quadrants are not used.",
+  "runtime": [
+    "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_input.png",
+    "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_output.png",
+    "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_side.png",
+    "src/main/resources/assets/structureterminal/textures/blocks/wireless_cable_top.png"
+  ]
+}
