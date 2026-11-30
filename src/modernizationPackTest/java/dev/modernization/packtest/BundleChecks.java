@@ -77,6 +77,9 @@ public final class BundleChecks {
                 .create()
                 .toJson(report)
                 .getBytes(StandardCharsets.UTF_8));
+        if (Boolean.getBoolean("structureterminal.transferTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new TransferChecks());
         if (Boolean.getBoolean("structureterminal.multiOutputTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new MultiOutputChecks());

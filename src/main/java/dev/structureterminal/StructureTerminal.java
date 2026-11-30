@@ -46,6 +46,7 @@ public final class StructureTerminal {
             .bus()
             .register(new dev.structureterminal.projection.GateTravel());
         dev.structureterminal.packing.PackingItems.register();
+        GameRegistry.registerItem(dev.structureterminal.transfer.TransferTool.ITEM, "me_transfer");
         dev.structureterminal.pattern.IntegratedPattern.register();
         FMLCommonHandler.instance()
             .bus()
@@ -69,6 +70,7 @@ public final class StructureTerminal {
         dev.structureterminal.stocking.MixedInputs.register();
         dev.structureterminal.output.MixedOutputs.register();
         dev.structureterminal.packing.PackingItems.recipe();
+        dev.structureterminal.transfer.TransferTool.recipe();
         dev.structureterminal.pattern.IntegratedPattern.recipe();
         dev.structureterminal.packing.PackingService.configure(configFile);
         Item projector = GameRegistry.findItem("structurelib", "item.structurelib.constructableTrigger");

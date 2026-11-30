@@ -7,11 +7,13 @@ public interface BatchLimitSettings {
 
     long batchFluidLimit();
 
+    long batchCraftLimit();
+
     boolean hasBatchLimitCard();
 
     boolean batchLimitBlocked();
 
-    void setBatchLimits(long items, long fluids);
+    void setBatchLimits(long items, long fluids, long crafts);
 
     void setBatchLimitBlocked(boolean blocked);
 }

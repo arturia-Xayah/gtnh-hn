@@ -1,5 +1,25 @@
 # 更新日志 / Changelog
 
+## 0.4.4-alpha — GTNH 2.9.1 · 2026-11-30
+
+### 中文
+
+- 新增四档 AE2 合成协处理器，分别提供 **16,384、65,536、262,144 和 1,048,576 核**，可与原版混装。组装机用 1 个合成单元和 2 个对应等级的电路加工 5 秒，四档依次使用 UIV、UMV、UXV、MAX 电路。拆包机可回收材料。
+- 优化器每批最多发配的套数跟随执行订单的合成 CPU，移除固定的 4096 套上限。限制批量发配卡新增「每批套数」设置，与单种物品和流体上限共同生效，取其中最小值。填 0 可关闭该项限制。
+- 新增 **ME 库存转存器**。绑定无线 ME 网络后，潜行右键可将 GT 总线、仓室、超级箱、超级缸和 ME 箱子中的物品或流体转入网络。转存遵守访问权限、可用电量和剩余容量。
+- 批量限制、元件退回数量、功率控制等数值框支持表达式，例如 `（2+3）*64` 和 `2^20`。聚合器的退回弹窗提高了亮度，退完该型号的最后一个元件时自动关闭。
+- 高级结构终端翻主页时会保留展开的选项栏。传送门在玩家触及门面时即会泛起波纹，跨维度到达时也能看到抵达特效。
+- 使用手册补充了 ME 接口 P2P 的样板放置位置、批量限制示例和新旧协处理器贴图对照。
+
+### English
+
+- Added four AE2 crafting coprocessors with **16,384, 65,536, 262,144 and 1,048,576 cores**. Mix them with native units in the same CPU. Each takes one Crafting Unit and two UIV, UMV, UXV or MAX circuits in an Assembler for five seconds. An Unpackager recovers the components.
+- The optimizer now uses the executing CPU’s coprocessor count as its batch ceiling, including above 4,096 crafts. The Batch Dispatch Limit Card can also cap crafts per batch. The lowest enabled item, fluid or craft limit applies. Zero disables that limit.
+- Added the **ME Inventory Transfer Tool**. Bind it to a wireless ME network and sneak-right-click a supported GT bus, hatch, Super Chest, Super Tank or ME Chest to move items and fluids. Transfers respect access permissions, available power and storage capacity.
+- Numeric fields for batch limits, cell ejection, power settings and other controls accept expressions such as `(2+3)*64` and `2^20`. The vault’s ejection dialog is brighter and closes when the last unit of the selected type is returned.
+- The Advanced Structure Terminal keeps its selection panel open when changing main pages. Portal surfaces now ripple on contact, and the arrival effect follows the player across dimensions.
+- The guide now shows where to insert ME Interface P2P patterns, how batch limits interact, and how all eleven coprocessor tiers look.
+
 ## 0.4.3 — GTNH 2.9.1 · 2026-11-25
 
 ### 中文

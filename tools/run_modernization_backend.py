@@ -13,6 +13,7 @@ from summarize_pack_validation import classify
 
 EXCLUDED = ('structureterminal','aeorderoptimizer','aeoptimizer','aeorderbench','plasmaforgepower','aestoragevault','gtnh-modernization','gtnh-hn')
 SUITES = {
+    "transfer": ("transfer-validation", ["-Dstructureterminal.transferTests=true"], ["transfer-tests.json"]),
     "kind_limit": ("kind-limit-validation", ["-Dstructureterminal.kindLimitTests=true"], ["kind-limit-tests.json"]),
     "dual_bus": ("dual-bus-validation", ["-Dstructureterminal.dualBusTests=true"], ["dual-bus-tests.json"]),
     "multi_output": ("multi-output-validation", ["-Dstructureterminal.multiOutputTests=true"], ["multi-output-tests.json"]),

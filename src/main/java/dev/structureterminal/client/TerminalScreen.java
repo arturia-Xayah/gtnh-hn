@@ -20,6 +20,7 @@ import dev.structureterminal.StructureTerminal;
 import dev.structureterminal.TerminalChannels;
 import dev.structureterminal.TerminalSettings;
 import dev.structureterminal.net.TerminalNetwork;
+import dev.structureterminal.util.AmountExpression;
 import gregtech.api.enums.GTValues;
 
 /** Rounded terminal settings with native item icons and exclusive material selections. */
@@ -30,7 +31,7 @@ public final class TerminalScreen extends GuiScreen {
     private GuiTextField repeats;
     private List<TerminalMaterials.Entry> coils, glasses;
     private int left, top, slot, expanded = -1, scroll, focus, glassMenu = -1;
-    private int page;
+    private int page, sidePage;
     private final Map<String, List<TerminalMaterials.Entry>> materials = new HashMap<>();
     private final Map<String, GuiTextField> numbers = new HashMap<>();
     private float scale = 1;
@@ -59,7 +60,7 @@ public final class TerminalScreen extends GuiScreen {
         repeats = new GuiTextField(fontRendererObj, left + 170, top + 118, 42, 12);
         repeats.setEnableBackgroundDrawing(false);
         repeats.setTextColor(TerminalStyle.INK);
-        repeats.setMaxStringLength(2);
+        repeats.setMaxStringLength(AmountExpression.LENGTH);
         repeats.setText(value);
         numbers.clear();
         if (page > 0) for (int i = 0; i < rowCount(); i++) {
@@ -67,7 +68,7 @@ public final class TerminalScreen extends GuiScreen {
             if (TerminalChannels.numericMax(channel) == 0) continue;
             GuiTextField field = new GuiTextField(fontRendererObj, left + 170, row(i) + 8, 42, 12);
             field.setEnableBackgroundDrawing(false);
-            field.setMaxStringLength(2);
+            field.setMaxStringLength(AmountExpression.LENGTH);
             field.setText(Integer.toString(settings.channels.getOrDefault(channel, 0)));
             numbers.put(channel, field);
         }
@@ -100,6 +101,7 @@ public final class TerminalScreen extends GuiScreen {
     private void saveNumbers() {
         for (Map.Entry<String, GuiTextField> e : numbers.entrySet()) {
             int value = number(e.getValue(), TerminalChannels.numericMax(e.getKey()));
+            if (value < 0) continue;
             if (value == 0) settings.channels.remove(e.getKey());
             else settings.channels.put(e.getKey(), value);
         }
@@ -107,9 +109,9 @@ public final class TerminalScreen extends GuiScreen {
 
     private int number(GuiTextField field, int max) {
         try {
-            return Math.max(0, Math.min(max, Integer.parseInt(field.getText())));
-        } catch (NumberFormatException e) {
-            return 0;
+            return (int) Math.max(0, Math.min(max, AmountExpression.whole(field.getText())));
+        } catch (IllegalArgumentException e) {
+            return -1;
         }
     }
 
@@ -117,9 +119,6 @@ public final class TerminalScreen extends GuiScreen {
         settings.repeatCount = repeatValue();
         saveNumbers();
         page = (page + delta + TerminalChannels.PAGES.length + 1) % (TerminalChannels.PAGES.length + 1);
-        expanded = -1;
-        glassMenu = -1;
-        scroll = 0;
         focus = 0;
         initGui();
     }
@@ -154,14 +153,18 @@ public final class TerminalScreen extends GuiScreen {
         return settings.channels.getOrDefault("glass", 0);
     }
 
+    private String sideChannel() {
+        return sidePage == 0 ? (expanded == 0 ? "coil" : "glass") : TerminalChannels.PAGES[sidePage - 1][expanded];
+    }
+
     private List<TerminalMaterials.Entry> entries() {
-        if (page > 0) return materials(channel(expanded));
+        if (sidePage > 0) return materials(sideChannel());
         return expanded == 0 ? coils
             : glassMenu < 0 ? TerminalMaterials.glassTiers() : TerminalMaterials.variants(glassMenu);
     }
 
     private int selected() {
-        if (page > 0) return settings.channels.getOrDefault(channel(expanded), 0);
+        if (sidePage > 0) return settings.channels.getOrDefault(sideChannel(), 0);
         return expanded == 0 ? settings.coilTier : glassMenu >= 0 ? glass() : glassTier() < 0 ? 0 : -glassTier() - 1;
     }
 
@@ -220,8 +223,14 @@ public final class TerminalScreen extends GuiScreen {
                         left + 153,
                         y + 9,
                         TerminalStyle.MUTED);
-                    TerminalStyle.round(left + 200, y + 3, 22, 19, 6, expanded == i ? 0xFFD7E6FC : 0xFFE3EBF8);
-                    TerminalStyle.triangle(left + 208, y + 9, expanded == i);
+                    TerminalStyle.round(
+                        left + 200,
+                        y + 3,
+                        22,
+                        19,
+                        6,
+                        sidePage == page && expanded == i ? 0xFFD7E6FC : 0xFFE3EBF8);
+                    TerminalStyle.triangle(left + 208, y + 9, sidePage == page && expanded == i);
                 }
             } else if (i < 2) {
                 TerminalMaterials.Entry entry = find(i == 0 ? coils : glasses, i == 0 ? settings.coilTier : glass());
@@ -230,8 +239,9 @@ public final class TerminalScreen extends GuiScreen {
                     left + 153,
                     y + 9,
                     TerminalStyle.MUTED);
-                TerminalStyle.round(left + 200, y + 3, 22, 19, 6, expanded == i ? 0xFFD7E6FC : 0xFFE3EBF8);
-                TerminalStyle.triangle(left + 208, y + 9, expanded == i);
+                TerminalStyle
+                    .round(left + 200, y + 3, 22, 19, 6, sidePage == page && expanded == i ? 0xFFD7E6FC : 0xFFE3EBF8);
+                TerminalStyle.triangle(left + 208, y + 9, sidePage == page && expanded == i);
             } else if (i == 2) {
                 TerminalStyle.round(left + 163, y + 4, 59, 17, 5, 0xFFFFFFFF);
                 repeats.drawTextBox();
@@ -273,7 +283,7 @@ public final class TerminalScreen extends GuiScreen {
             panel(x, top, SIDE);
             fontRendererObj
                 .drawString(
-                    page > 0 ? channelName(channel(expanded))
+                    sidePage > 0 ? channelName(sideChannel())
                         : expanded == 0 ? tr("advanced.1")
                             : glassMenu < 0 ? tr("modern.glass")
                                 : "‹ " + GTValues.VN[glassMenu] + " " + tr("modern.glass"),
@@ -281,7 +291,7 @@ public final class TerminalScreen extends GuiScreen {
                     top + 17,
                     TerminalStyle.INK);
             fontRendererObj
-                .drawString(page > 0 ? channel(expanded) : tr("modern.order"), x + 12, top + 34, TerminalStyle.MUTED);
+                .drawString(sidePage > 0 ? sideChannel() : tr("modern.order"), x + 12, top + 34, TerminalStyle.MUTED);
             List<TerminalMaterials.Entry> entries = entries();
             for (int n = 0; n < ROWS && scroll + n < entries.size(); n++) {
                 TerminalMaterials.Entry entry = entries.get(scroll + n);
@@ -313,21 +323,19 @@ public final class TerminalScreen extends GuiScreen {
                 } else {
                     fontRendererObj.drawString("A", x + 18, y + 8, TerminalStyle.MUTED);
                 }
-                String name = page == 0 ? tier(entry)
+                String name = sidePage == 0 ? tier(entry)
                     : entry.value == 0 ? tr("modern.auto")
                         : "#" + entry.value + " " + (entry.icon == null ? "" : entry.icon.getDisplayName());
                 fontRendererObj
                     .drawString(fontRendererObj.trimStringToWidth(name, SIDE - 78), x + 39, y + 8, TerminalStyle.INK);
                 TerminalStyle.check(x + SIDE - 31, y + 4, selected() == entry.value, hover);
-                if (page == 0 && expanded == 1 && glassMenu < 0 && entry.value < 0)
+                if (sidePage == 0 && expanded == 1 && glassMenu < 0 && entry.value < 0)
                     TerminalStyle.triangle(x + SIDE - 48, y + 8, false);
                 if (hover) {
                     if (entry.icon != null) hoveredItem = entry.icon;
-                    else tooltip = page > 0 ? channelTooltip(channel(expanded))
-                        : Arrays.asList(
-                            tr("modern.auto"),
-                            tr("modern.auto.tooltip"),
-                            tr("channels.key", channel(expanded)));
+                    else tooltip = sidePage > 0 ? channelTooltip(sideChannel())
+                        : Arrays
+                            .asList(tr("modern.auto"), tr("modern.auto.tooltip"), tr("channels.key", sideChannel()));
                 }
             }
             TerminalStyle.round(x + 9, top + 283, 24, 18, 6, 0xFFE3EBF8);
@@ -365,8 +373,8 @@ public final class TerminalScreen extends GuiScreen {
             // Same renderer, font choice and tooltip provider as NEI. Read every frame for Shift/Ctrl details.
             List<String> lines = new ArrayList<>(
                 codechicken.nei.guihook.GuiContainerManager.itemDisplayNameMultiline(hoveredItem, null, true));
-            lines.add("§7" + tr("channels.key", channel(expanded)));
-            if (page > 0) lines.add("§7" + tr("channels.native"));
+            lines.add("§7" + tr("channels.key", sideChannel()));
+            if (sidePage > 0) lines.add("§7" + tr("channels.native"));
             codechicken.nei.guihook.GuiContainerManager.drawPagedTooltip(
                 codechicken.nei.guihook.GuiContainerManager.getFontRenderer(hoveredItem),
                 mouseX,
@@ -411,7 +419,8 @@ public final class TerminalScreen extends GuiScreen {
     }
 
     private void expand(int which) {
-        expanded = expanded == which ? -1 : which;
+        expanded = sidePage == page && expanded == which ? -1 : which;
+        sidePage = page;
         glassMenu = -1;
         scroll = 0;
         if (expanded >= 0) {
@@ -459,7 +468,7 @@ public final class TerminalScreen extends GuiScreen {
         }
         if (expanded >= 0) {
             int sx = left + MAIN + GAP;
-            if (page == 0 && expanded == 1 && glassMenu >= 0 && hit(x, y, sx + 8, top + 10, SIDE - 16, 26)) {
+            if (sidePage == 0 && expanded == 1 && glassMenu >= 0 && hit(x, y, sx + 8, top + 10, SIDE - 16, 26)) {
                 glassMenu = -1;
                 scroll = 0;
                 return;
@@ -475,9 +484,9 @@ public final class TerminalScreen extends GuiScreen {
     }
 
     private void choose(int value) {
-        if (page > 0) {
-            if (value == 0) settings.channels.remove(channel(expanded));
-            else settings.channels.put(channel(expanded), value);
+        if (sidePage > 0) {
+            if (value == 0) settings.channels.remove(sideChannel());
+            else settings.channels.put(sideChannel(), value);
         } else if (expanded == 0) settings.coilTier = value;
         else if (glassMenu < 0) {
             if (value == 0) {
@@ -505,17 +514,16 @@ public final class TerminalScreen extends GuiScreen {
     }
 
     private int repeatValue() {
-        try {
-            return Math.max(0, Math.min(99, Integer.parseInt(repeats.getText())));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        int value = number(repeats, 99);
+        return value < 0 ? settings.repeatCount : value;
     }
 
     @Override
     protected void keyTyped(char c, int key) {
         if (key == Keyboard.KEY_ESCAPE || key == Keyboard.KEY_RETURN
-            || key == mc.gameSettings.keyBindInventory.getKeyCode()) {
+            || (key == mc.gameSettings.keyBindInventory.getKeyCode() && !(repeats.isFocused() || numbers.values()
+                .stream()
+                .anyMatch(GuiTextField::isFocused)))) {
             mc.displayGuiScreen(null);
         } else if (key == Keyboard.KEY_TAB) {
             focus = (focus + (isShiftKeyDown() ? rowCount() - 1 : 1)) % rowCount();
@@ -531,19 +539,11 @@ public final class TerminalScreen extends GuiScreen {
             .anyMatch(GuiTextField::isFocused)) {
                 for (Map.Entry<String, GuiTextField> e : numbers.entrySet()) if (e.getValue()
                     .isFocused()) {
-                        GuiTextField field = e.getValue();
-                        String before = field.getText();
-                        field.textboxKeyTyped(c, key);
-                        if (!field.getText()
-                            .matches("[0-9]{0,2}") || number(field, 99) > TerminalChannels.numericMax(e.getKey()))
-                            field.setText(before);
-                        saveNumbers();
+                        e.getValue()
+                            .textboxKeyTyped(c, key);
                     }
             } else if (page == 0 && repeats.isFocused()) {
-                String before = repeats.getText();
                 repeats.textboxKeyTyped(c, key);
-                if (!repeats.getText()
-                    .matches("[0-9]{0,2}")) repeats.setText(before);
             } else if (key == Keyboard.KEY_SPACE) {
                 if (page > 0) {
                     String channel = channel(focus);

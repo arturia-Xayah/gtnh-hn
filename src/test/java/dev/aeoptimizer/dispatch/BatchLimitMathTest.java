@@ -46,8 +46,16 @@ public class BatchLimitMathTest {
         assertEquals(1000, BatchLimitMath.parse(" 1k "));
         assertEquals(1000000000000L, BatchLimitMath.parse("1T"));
         assertEquals(Long.MAX_VALUE, BatchLimitMath.parse(Long.toString(Long.MAX_VALUE)));
-        for (String invalid : new String[] { "", "-1", "NaN", "Infinity", "0.1", "1e3", "1.1.1M", "1MB",
-            "9223372036854775808", "10000000T", "-0", "1,000", "K" }) {
+        assertEquals(8, BatchLimitMath.parse("（2+2）*2"));
+        assertEquals(512, BatchLimitMath.parse("2^3^2"));
+        assertEquals(1000, BatchLimitMath.parse("1e3"));
+        assertEquals(1000, BatchLimitMath.parse("1,000"));
+        assertEquals(9007199254740993L, BatchLimitMath.parse("2^53+1"));
+        assertEquals(Long.MAX_VALUE, BatchLimitMath.parse("2^63-1"));
+        assertEquals(1, BatchLimitMath.parse("(2^63-1)-(2^63-2)"));
+        assertEquals(4, BatchLimitMath.parse("7/2"));
+        for (String invalid : new String[] { "", "-1", "NaN", "Infinity", "0.1", "-0.1", "1/0", "(1+", "2^63",
+            "9223372036854775808", "10000000T", "K" }) {
             try {
                 BatchLimitMath.parse(invalid);
                 fail(invalid);

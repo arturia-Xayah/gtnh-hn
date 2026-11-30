@@ -291,3 +291,17 @@ mixed.output.cellContents=流体元件内
 projector.preset.copied=已将传送门设置写入闪存。
 projector.preset.applied=已应用传送门设置，保留本站频率。
 projector.error.noPreset=闪存中没有可用的传送门设置。
+
+item.structureterminal.me_transfer.name=ME 库存转存器
+hn.transfer.use=潜行右键容器，将实存物品和流体送入 AE。
+hn.transfer.link=自动绑定随身无线终端或范围内你拥有的网络。潜行右键安全终端可指定网络。
+hn.transfer.bound=已绑定 AE 网络。
+hn.transfer.ambiguous=发现多个可用网络。请潜行右键目标网络的安全终端。
+hn.transfer.unbound=请携带已绑定、可用的无线终端，或潜行右键安全终端绑定。
+hn.transfer.offline=绑定网络不可用。请检查无线范围、网络电力和存入权限。
+hn.transfer.denied=没有操作此容器或网络的权限。
+hn.transfer.unsupported=该方块没有受支持的本地库存。
+hn.transfer.done=转存完毕：%s 件物品，%s mB 流体，%s 其他单位。
+hn.transfer.partial=部分转存：%s 件物品，%s mB 流体，%s 其他单位。请检查网络电量和接收空间后重试。
+hn.transfer.pending=工具保留了待写入的余量。再次使用时优先转存。
+hn.transfer.owner=有待转存的余量，请交还原使用者。

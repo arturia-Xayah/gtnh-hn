@@ -18,7 +18,8 @@ public final class BatchLimits {
     public static long maximum(Iterable<IAEStack<?>> inputs, BatchLimitSettings settings, long requested) {
         if (!settings.hasBatchLimitCard()) return requested;
         long itemLimit = settings.batchItemLimit(), fluidLimit = settings.batchFluidLimit();
-        if (itemLimit == 0 && fluidLimit == 0) return requested;
+        long result = BatchLimitMath.restrict(requested, settings.batchCraftLimit(), 1);
+        if (itemLimit == 0 && fluidLimit == 0) return result;
         Map<IAEStack<?>, Long> quantities = new HashMap<>();
         for (IAEStack<?> input : inputs) {
             if (input == null) continue;
@@ -33,7 +34,6 @@ public final class BatchLimits {
             }
             quantities.put(input, amount);
         }
-        long result = requested;
         for (Map.Entry<IAEStack<?>, Long> entry : quantities.entrySet()) result = BatchLimitMath.restrict(
             result,
             entry.getKey()

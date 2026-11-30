@@ -26,7 +26,7 @@ public final class GateTravel {
         double x, y, z;
         int dimension;
         boolean sampled, arrived;
-        GateDirectory.Entry failed;
+        GateDirectory.Entry failed, contact;
         long retry;
 
         void record(EntityPlayerMP p) {
@@ -61,6 +61,7 @@ public final class GateTravel {
                     .removeTag(ARRIVED_TAG);
             m.record(p);
             m.retry = 0;
+            m.contact = null;
         }
         double ox = m.x, oy = m.y, oz = m.z;
         m.record(p);
@@ -78,25 +79,29 @@ public final class GateTravel {
                 if (e.surface.touches(x, y, z, x, y, z, r, h)) stillInside = true;
                 continue;
             }
-            GateDirectory.Entry dest = data.partner(e);
-            if (dest == null || (m.failed == e && m.retry > now) || !e.surface.touches(ox, oy, oz, x, y, z, r, h))
-                continue;
-            ProjectorTile source = live((WorldServer) p.worldObj, e, false);
-            if (!ready(source)) continue;
+            if (!e.surface.touches(ox, oy, oz, x, y, z, r, h)) continue;
             WorldServer departure = (WorldServer) p.worldObj;
-            double sx = p.posX, sy = p.posY, sz = p.posZ;
-            String failure = travel(p, dest, source.muteTravel);
-            if (failure == null) {
-                int turn = e.turn;
+            ProjectorTile source = live(departure, e, false);
+            if (!ready(source)) continue;
+            if (m.contact != e) {
                 double n0 = e.surface.acrossX ? oz : ox, n1 = e.surface.acrossX ? z : x;
                 double hit = n0 == n1 ? 1 : Math.max(0, Math.min(1, (e.surface.plane - n0) / (n1 - n0)));
                 double dx = ox + (x - ox) * hit - e.x - .5, dz = oz + (z - oz) * hit - e.z - .5;
-                double u = turn == 0 ? dx : turn == 1 ? -dz : turn == 2 ? -dx : dz;
+                double u = e.turn == 0 ? dx : e.turn == 1 ? -dz : e.turn == 2 ? -dx : dz;
                 ripple(departure, e, u, oy + (y - oy) * hit + h * .5 - e.y - 1.02);
+                m.contact = e;
+            }
+            GateDirectory.Entry dest = data.partner(e);
+            if (dest == null || (m.failed == e && m.retry > now)) continue;
+            double sx = p.posX, sy = p.posY, sz = p.posZ;
+            String failure = travel(p, dest, source.muteTravel);
+            if (failure == null) {
+                m.contact = dest;
                 ripple((WorldServer) p.worldObj, dest, 0, p.boundingBox.minY + h * .5 - dest.y - 1.02);
                 if (!source.muteTravel) departure.playSoundEffect(sx, sy, sz, "portal.trigger", .5f, 1.3f);
                 net.minecraft.nbt.NBTTagCompound effect = new net.minecraft.nbt.NBTTagCompound();
                 effect.setBoolean("gateTravel", true);
+                effect.setInteger("dim", dest.dim);
                 effect.setInteger("primary", source.gate.primary);
                 effect.setInteger("secondary", source.gate.secondary);
                 dev.structureterminal.net.TerminalNetwork.channel
@@ -113,6 +118,7 @@ public final class GateTravel {
             }
             return;
         }
+        if (m.contact != null && !m.contact.surface.touches(x, y, z, x, y, z, r, h)) m.contact = null;
         if (m.arrived && !stillInside) p.getEntityData()
             .removeTag(ARRIVED_TAG);
         m.arrived = stillInside;

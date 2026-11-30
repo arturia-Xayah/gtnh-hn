@@ -192,8 +192,12 @@ public final class SmartBlockingChecks {
             switch (++tick) {
                 case 1:
                     setup();
+                    HighCoreChecks.place(world, x, y + 10, z);
                     break;
                 case 100:
+                    HighCoreChecks.verify(world, x, y + 10, z);
+                    tests.add(
+                        "Four high-core tiers in mixed native CPU, drops, tile reload, all eight recipes, Planck MAX circuit and int saturation");
                     check(
                         sender.getProxy()
                             .isActive()
@@ -256,10 +260,14 @@ public final class SmartBlockingChecks {
                     pattern = ((appeng.api.implementations.ICraftingPatternItem) encoded.getItem())
                         .getPatternForItem(encoded, world);
                     tunnels = new P2PDispatchChecks(world, x, y, z);
-                    tunnels.place(iface);
+                    tunnels.place();
                     break;
                 case 230:
                     tunnels.link(encoded);
+                    break;
+                case 255:
+                    tunnels.movePatternIntoTunnel(encoded);
+                    tests.add("pattern in adjacent dual interface is not shared by linked P2P outputs");
                     break;
                 case 295:
                     tunnels.configure(sender, pattern);
@@ -329,11 +337,24 @@ public final class SmartBlockingChecks {
                     cpuDispatch("first available A", 10, 64, 10, 1);
                     int first = tunnels.onlyFilledPort();
                     tunnels.expectFirstAvailable("first available: first A", first, 40, 0);
-                    cpuDispatch("first available A again", 2, 64, 2, 1);
+                    tunnels.limitCrafts(first, 1);
+                    cpuDispatch("first available A again, one craft per batch", 2, 64, 2, 2);
+                    tunnels.limitCrafts(first, 0);
                     tunnels.expectFirstAvailable("first available: repeated A", first, 48, 0);
+                    ICraftingPatternDetails firstPattern = pattern;
                     pattern = secondP2pPattern;
                     cpuDispatch("first available B", 1, 64, 1, 1);
                     tunnels.expectFirstAvailable("first available: B skips occupied A", first, 48, 8);
+                    pattern = firstPattern;
+                    tunnels.reset();
+                    cpuDispatch("first available 100 sets, unlimited", 100, 64, 100, 1);
+                    tunnels.expectAtFirst(first, 100);
+                    tunnels.reset();
+                    testAccelerator = 8192;
+                    cpuDispatch("8192 coprocessors, 10000 requested, one operation", 10000, 1, 8192, 1);
+                    tunnels.expectAtFirst(first, 8192);
+                    tests.add(
+                        "The executing CPU sets each batch cap, including above 4096; zero coprocessors still send one craft");
                     tunnels.mode(0);
                     tests.add(
                         "First available mode: A and A use the same port, B uses another; GUI cycles back to default");
@@ -374,7 +395,7 @@ public final class SmartBlockingChecks {
                 .isItemValidForSlot(1, card),
             "second limit card rejected");
         tests.add("AE2FC upgrade slot accepts one limit card, rejects a duplicate");
-        settings().setBatchLimits(2000000, 1000000);
+        settings().setBatchLimits(2000000, 1000000, 0);
         List<IAEStack<?>> example = new ArrayList<>();
         example.add(
             AEItemStack.create(new ItemStack(Items.iron_ingot))
@@ -383,7 +404,17 @@ public final class SmartBlockingChecks {
             example.add(AEFluidStack.create(new FluidStack(fluids[i], new int[] { 100000, 50000, 20000 }[i])));
         check(BatchLimits.maximum(example, settings(), 4096) == 8, "exact user example produces eight sets");
         tests.add("1M mB per fluid / 2M per item, 100k+50k+20k fluids / 250k items => eight sets");
-        settings().setBatchLimits(10, 0);
+        settings().setBatchLimits(2000000, 1000000, 6);
+        check(BatchLimits.maximum(example, settings(), 4096) == 6, "craft cap wins");
+        settings().setBatchLimits(2000000, 1000000, 12);
+        check(BatchLimits.maximum(example, settings(), 4096) == 8, "item cap wins");
+        settings().setBatchLimits(2000000, 400000, 12);
+        check(BatchLimits.maximum(example, settings(), 4096) == 4, "fluid cap wins");
+        settings().setBatchLimits(0, 0, 6);
+        check(BatchLimits.maximum(example, settings(), 2) == 2, "order below craft cap");
+        check(BatchLimits.maximum(example, settings(), 100) == 6, "craft cap without resource caps");
+        tests.add("Item, fluid and craft caps each bind independently; smaller orders stay smaller");
+        settings().setBatchLimits(10, 0, 0);
         example.clear();
         example.add(AEItemStack.create(new ItemStack(Items.iron_ingot, 3)));
         example.add(AEItemStack.create(new ItemStack(Items.iron_ingot, 4)));
@@ -393,7 +424,7 @@ public final class SmartBlockingChecks {
         example.set(1, AEItemStack.create(named));
         check(BatchLimits.maximum(example, settings(), 4096) == 2, "NBT variants separately limited");
         tests.add("Repeated slots merge by exact AE identity; named item remains a different type");
-        settings().setBatchLimits(0, 8000);
+        settings().setBatchLimits(0, 8000, 0);
         check(push(8), "smart first eight");
         check(push(8), "smart second eight without waiting for empty");
         for (FluidTank tank : tanks.slots) check(tank.getFluidAmount() == 16000, "smart two batches fill each tank");
@@ -410,7 +441,7 @@ public final class SmartBlockingChecks {
         check(!push(9), "oversize actual table rejected before partial injection");
         for (FluidTank tank : tanks.slots) check(tank.getFluidAmount() == 0, "over-limit input left untouched");
         tests.add("Oversized actual table rejected before any item/fluid insertion");
-        settings().setBatchLimits(0, 999);
+        settings().setBatchLimits(0, 999, 0);
         check(!push(1) && settings().batchLimitBlocked(), "one set below limit paused and flagged");
         optimized = false;
         check(push(1), "no optimized transaction ignores installed card");
@@ -424,16 +455,22 @@ public final class SmartBlockingChecks {
         check(!settings().hasBatchLimitCard(), "card removal invalidates upgrade cache");
         d.getUpgrades()
             .setInventorySlotContents(0, card.copy());
-        settings().setBatchLimits(Long.MAX_VALUE, Long.MAX_VALUE - 1);
+        settings().setBatchLimits(Long.MAX_VALUE, Long.MAX_VALUE - 1, Long.MAX_VALUE - 2);
         net.minecraft.nbt.NBTTagCompound nbt = new net.minecraft.nbt.NBTTagCompound();
         d.writeToNBT(nbt);
-        settings().setBatchLimits(0, 0);
+        settings().setBatchLimits(0, 0, 0);
         d.readFromNBT(nbt);
         check(
-            settings().batchItemLimit() == Long.MAX_VALUE && settings().batchFluidLimit() == Long.MAX_VALUE - 1,
+            settings().batchItemLimit() == Long.MAX_VALUE && settings().batchFluidLimit() == Long.MAX_VALUE - 1
+                && settings().batchCraftLimit() == Long.MAX_VALUE - 2,
             "long limits NBT round trip");
+        nbt.removeTag("ModernizationBatchCrafts");
+        d.readFromNBT(nbt);
+        check(
+            settings().batchCraftLimit() == 0 && settings().batchItemLimit() == Long.MAX_VALUE,
+            "old save defaults crafts to unlimited");
         tests.add("Card removal immediately disables limits; long limits and upgrade survive NBT round trip");
-        settings().setBatchLimits(0, 0);
+        settings().setBatchLimits(0, 0, 0);
         check(push(16), "zero limit unlimited");
         clearTanks();
         tests.add("Zero limits allow full native payload");
@@ -491,27 +528,31 @@ public final class SmartBlockingChecks {
             sender);
         player.openContainer = menu;
         BatchLimitSettings cfg = (BatchLimitSettings) menu;
-        settings().setBatchLimits(100, 200);
-        cfg.setBatchLimits(123, 456);
-        check(settings().batchItemLimit() == 123 && settings().batchFluidLimit() == 456, "GUI edits both limits");
-        cfg.setBatchLimits(-1, 8000);
+        settings().setBatchLimits(100, 200, 0);
+        cfg.setBatchLimits(123, 456, 7);
         check(
-            settings().batchItemLimit() == 123 && settings().batchFluidLimit() == 456,
+            settings().batchItemLimit() == 123 && settings().batchFluidLimit() == 456
+                && settings().batchCraftLimit() == 7,
+            "GUI edits all limits");
+        cfg.setBatchLimits(42, 8000, -1);
+        check(
+            settings().batchItemLimit() == 123 && settings().batchFluidLimit() == 456
+                && settings().batchCraftLimit() == 7,
             "negative packet atomic rejection");
         player.setPosition(x + 100, y, z);
-        cfg.setBatchLimits(9, 9);
+        cfg.setBatchLimits(9, 9, 0);
         check(settings().batchItemLimit() == 123, "remote edit rejected");
         player.setPosition(x + 0.5, y, z + 0.5);
         sender.getInterfaceDuality()
             .getUpgrades()
             .setInventorySlotContents(0, null);
-        cfg.setBatchLimits(10, 10);
+        cfg.setBatchLimits(10, 10, 0);
         check(settings().batchItemLimit() == 123, "card removal rejects stale GUI edit");
         sender.getInterfaceDuality()
             .getUpgrades()
             .setInventorySlotContents(0, new ItemStack(ItemBatchLimitCard.INSTANCE));
         player.openContainer = player.inventoryContainer;
-        cfg.setBatchLimits(20, 20);
+        cfg.setBatchLimits(20, 20, 0);
         check(settings().batchItemLimit() == 123, "closed GUI rejects edit");
         tests.add("Native container: atomic edit, negative limit, distance, card-removal and closed-screen checks");
     }
@@ -615,7 +656,7 @@ public final class SmartBlockingChecks {
 
     private void cpuChecks() throws Exception {
         appeng.helpers.DualityInterface d = sender.getInterfaceDuality();
-        settings().setBatchLimits(0, 8000);
+        settings().setBatchLimits(0, 8000, 0);
         d.getConfigManager()
             .putSetting(Settings.SMART_BLOCK, YesNo.NO);
         cpuDispatch("strict eight then wait empty", 100, 64, 8, 1);
@@ -624,9 +665,12 @@ public final class SmartBlockingChecks {
             .putSetting(Settings.SMART_BLOCK, YesNo.YES);
         cpuDispatch("smart two consecutive batches of eight", 16, 64, 16, 2);
         clearTanks();
-        settings().setBatchLimits(0, 999);
+        settings().setBatchLimits(0, 8000, 3);
+        cpuDispatch("seven crafts with a cap of three", 7, 64, 7, 3);
+        clearTanks();
+        settings().setBatchLimits(0, 999, 0);
         cpuDispatch("limit below one set", 100, 64, 0, 0);
-        settings().setBatchLimits(0, 8000);
+        settings().setBatchLimits(0, 8000, 0);
         cpuDispatch("one remaining operation sends eight sets", 100, 1, 8, 1);
         clearTanks();
         d.getUpgrades()
@@ -639,13 +683,20 @@ public final class SmartBlockingChecks {
             .setInventorySlotContents(0, new ItemStack(ItemBatchLimitCard.INSTANCE));
         d.getConfigManager()
             .putSetting(Settings.SMART_BLOCK, YesNo.YES);
-        settings().setBatchLimits(0, 0);
+        settings().setBatchLimits(0, 0, 0);
+        testAccelerator = 0;
+        cpuDispatch("base CPU sends one craft per operation", 16, 1, 1, 1);
+        clearTanks();
+        testAccelerator = 7;
+        cpuDispatch("seven coprocessors send seven crafts per operation", 16, 1, 7, 1);
+        clearTanks();
+        testAccelerator = 4096;
         cpuDispatch("zero limit does not cap optimized batch", 16, 1, 16, 1);
         clearTanks();
         check(!BatchContext.OPTIMIZED.get() && !BatchContext.ACTIVE.get(), "dispatch contexts restored");
         tests.add(
             "Real native CPU: strict 8x1, smart 8x2, sub-recipe cap, one operation for eight sets, no-card/zero cases; inputs conserved");
-        settings().setBatchLimits(0, 8000);
+        settings().setBatchLimits(0, 8000, 0);
         d.getConfigManager()
             .putSetting(Settings.BLOCK, YesNo.NO);
         receiver.getInterfaceDuality()
@@ -669,7 +720,7 @@ public final class SmartBlockingChecks {
         };
         // One unsupported alternative makes the CPU use its native loop for this recipe.
         cache.addCraftingOption(legacy, pattern);
-        settings().setBatchLimits(0, 999);
+        settings().setBatchLimits(0, 999, 0);
         try {
             cpuDispatch("native fallback cannot bypass too-small cap", 100, 64, 0, 0);
         } finally {

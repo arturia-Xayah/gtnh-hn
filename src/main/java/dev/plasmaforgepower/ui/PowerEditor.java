@@ -5,6 +5,7 @@ import java.util.Locale;
 
 import dev.plasmaforgepower.core.PowerLimit;
 import dev.plasmaforgepower.core.PowerSettings;
+import dev.structureterminal.util.AmountExpression;
 
 /** Per-open-window drafts; editing a field never changes an in-flight recipe or the server configuration. */
 public final class PowerEditor {
@@ -18,6 +19,7 @@ public final class PowerEditor {
     public int changes;
     public boolean pending;
     private final String[] amps = new String[17];
+    private final String[] canonicalAmps = new String[17];
     private final int[] tiers = new int[17];
     private final int[] generation = new int[17];
     private final boolean[] dirty = new boolean[17];
@@ -47,9 +49,33 @@ public final class PowerEditor {
         return dirty[color + 1];
     }
 
+    String submittedAmps(int color) {
+        String value = canonicalAmps[color + 1];
+        if (value == null) throw new IllegalArgumentException("Invalid amperage");
+        return value;
+    }
+
+    private static String evaluateAmps(String expression) {
+        java.math.BigDecimal value = AmountExpression.decimal(expression)
+            .stripTrailingZeros();
+        if (value.abs()
+            .compareTo(java.math.BigDecimal.valueOf(Long.MAX_VALUE)) > 0)
+            throw new IllegalArgumentException("Amperage out of range");
+        if (value.scale() > 16) {
+            value = value.setScale(16, java.math.RoundingMode.DOWN);
+            if (value.signum() == 0) throw new IllegalArgumentException("Amperage below supported precision");
+        }
+        return value.toPlainString();
+    }
+
     public void setAmps(String value) {
         if (!pending && !value.equals(amps())) {
             amps[selected + 1] = value;
+            try {
+                canonicalAmps[selected + 1] = evaluateAmps(value);
+            } catch (IllegalArgumentException invalid) {
+                canonicalAmps[selected + 1] = null;
+            }
             edited();
         }
     }
@@ -82,7 +108,7 @@ public final class PowerEditor {
     }
 
     public PowerLimit draft() {
-        return dirty(selected) ? PowerLimit.parse(amps(), tier()) : saved.get(selected);
+        return dirty(selected) ? PowerLimit.parse(submittedAmps(selected), tier()) : saved.get(selected);
     }
 
     public long previewPower() {
@@ -105,7 +131,8 @@ public final class PowerEditor {
 
     public boolean valid() {
         try {
-            for (int color = -1; color < 16; color++) if (dirty(color)) PowerLimit.parse(amps(color), tier(color));
+            for (int color = -1; color < 16; color++)
+                if (dirty(color)) PowerLimit.parse(submittedAmps(color), tier(color));
             return true;
         } catch (IllegalArgumentException invalid) {
             return false;
@@ -131,7 +158,7 @@ public final class PowerEditor {
     private void refreshCleanFields() {
         for (int color = -1; color < 16; color++) if (!dirty[color + 1]) {
             PowerLimit limit = saved.get(color);
-            amps[color + 1] = limit.amps();
+            canonicalAmps[color + 1] = amps[color + 1] = limit.amps();
             tiers[color + 1] = limit.tier();
         }
     }

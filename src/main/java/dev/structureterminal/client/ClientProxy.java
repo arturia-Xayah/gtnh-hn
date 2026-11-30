@@ -36,6 +36,44 @@ public final class ClientProxy extends CommonProxy {
 
     private final ConcurrentLinkedQueue<Runnable> queue = new ConcurrentLinkedQueue<Runnable>();
 
+    private static final class PendingRipple {
+
+        final NBTTagCompound event;
+        int remaining = 30;
+
+        PendingRipple(NBTTagCompound event) {
+            this.event = event;
+        }
+    }
+
+    private final java.util.ArrayDeque<PendingRipple> impacts = new java.util.ArrayDeque<>();
+
+    private void drawPendingRipples(Minecraft mc) {
+        // A transfer can deliver the impact before the destination chunk and its open-state packet.
+        if (impacts.isEmpty()) return;
+        if (mc.getNetHandler() == null) {
+            impacts.clear();
+            return;
+        }
+        for (java.util.Iterator<PendingRipple> it = impacts.iterator(); it.hasNext();) {
+            PendingRipple pending = it.next();
+            NBTTagCompound event = pending.event;
+            if (mc.theWorld != null && mc.theWorld.provider.dimensionId == event.getInteger("dim")) {
+                int x = event.getInteger("x"), y = event.getInteger("y"), z = event.getInteger("z");
+                net.minecraft.tileentity.TileEntity tile = mc.theWorld.blockExists(x, y, z)
+                    ? mc.theWorld.getTileEntity(x, y, z)
+                    : null;
+                if (tile instanceof dev.structureterminal.projection.ProjectorTile
+                    && ((dev.structureterminal.projection.ProjectorTile) tile).open) {
+                    ((dev.structureterminal.projection.ProjectorTile) tile).showRipple(event.getInteger("contact"));
+                    it.remove();
+                    continue;
+                }
+            }
+            if (--pending.remaining == 0) it.remove();
+        }
+    }
+
     @Override
     public void init() {
         ((net.minecraft.client.resources.IReloadableResourceManager) Minecraft.getMinecraft()
@@ -138,13 +176,8 @@ public final class ClientProxy extends CommonProxy {
         queue.add(() -> {
             Minecraft mc = Minecraft.getMinecraft();
             if (tag.getBoolean("portalRipple")) {
-                int x = tag.getInteger("x"), y = tag.getInteger("y"), z = tag.getInteger("z");
-                if (mc.theWorld != null && mc.theWorld.provider.dimensionId == tag.getInteger("dim")
-                    && mc.theWorld.blockExists(x, y, z)) {
-                    net.minecraft.tileentity.TileEntity tile = mc.theWorld.getTileEntity(x, y, z);
-                    if (tile instanceof dev.structureterminal.projection.ProjectorTile)
-                        ((dev.structureterminal.projection.ProjectorTile) tile).showRipple(tag.getInteger("contact"));
-                }
+                if (impacts.size() == 64) impacts.removeFirst();
+                impacts.addLast(new PendingRipple(tag));
                 return;
             }
             if (tag.getBoolean("gateTravel")) {
@@ -175,10 +208,12 @@ public final class ClientProxy extends CommonProxy {
             targetWorld = null;
             lastTarget = null;
         }
-        if (event.phase == TickEvent.Phase.END) for (int i = 0; i < 16; i++) {
+        if (event.phase != TickEvent.Phase.END) return;
+        for (int i = 0; i < 16; i++) {
             Runnable next = queue.poll();
             if (next == null) break;
             next.run();
         }
+        drawPendingRipples(Minecraft.getMinecraft());
     }
 }

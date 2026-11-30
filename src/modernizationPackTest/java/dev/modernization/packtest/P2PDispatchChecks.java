@@ -77,7 +77,8 @@ final class P2PDispatchChecks {
         return host;
     }
 
-    void place(Block iface) {
+    void place() {
+        Block iface = GameRegistry.findBlock("ae2fc", "fluid_interface");
         appeng.api.definitions.IDefinitions defs = AEApi.instance()
             .definitions();
         for (int d = 2; d <= 10; d++) {
@@ -87,6 +88,7 @@ final class P2PDispatchChecks {
             host.addPart(dualTunnel.copy(), ForgeDirection.SOUTH, null);
             PartP2PInterface part = (PartP2PInterface) host.getPart(ForgeDirection.SOUTH);
             if (d == 2) {
+                world.setBlock(px, y, z + 1, iface, 0, 3);
                 input = part;
                 continue;
             }
@@ -150,6 +152,26 @@ final class P2PDispatchChecks {
             .updateFreq(input, 32771);
         for (int i = 0; i < 4; i++)
             outputs[i] = (PartP2PInterface) outputs[i].convertToOutput(null, dualTunnel.copy(), 32771);
+        adjacent().getInterfaceDuality()
+            .getPatterns()
+            .setInventorySlotContents(0, pattern);
+    }
+
+    private TileInterface adjacent() {
+        return (TileInterface) world.getTileEntity(x - 2, y, z + 1);
+    }
+
+    void movePatternIntoTunnel(ItemStack pattern) {
+        for (PartP2PInterface output : outputs) {
+            check(output.getInput() == input, "linked dual tunnel");
+            check(
+                output.getPatterns()
+                    .getStackInSlot(0) == null,
+                "external dual interface does not publish tunnel patterns");
+        }
+        adjacent().getInterfaceDuality()
+            .getPatterns()
+            .setInventorySlotContents(0, null);
         input.getInterfaceDuality()
             .getPatterns()
             .setInventorySlotContents(0, pattern);
@@ -212,13 +234,14 @@ final class P2PDispatchChecks {
                     player.inventory,
                     part);
                 player.openContainer = menu;
-                ((BatchLimitSettings) menu).setBatchLimits(i == 0 ? 32 : 16, 0);
+                ((BatchLimitSettings) menu).setBatchLimits(i == 0 ? 32 : 16, 0, 0);
                 check(
                     ((BatchLimitSettings) d).batchItemLimit() == (i == 0 ? 32 : 16),
                     "P2P menu stores this endpoint's limit");
             }
         }
-        // The example specifies the visit order. Keep all real providers, including the input facing air.
+        // The example specifies the visit order. Keep all real providers, including the input facing the separate
+        // interface.
         List<DualityInterface> order = Arrays.asList(
             outputs[0].getInterfaceDuality(),
             outputs[1].getInterfaceDuality(),
@@ -277,7 +300,7 @@ final class P2PDispatchChecks {
     }
 
     void limitSecond(int amount) {
-        ((BatchLimitSettings) outputs[1].getInterfaceDuality()).setBatchLimits(amount, 0);
+        ((BatchLimitSettings) outputs[1].getInterfaceDuality()).setBatchLimits(amount, 0, 0);
     }
 
     void mode(int expected) {
@@ -300,7 +323,7 @@ final class P2PDispatchChecks {
             DualityInterface port = outputs[i].getInterfaceDuality();
             port.getUpgrades()
                 .setInventorySlotContents(0, new ItemStack(ItemBatchLimitCard.INSTANCE));
-            ((BatchLimitSettings) port).setBatchLimits(0, 0);
+            ((BatchLimitSettings) port).setBatchLimits(0, 0, 0);
             port.getConfigManager()
                 .putSetting(Settings.BLOCK, YesNo.YES);
             port.getConfigManager()
@@ -321,6 +344,18 @@ final class P2PDispatchChecks {
         }
         check(first != -1, "first batch reached a port");
         return first;
+    }
+
+    void limitCrafts(int port, long count) {
+        ((BatchLimitSettings) outputs[port].getInterfaceDuality()).setBatchLimits(0, 0, count);
+    }
+
+    void expectAtFirst(int first, int sets) {
+        int[] delivered = new int[4], pending = new int[4];
+        // reset() leaves 32 iron in the fourth port's 64-item slot. Each craft sends four iron.
+        delivered[first] = Math.min(sets, first == 3 ? 8 : 16);
+        pending[first] = sets - delivered[first];
+        expect("first available: " + sets + " sets assigned to one output", delivered, pending);
     }
 
     void expectFirstAvailable(String label, int first, int firstCount, int otherCount) {
@@ -347,12 +382,15 @@ final class P2PDispatchChecks {
 
     void checkRebind() {
         PartP2PInterface old = outputs[0];
+        ((BatchLimitSettings) old.getInterfaceDuality()).setBatchLimits(32, 0, 7);
         PartP2PInterface replacement = (PartP2PInterface) old
             .convertToOutput(null, dualTunnel.copy(), input.getFrequency());
         outputs[0] = replacement;
         check(replacement != old && replacement.isOutput(), "memory card rebind replaces endpoint");
         BatchLimitSettings limits = (BatchLimitSettings) replacement.getInterfaceDuality();
-        check(limits.hasBatchLimitCard() && limits.batchItemLimit() == 32, "rebind preserves local card and limits");
+        check(
+            limits.hasBatchLimitCard() && limits.batchItemLimit() == 32 && limits.batchCraftLimit() == 7,
+            "rebind preserves local card and limits");
         check(
             ((BatchLimitSettings) outputs[1].getInterfaceDuality()).batchItemLimit() == 16,
             "sibling limit unchanged");

@@ -38,7 +38,7 @@ aeorderoptimizer.emitter.count.2=Network inventory: %s mB
 item.aeorderoptimizer.batch_limit_card.name=Batch Dispatch Limit Card
 aeoptimizer.batch.card.install=§7Install in the §bsending ME interface§7; maximum §f1 §7card. Configure each P2P output separately.
 aeoptimizer.batch.card.require=§7Requires an optimizer on the §bordering network§7.
-aeoptimizer.batch.card.limit=§7Caps each §bitem type / fluid type§7 per batch.
+aeoptimizer.batch.card.limit=§7Caps §bcrafts, items per type and fluid per type§7 per batch.
 aeoptimizer.batch.card.why=§7Match receiver capacity to reduce oversized batches filling its tanks.
 aeoptimizer.batch.card.strict=§7Strict Blocking sends a batch, then follows native waiting rules.
 aeoptimizer.batch.card.configure=§7Click the §bquantity icon§7 on the left. §f0§7 = unlimited; fluids use §fmB§7.
@@ -52,7 +52,8 @@ aeoptimizer.batch.card.devices=§8Supported devices (one card each):
 aeoptimizer.batch.title=Batch dispatch limits
 aeoptimizer.batch.items=Each item / batch (items)
 aeoptimizer.batch.fluids=Each fluid / batch (mB)
-aeoptimizer.batch.hint=0 = unlimited. K/M/G/T use base 1000. Requires an optimizer on the ordering grid.
+aeoptimizer.batch.crafts=Maximum crafts / batch (pattern runs)
+aeoptimizer.batch.hint=0 = unlimited. Expressions: (2+3)*64, 2^20, 1M.
 aeoptimizer.batch.apply=Apply
 aeoptimizer.batch.cancel=Cancel
 aeoptimizer.batch.invalid=Enter 0 to 9223372036854775807
@@ -77,3 +78,7 @@ aeoptimizer.kind_limit.tip.3=Mixed targets block insertion. Extract down to one 
 aeoptimizer.kind_limit.tip.4=Dual buses share one type across items and fluids. Custom names count separately.
 aeoptimizer.kind_limit.tip.5=GT programmed circuits of every setting pass through and do not count.
 aeoptimizer.kind_limit.tip.6=Checks stored contents visible at the target. Remainders can reach lower priorities.
+tile.aeorderoptimizer.high_core_unit.16384.name=16,384 Core Co-Processing Unit
+tile.aeorderoptimizer.high_core_unit.65536.name=65,536 Core Co-Processing Unit
+tile.aeorderoptimizer.high_core_unit.262144.name=262,144 Core Co-Processing Unit
+tile.aeorderoptimizer.high_core_unit.1048576.name=1,048,576 Core Co-Processing Unit

@@ -12,16 +12,25 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 /** Short, translucent arrival pulse in the portal's two colors. */
 public final class TransitEffect {
 
-    private static long started;
+    private static long started, received;
+    private static boolean pending;
+    private static int dimension;
     private static int primary, secondary;
     private static net.minecraft.world.World world;
 
     public static void begin(NBTTagCompound tag) {
-        started = System.nanoTime();
+        received = System.nanoTime();
+        pending = true;
+        dimension = tag.getInteger("dim");
+        world = null;
         primary = tag.getInteger("primary") & 0xffffff;
         secondary = tag.getInteger("secondary") & 0xffffff;
-        world = Minecraft.getMinecraft().theWorld;
-        Minecraft mc = Minecraft.getMinecraft();
+    }
+
+    private static void start(Minecraft mc, long now) {
+        world = mc.theWorld;
+        started = now;
+        pending = false;
         if (world != null && mc.thePlayer != null) for (int i = 0; i < 24; i++) {
             double angle = Math.PI * 2 * i / 24;
             world.spawnParticle(
@@ -37,13 +46,31 @@ public final class TransitEffect {
 
     @SubscribeEvent
     public void draw(RenderGameOverlayEvent.Post event) {
-        if (event.type != RenderGameOverlayEvent.ElementType.ALL || world != Minecraft.getMinecraft().theWorld) return;
-        double t = (System.nanoTime() - started) / 750_000_000.0;
-        if (t < 0 || t >= 1) return;
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL || (!pending && world == null)) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        long now = System.nanoTime();
+        if (pending) {
+            if (now - received > 8_000_000_000L) {
+                pending = false;
+                return;
+            }
+            if (mc.thePlayer == null || mc.theWorld == null
+                || mc.theWorld.provider.dimensionId != dimension
+                || mc.currentScreen instanceof net.minecraft.client.gui.GuiDownloadTerrain) return;
+            start(mc, now);
+        }
+        double t = (now - started) / 1_000_000_000.0;
+        if (t >= 1 || world != mc.theWorld) {
+            world = null;
+            return;
+        }
         int w = event.resolution.getScaledWidth(), h = event.resolution.getScaledHeight();
         double fade = (1 - t) * (1 - t);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glDisable(GL11.GL_LIGHTING);
             Gui.drawRect(0, 0, w, h, ((int) (35 * fade) << 24) | primary);
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glDisable(GL11.GL_DEPTH_TEST);
@@ -61,7 +88,7 @@ public final class TransitEffect {
                     (rgb >> 16 & 255) / 255f,
                     (rgb >> 8 & 255) / 255f,
                     (rgb & 255) / 255f,
-                    (float) (.32 * fade / (1 + crest * .4)));
+                    (float) (.58 * fade / (1 + crest * .4)));
                 GL11.glBegin(GL11.GL_QUAD_STRIP);
                 for (int i = 0; i <= 96; i++) {
                     double angle = Math.PI * 2 * i / 96, dx = Math.cos(angle), dy = Math.sin(angle);

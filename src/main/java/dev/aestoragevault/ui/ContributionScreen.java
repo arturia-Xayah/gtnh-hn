@@ -24,6 +24,7 @@ import dev.aestoragevault.core.CellContribution;
 import dev.aestoragevault.ui.dashboard.ContributionLayout;
 import dev.aestoragevault.ui.dashboard.VaultAnimation;
 import dev.aestoragevault.world.TileController;
+import dev.structureterminal.util.AmountExpression;
 
 @SideOnly(Side.CLIENT)
 public final class ContributionScreen extends GuiContainer {
@@ -69,8 +70,9 @@ public final class ContributionScreen extends GuiContainer {
         buttonList.add(all);
         buttonList.add(confirm);
         buttonList.add(cancel);
-        quantity = new GuiTextField(fontRendererObj, guiLeft + 26, guiTop + 105, 140, 18);
-        quantity.setMaxStringLength(10000);
+        quantity = new GuiTextField(fontRendererObj, guiLeft + 30, guiTop + 110, 132, 12);
+        quantity.setEnableBackgroundDrawing(false);
+        quantity.setMaxStringLength(AmountExpression.LENGTH);
         quantity.setText("1");
         visibility();
     }
@@ -84,14 +86,15 @@ public final class ContributionScreen extends GuiContainer {
 
     private void clampQuantity() {
         try {
-            BigInteger n = dev.aestoragevault.core.ReturnNumbers.clamp(quantity.getText(), maximum);
-            if (new BigInteger(quantity.getText()).compareTo(maximum) > 0) quantity.setText(n.toString());
-            quantity.setTextColor(0xffe3f3ff);
+            BigInteger n = BigInteger.valueOf(AmountExpression.whole(quantity.getText()))
+                .min(maximum);
+            quantity.setTextColor(0xff243e55);
             confirm.enabled = !awaiting && n.signum() > 0 && tile.historyReturnBus;
         } catch (IllegalArgumentException e) {
             confirm.enabled = false;
-            quantity.setTextColor(0xffa05f58);
+            quantity.setTextColor(0xffa02324);
         }
+        cancel.enabled = !awaiting;
         all.enabled = !awaiting && maximum.signum() > 0;
     }
 
@@ -99,7 +102,9 @@ public final class ContributionScreen extends GuiContainer {
     protected void actionPerformed(GuiButton button) {
         if (button.id < 3) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
         else if (button.id == 3) {
-            quantity.setText(maximum.toString());
+            quantity.setText(
+                maximum.min(BigInteger.valueOf(Long.MAX_VALUE))
+                    .toString());
             clampQuantity();
         } else if (button.id == 5) {
             popup = false;
@@ -107,8 +112,13 @@ public final class ContributionScreen extends GuiContainer {
         } else if (button.id == 4 && !awaiting) {
             clampQuantity();
             if (!confirm.enabled) return;
-            ReturnNetwork.channel
-                .sendToServer(new ReturnNetwork.Request(inventorySlots.windowId, selectedKey, quantity.getText()));
+            ReturnNetwork.channel.sendToServer(
+                new ReturnNetwork.Request(
+                    inventorySlots.windowId,
+                    selectedKey,
+                    BigInteger.valueOf(AmountExpression.whole(quantity.getText()))
+                        .min(maximum)
+                        .toString()));
             awaiting = true;
             seenReply = tile.returnReplyVersion;
             feedback = tr("working");
@@ -188,7 +198,10 @@ public final class ContributionScreen extends GuiContainer {
             awaiting = false;
             seenReply = tile.returnReplyVersion;
             feedback = I18n.format("vault.history.result." + tile.returnMessage, tile.returnedCount);
-            clampQuantity();
+            if (tile.returnDepleted && tile.returnedCount > 0) {
+                popup = false;
+                visibility();
+            } else clampQuantity();
         }
         if (popup && ready()) {
             CellContribution c = tile.historyPage.stream()
@@ -206,7 +219,16 @@ public final class ContributionScreen extends GuiContainer {
         }
         super.drawScreen(x, y, partial);
         if (popup) {
-            drawPopup(x, y);
+            GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+            try {
+                GL11.glDisable(GL11.GL_LIGHTING);
+                GL11.glDisable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthMask(false);
+                GL11.glColor4f(1, 1, 1, 1);
+                drawPopup(x, y);
+            } finally {
+                GL11.glPopAttrib();
+            }
             return;
         }
         if (!ready()) return;
@@ -216,12 +238,14 @@ public final class ContributionScreen extends GuiContainer {
 
     private void drawPopup(int mouseX, int mouseY) {
         int x = guiLeft + 12, y = guiTop + 43;
-        drawRect(guiLeft, guiTop, guiLeft + xSize, guiTop + ySize, 0x99203145);
+        drawRect(guiLeft, guiTop, guiLeft + xSize, guiTop + ySize, 0x46203145);
         drawRect(x, y, x + 280, y + 137, 0xffe4edf6);
-        drawRect(x, y, x + 280, y + 21, 0xff192f48);
+        drawRect(x, y, x + 280, y + 21, 0xff406c91);
         fontRendererObj.drawString(tr("ejectTitle"), x + 12, y + 6, 0xffe9f8ff);
         fontRendererObj.drawString(fontRendererObj.trimStringToWidth(selectedName, 250), x + 12, y + 28, 0xff244560);
         fontRendererObj.drawString(tr("maximum") + ": " + maximumLabel, x + 12, y + 43, 0xff496883);
+        drawRect(x + 14, y + 62, x + 154, y + 80, 0xff789ab4);
+        drawRect(x + 15, y + 63, x + 153, y + 79, 0xfff8fcff);
         quantity.drawTextBox();
         fontRendererObj
             .drawString(fontRendererObj.trimStringToWidth(tr("partialHint"), 252), x + 12, y + 82, 0xff496883);
@@ -272,7 +296,7 @@ public final class ContributionScreen extends GuiContainer {
             super.keyTyped(character, key);
             return;
         }
-        if (key == 1) {
+        if (key == 1 && !awaiting) {
             popup = false;
             visibility();
             return;

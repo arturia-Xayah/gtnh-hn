@@ -11,6 +11,19 @@ import dev.plasmaforgepower.ui.PowerEditor;
 public class PowerEditorTest {
 
     @Test
+    public void fractionalExpressionAndAutomaticPowerUseTheExistingLimits() {
+        PowerEditor editor = new PowerEditor();
+        editor.setTier(0);
+        editor.setAmps("（2^3-6）/4");
+        assertEquals(4194304L, editor.previewPower());
+        assertTrue(editor.valid());
+        editor.setAmps("2-3");
+        assertTrue(editor.isAutomatic());
+        editor.setAmps("1/0");
+        assertFalse(editor.valid());
+    }
+
+    @Test
     public void typingNeverMutatesSavedConfiguration() {
         PowerEditor editor = new PowerEditor();
         editor.setAmps("1");

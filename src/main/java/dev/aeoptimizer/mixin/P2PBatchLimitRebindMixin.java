@@ -41,7 +41,6 @@ public abstract class P2PBatchLimitRebindMixin implements TunnelPolicy.Host {
         hn$route.setMode(((TunnelPolicy.Host) previous).hn$policy().mode);
         BatchLimitSettings oldLimits = (BatchLimitSettings) ((PartP2PInterface) previous).getInterfaceDuality();
         BatchLimitSettings newLimits = (BatchLimitSettings) ((PartP2PInterface) (Object) this).getInterfaceDuality();
-        if (oldLimits.batchItemLimit() != 0 || oldLimits.batchFluidLimit() != 0)
-            newLimits.setBatchLimits(oldLimits.batchItemLimit(), oldLimits.batchFluidLimit());
+        newLimits.setBatchLimits(oldLimits.batchItemLimit(), oldLimits.batchFluidLimit(), oldLimits.batchCraftLimit());
     }
 }

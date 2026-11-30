@@ -33,6 +33,8 @@ public abstract class DualityMixin implements BatchLimitSettings {
     @Unique
     private long modernization$fluidLimit;
     @Unique
+    private long modernization$craftLimit;
+    @Unique
     private boolean modernization$limitBlocked;
     @Unique
     private long modernization$lastLimitWarning = Long.MIN_VALUE;
@@ -43,6 +45,10 @@ public abstract class DualityMixin implements BatchLimitSettings {
 
     public long batchFluidLimit() {
         return modernization$fluidLimit;
+    }
+
+    public long batchCraftLimit() {
+        return modernization$craftLimit;
     }
 
     public boolean batchLimitBlocked() {
@@ -56,9 +62,10 @@ public abstract class DualityMixin implements BatchLimitSettings {
         return !(host instanceof PartP2PInterface) || ((PartP2PInterface) host).isOutput();
     }
 
-    public void setBatchLimits(long items, long fluids) {
+    public void setBatchLimits(long items, long fluids, long crafts) {
         modernization$itemLimit = Math.max(0, items);
         modernization$fluidLimit = Math.max(0, fluids);
+        modernization$craftLimit = Math.max(0, crafts);
         modernization$limitBlocked = false;
         ((DualityInterface) (Object) this).saveChanges();
     }
@@ -74,13 +81,14 @@ public abstract class DualityMixin implements BatchLimitSettings {
                 || tick - modernization$lastLimitWarning >= 200) {
                 modernization$lastLimitWarning = tick;
                 dev.aeoptimizer.OrderOptimizer.LOG.warn(
-                    "Batch dispatch paused: input exceeds card limit at {}, {}, {} (dimension {}). Item limit {}, fluid limit {} mB.",
+                    "Batch dispatch paused: input exceeds card limit at {}, {}, {} (dimension {}). Item limit {}, fluid limit {} mB, craft limit {}.",
                     tile.xCoord,
                     tile.yCoord,
                     tile.zCoord,
                     tile.getWorldObj().provider.dimensionId,
                     modernization$itemLimit,
-                    modernization$fluidLimit);
+                    modernization$fluidLimit,
+                    modernization$craftLimit);
             }
         }
         modernization$limitBlocked = blocked;
@@ -90,12 +98,14 @@ public abstract class DualityMixin implements BatchLimitSettings {
     private void modernization$saveLimits(NBTTagCompound nbt, CallbackInfo ci) {
         nbt.setLong("ModernizationBatchItems", modernization$itemLimit);
         nbt.setLong("ModernizationBatchFluids", modernization$fluidLimit);
+        nbt.setLong("ModernizationBatchCrafts", modernization$craftLimit);
     }
 
     @Inject(method = "readFromNBT", at = @At("RETURN"))
     private void modernization$loadLimits(NBTTagCompound nbt, CallbackInfo ci) {
         modernization$itemLimit = Math.max(0, nbt.getLong("ModernizationBatchItems"));
         modernization$fluidLimit = Math.max(0, nbt.getLong("ModernizationBatchFluids"));
+        modernization$craftLimit = Math.max(0, nbt.getLong("ModernizationBatchCrafts"));
         modernization$limitBlocked = false;
     }
 

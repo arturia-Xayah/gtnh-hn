@@ -4,7 +4,13 @@ import static net.minecraftforge.common.util.ForgeDirection.*;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
@@ -29,7 +35,9 @@ import appeng.api.networking.security.BaseActionSource;
 import appeng.api.networking.storage.IStorageGrid;
 import appeng.api.parts.IPartHost;
 import appeng.api.storage.IMEInventory;
-import appeng.api.storage.data.*;
+import appeng.api.storage.data.IAEFluidStack;
+import appeng.api.storage.data.IAEItemStack;
+import appeng.api.storage.data.IAEStack;
 import appeng.api.util.AEColor;
 import appeng.container.ContainerNull;
 import appeng.parts.misc.PartStorageBus;

@@ -50,9 +50,9 @@ Current limitation: validation expands the selected pattern graph before consumi
 
 ## 批量派发 / Bulk dispatch
 
-样板保持每份原始数量。CPU 根据剩余份数、库存、AE 能源、协处理器数和接收端能力决定批量；单批最多 4096 份、每个 CPU 每 tick 最多 64 个批量事务。同配方的多个接收端按批次轮转。一次成功批量只扣一次派发操作，剩余配方份数和预期产物按真实数量扣加。
+样板保持每份原始数量。CPU 根据剩余份数、库存、AE 能源、协处理器数和接收端能力决定批量；单批上限为当前 CPU 的协处理并行数（最低 1 套），每个 CPU 每 tick 最多 64 个批量事务。同配方的多个接收端按批次轮转。一次成功批量只扣一次派发操作，剩余配方份数和预期产物按真实数量扣加。
 
-Patterns retain their unit quantities. The CPU chooses a batch from remaining crafts, inventory, AE power, coprocessors and receiver capability, capped at 4096 crafts per batch and 64 bulk transactions per tick. Multiple receivers are served in round-robin batches. Each accepted batch costs one dispatch operation while craft counts and expected outputs use the actual quantity.
+Patterns retain their unit quantities. The CPU chooses a batch from remaining crafts, inventory, AE power, coprocessors and receiver capability, with a per-batch cap of max(1, CPU coprocessor count) and at most 64 bulk transactions per CPU per tick. Multiple receivers are served in round-robin batches. Each accepted batch costs one dispatch operation while craft counts and expected outputs use the actual quantity.
 
 原生 ME 接口支持直接批量投料；部分接收时沿用原生接口的待发送队列。其他处理器可实现 `IBatchMedium` 明确声明容量与批量接收协议。拒收会退回本批材料，最多再尝试一份，避免无限缩批重试。
 

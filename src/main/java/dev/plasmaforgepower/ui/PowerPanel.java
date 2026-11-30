@@ -23,6 +23,7 @@ import com.cleanroommc.modularui.widgets.menu.DropdownWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import dev.plasmaforgepower.core.PowerLimit;
+import dev.structureterminal.util.AmountExpression;
 import gregtech.api.enums.GTValues;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.util.GTUtility;
@@ -189,7 +190,7 @@ public final class PowerPanel {
         panel.child(
             new TextFieldWidget().pos(148, 113)
                 .size(104, 22)
-                .setMaxLength(32)
+                .setMaxLength(AmountExpression.LENGTH)
                 .autoUpdateOnChange(true)
                 .value(new StringValue.Dynamic(editor::amps, editor::setAmps))
                 .background(fill(PANEL), outline(LINE))

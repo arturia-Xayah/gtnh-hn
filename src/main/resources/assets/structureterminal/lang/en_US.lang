@@ -291,3 +291,17 @@ mixed.output.cellContents=In the fluid cell
 projector.preset.copied=Portal settings saved to the data stick.
 projector.preset.applied=Portal settings applied. This station kept its frequency.
 projector.error.noPreset=This data stick has no usable portal settings.
+
+item.structureterminal.me_transfer.name=ME Inventory Transfer Tool
+hn.transfer.use=Sneak-use a container to move its stored items and fluids into ME.
+hn.transfer.link=Auto-links from a wireless terminal or a nearby grid you own. Sneak-use a Security Terminal to select a grid.
+hn.transfer.bound=Linked to an ME network.
+hn.transfer.ambiguous=Multiple networks are available. Sneak-use the intended Security Terminal.
+hn.transfer.unbound=Carry a working linked wireless terminal, or sneak-use a Security Terminal to link.
+hn.transfer.offline=Linked network unavailable. Check wireless range, network power and deposit permission.
+hn.transfer.denied=Access to the source or network was denied.
+hn.transfer.unsupported=No supported local inventory here.
+hn.transfer.done=Transferred %s items, %s mB of fluid and %s other units.
+hn.transfer.partial=Partially transferred %s items, %s mB of fluid and %s other units. Check available space and power, then retry.
+hn.transfer.pending=Undelivered contents are on the tool and will be retried first.
+hn.transfer.owner=Return this tool to its user to deliver the pending contents.

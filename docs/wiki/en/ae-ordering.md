@@ -26,9 +26,22 @@ The optimizer also has an independent **ME output overflow** switch, defaulting 
 
 An active optimizer selects the modified Lite planner and supported bulk dispatch. Without it, native planning and dispatch remain. The submitting grid governs cross-grid pattern borrowing. Selected-route cycles or multi-output patterns stop the order and report the issue. Detail mode reports main outputs and recipe counts without changing native route selection. Cycles display their main-output chain. Colored, underlined outputs link to provider coordinates and a 30-second outline in the current dimension; other dimensions report name and coordinates. Links expire after ten minutes; recalculate after moving patterns. Missing stock or patterns can still prevent crafting.
 
+## High-core crafting coprocessors
+
+AE2 crafting CPUs can mix native and HN coprocessors. Their core counts add together. Each tier takes one Crafting Unit and two circuits in an Assembler for 5 seconds. An Unpackager at the same recipe voltage returns the Crafting Unit and two standard circuits of that tier in one tick.
+
+| Cores | Circuit tier | Assembler / Unpackager tier |
+|---:|---|---|
+| 16,384 | UIV | UEV |
+| 65,536 | UMV | UIV |
+| 262,144 | UXV | UMV |
+| 1,048,576 | MAX | UXV |
+
+![High-core crafting coprocessors](../../assets/coprocessor-tiers.png)
+
 ## Batch dispatch
 
-Keep unit patterns. Batches contain at most 4096 crafts and follow stock, energy, coprocessor and receiver limits. Native ME interfaces support batching; unsupported receivers and workbench recipes retain unit dispatch. Strict Blocking retains unit dispatch unless the interface has a Batch Dispatch Limit Card. Batching does not add processing parallelism.
+Keep unit patterns. The executing CPU’s coprocessor count sets its maximum crafts per batch, with one craft per batch on a CPU without coprocessors. Remaining crafts, stock, energy, receiver limits and any Batch Dispatch Limit Card can reduce the batch. Native ME interfaces support batching; unsupported receivers and workbench recipes retain unit dispatch. Strict Blocking retains unit dispatch unless the interface has a Batch Dispatch Limit Card. Batching does not add processing parallelism.
 
 The current validator expands the selected pattern graph before stock consumption, so it may inspect upstream patterns even for stocked intermediates.
 
@@ -43,6 +56,10 @@ The input **+** badge needs no optimizer. It indicates a pattern in the current 
 
 ## ME Interface P2P batch distribution
 
+Install the pattern in the **input tunnel’s own pattern slot**. For items and fluids, use P2P Tunnel – ME Dual Interface. Point each linked output face at the receiving interface of its independent subnet. A pattern installed in a separate interface next to the input stays with that interface. A standard ME channel tunnel only extends the network connection.
+
+Batch limit examples: `(2+3)*64`, `2^20` and `1M/4`. The maximum is `2^63-1`. Enter `0` for unlimited.
+
 Open the **input** ME Interface and click the mode button on the left. Standard and Dual ME Interface tunnels store this setting per input. The submitting network needs an optimizer and the processing pattern must support batch dispatch.
 
 | Mode | Output behavior |
@@ -56,9 +73,9 @@ Each output retains its own limit card and blocking rules. Ingredients remain in
 
 ## Batch Dispatch Limit Card
 
-Craft an Advanced Card with a redstone comparator (shapeless). Install one card in the **sending** block or part ME interface, including AE2FC dual interfaces. Use the left quantity icon button to set independent per-item-type and per-fluid-type caps. Fluids use mB; `0` is unlimited; K/M/G/T are decimal suffixes. Limits apply only when the **ordering** network has an optimizer. They persist on the interface after card removal but remain inactive without a card.
+Craft an Advanced Card with a redstone comparator (shapeless). Install one card in the **sending** block or part ME interface, including AE2FC dual interfaces. Use the left quantity icon button to set caps for each item type, each fluid type and the number of crafts per batch. One craft runs the encoded pattern once. Fluids use mB; `0` is unlimited; K/M/G/T are decimal suffixes. Limits apply only when the **ordering** network has an optimizer. They persist on the interface after card removal but remain inactive without a card.
 
-Repeated ingredients are added before division; item NBT variants remain distinct. A recipe larger than a cap pauses this interface without withdrawing inputs. The 1M-fluid / 2M-item example (100k, 50k, 20k mB and 250k items per recipe) sends eight sets per batch. One batch consumes one CPU operation.
+Repeated ingredients are added before division; item NBT variants remain distinct. A recipe larger than a cap pauses this interface without withdrawing inputs. The 1M-fluid / 2M-item example (100k, 50k, 20k mB and 250k items per recipe) allows eight crafts by item quantity and ten by fluid quantity. A craft cap of six limits each batch to six. Setting it to zero allows eight. The smallest enabled limit wins. One batch consumes one CPU operation.
 
 Strict Blocking may now send a whole batch, then uses native waiting rules. Smart Blocking retains consecutive dispatch and may send several batches in a tick. The previous forced-empty guard is removed. Limits do not reserve tank space or change native partial-acceptance queues; size them for the receiving inventory. Editing limits does not recall materials already queued for delivery.
 

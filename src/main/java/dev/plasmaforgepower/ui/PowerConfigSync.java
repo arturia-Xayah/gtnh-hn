@@ -94,7 +94,7 @@ public final class PowerConfigSync extends SyncHandler<PowerConfigSync> {
                 buffer.writeByte(color);
                 buffer.writeLong(old.eut());
                 buffer.writeByte(old.tier());
-                buffer.writeStringToBuffer(editor.amps(color));
+                buffer.writeStringToBuffer(editor.submittedAmps(color));
                 buffer.writeByte(editor.tier(color));
             }
         });

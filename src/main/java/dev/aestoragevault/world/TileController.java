@@ -50,6 +50,7 @@ public class TileController extends TileEntity {
     private List<CellContribution> pendingHistory = new ArrayList<>();
     public boolean historyReturnBus;
     public int returnReplyVersion, returnReplyWindow = -1, returnedCount;
+    public boolean returnDepleted;
     public String returnMessage = "";
     public int historyWindow = -1, historyIndex, historyPages = 1, historyTypes;
     public BigInteger historyCapacity = BigInteger.ZERO;
@@ -373,6 +374,7 @@ public class TileController extends TileEntity {
         if (tag.hasKey("ReturnWindow")) {
             returnReplyWindow = tag.getInteger("ReturnWindow");
             returnedCount = tag.getInteger("Returned");
+            returnDepleted = tag.getBoolean("Depleted");
             returnMessage = tag.getString("ReturnMessage");
             returnReplyVersion++;
             return;

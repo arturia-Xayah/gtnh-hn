@@ -20,6 +20,7 @@ import buildcraft.builders.gui.GuiFiller;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import dev.structureterminal.bc.RangeContainer;
 import dev.structureterminal.net.TerminalNetwork;
+import dev.structureterminal.util.AmountExpression;
 
 public final class RangeScreen extends GuiContainer {
 
@@ -52,7 +53,7 @@ public final class RangeScreen extends GuiContainer {
         for (int i = 0; i < 3; i++) {
             if (fields[i] != null) values[i] = fields[i].getText();
             fields[i] = new GuiTextField(fontRendererObj, guiLeft + 133, guiTop + 24 + i * 23, 64, 18);
-            fields[i].setMaxStringLength(11);
+            fields[i].setMaxStringLength(AmountExpression.LENGTH);
             fields[i].setText(values[i]);
         }
         fields[0].setFocused(true);
@@ -120,11 +121,11 @@ public final class RangeScreen extends GuiContainer {
 
     private boolean dimensions(NBTTagCompound tag) {
         try {
-            tag.setInteger("w", Integer.parseInt(fields[0].getText()));
-            tag.setInteger("h", Integer.parseInt(fields[1].getText()));
-            tag.setInteger("d", Integer.parseInt(fields[2].getText()));
+            tag.setInteger("w", Math.toIntExact(AmountExpression.whole(fields[0].getText())));
+            tag.setInteger("h", Math.toIntExact(AmountExpression.whole(fields[1].getText())));
+            tag.setInteger("d", Math.toIntExact(AmountExpression.whole(fields[2].getText())));
             return true;
-        } catch (NumberFormatException e) {
+        } catch (IllegalArgumentException | ArithmeticException e) {
             status = tr("dimensions");
             return false;
         }

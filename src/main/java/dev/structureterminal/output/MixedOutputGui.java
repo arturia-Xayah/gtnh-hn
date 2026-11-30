@@ -16,6 +16,7 @@ import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import appeng.core.localization.GuiText;
+import dev.structureterminal.util.AmountExpression;
 import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
 import gregtech.common.tileentities.machines.outputme.base.MTEHatchOutputMEBase;
 
@@ -79,7 +80,8 @@ final class MixedOutputGui extends MTEHatchBaseGui<MixedOutputBus> {
                 .formatAsInteger(true)
                 .value(priority)
                 .numbersInt(Integer.MIN_VALUE, Integer.MAX_VALUE)
-                .setMaxLength(11)
+                .setValidator(text -> validated(text, Integer.MIN_VALUE, Integer.MAX_VALUE, priority.getIntValue()))
+                .setMaxLength(AmountExpression.LENGTH)
                 .tooltip(t -> t.addLine(GuiText.Priority.getLocal()))
                 .setEnabledIf(w -> cache.getBoolValue()));
         area.child(
@@ -94,7 +96,17 @@ final class MixedOutputGui extends MTEHatchBaseGui<MixedOutputBus> {
                 .formatAsInteger(true)
                 .value(refresh)
                 .numbersInt(2, Integer.MAX_VALUE / 20)
-                .setMaxLength(9)
+                .setValidator(text -> validated(text, 2, Integer.MAX_VALUE / 20, refresh.getIntValue()))
+                .setMaxLength(AmountExpression.LENGTH)
                 .tooltip(t -> t.addLine(StatCollector.translateToLocal("GT5U.hatch.outputme.refresh_time"))));
     }
+
+    private static String validated(String text, int min, int max, int previous) {
+        try {
+            return Long.toString(Math.max(min, Math.min(max, AmountExpression.whole(text))));
+        } catch (IllegalArgumentException invalid) {
+            return Integer.toString(previous);
+        }
+    }
+
 }

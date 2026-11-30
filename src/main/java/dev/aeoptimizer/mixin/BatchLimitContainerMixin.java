@@ -35,7 +35,7 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
     @Final
     private DualityInterface myDuality;
     @Unique
-    private LongSyncHandler modernization$items, modernization$fluids;
+    private LongSyncHandler modernization$items, modernization$fluids, modernization$crafts;
     @Unique
     private BooleanSyncHandler modernization$card, modernization$blocked;
     @Unique
@@ -81,6 +81,7 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
             .onServerAction(ignored -> hn$cycle());
         modernization$items = syncRegistrar().longS2C("modernizationBatchItems");
         modernization$fluids = syncRegistrar().longS2C("modernizationBatchFluids");
+        modernization$crafts = syncRegistrar().longS2C("modernizationBatchCrafts");
         modernization$card = syncRegistrar().booleanS2C("modernizationBatchCard");
         modernization$blocked = syncRegistrar().booleanS2C("modernizationBatchBlocked");
         modernization$applyLimits = syncRegistrar().actionC2S("modernizationBatchApply", new StreamCodec<long[]>() {
@@ -88,25 +89,27 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
             public void write(ByteBuf buf, long[] values) {
                 buf.writeLong(values[0]);
                 buf.writeLong(values[1]);
+                buf.writeLong(values[2]);
             }
 
             public long[] read(ByteBuf buf) {
-                return new long[] { buf.readLong(), buf.readLong() };
+                return new long[] { buf.readLong(), buf.readLong(), buf.readLong() };
             }
 
             public String getTypeKey() {
-                return "modernization:batch-limits-v1";
+                return "modernization:batch-limits-v2";
             }
         })
-            .onServerAction(values -> modernization$apply(values[0], values[1]));
+            .onServerAction(values -> modernization$apply(values[0], values[1], values[2]));
     }
 
     @Unique
-    private void modernization$apply(long items, long fluids) {
+    private void modernization$apply(long items, long fluids, long crafts) {
         if (items < 0 || fluids < 0
+            || crafts < 0
             || !((BatchLimitSettings) myDuality).hasBatchLimitCard()
             || !modernization$allowed()) return;
-        ((BatchLimitSettings) myDuality).setBatchLimits(items, fluids);
+        ((BatchLimitSettings) myDuality).setBatchLimits(items, fluids, crafts);
     }
 
     @Unique
@@ -130,6 +133,7 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
         BatchLimitSettings settings = (BatchLimitSettings) myDuality;
         modernization$items.set(settings.batchItemLimit());
         modernization$fluids.set(settings.batchFluidLimit());
+        modernization$crafts.set(settings.batchCraftLimit());
         modernization$card.set(settings.hasBatchLimitCard());
         modernization$blocked.set(settings.hasBatchLimitCard() && settings.batchLimitBlocked());
     }
@@ -142,6 +146,10 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
         return modernization$fluids.get();
     }
 
+    public long batchCraftLimit() {
+        return modernization$crafts.get();
+    }
+
     public boolean hasBatchLimitCard() {
         return modernization$card.get();
     }
@@ -152,8 +160,8 @@ public abstract class BatchLimitContainerMixin extends AEBaseContainer
 
     public void setBatchLimitBlocked(boolean blocked) { /* Server-owned diagnostic state. */ }
 
-    public void setBatchLimits(long items, long fluids) {
-        if (Platform.isServer()) modernization$apply(items, fluids);
-        else modernization$applyLimits.send(new long[] { items, fluids });
+    public void setBatchLimits(long items, long fluids, long crafts) {
+        if (Platform.isServer()) modernization$apply(items, fluids, crafts);
+        else modernization$applyLimits.send(new long[] { items, fluids, crafts });
     }
 }

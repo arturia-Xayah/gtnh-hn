@@ -26,12 +26,12 @@ public final class PortalRipples {
             double age = now - tick[i];
             if (age < 0 || age >= LIFETIME) continue;
             double fade = 1 - age / LIFETIME;
-            int alpha = (int) (180 * fade * fade * (1 - transparency * .01));
+            int alpha = (int) (225 * fade * (1 - transparency * .01));
             for (int crest = 0; crest < 3; crest++) {
                 double radius = (age - crest * 2.6) * (.15 + Math.max(gate.width, gate.height) * .014);
                 if (radius <= 0 || alpha <= 0) break;
                 int color = (crest == 1 ? gate.primary : gate.secondary) << 8 | alpha;
-                drawBand(gate, x[i], y[i], radius, .065 + .035 * age / LIFETIME, color, out);
+                drawBand(gate, x[i], y[i], radius, .105 + .055 * age / LIFETIME, color, out);
                 alpha = alpha * 2 / 3;
             }
         }

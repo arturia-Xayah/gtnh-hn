@@ -226,7 +226,7 @@ public abstract class CpuMixin implements CpuBatchStats {
             hn$hadRoutes |= route != null;
             boolean extended = false;
             while (progress.aeo$get() > 0 && remainingOperations > 0 && aeo$transactions < 64) {
-                long max = Math.min(progress.aeo$get(), Math.max(1, Math.min(4096, accelerator)));
+                long max = Math.min(progress.aeo$get(), Math.max(1, accelerator));
                 long funded = progress.aeo$get();
                 double unitEnergy = 0;
                 for (IAEStack<?> input : inputs) {
@@ -359,6 +359,16 @@ public abstract class CpuMixin implements CpuBatchStats {
             }
         }
         if (sent > 0) for (CraftUpdateListener listener : craftUpdateListeners) listener.accept(sent);
+    }
+
+    // AE adds one base operation to the sum when calculating its tick budget.
+    @Redirect(
+        method = "addTile",
+        at = @At(value = "INVOKE", target = "Lappeng/tile/crafting/TileCraftingTile;acceleratorValue()I"),
+        require = 1)
+    private int hn$countCoprocessors(appeng.tile.crafting.TileCraftingTile tile) {
+        long total = (long) accelerator + tile.acceleratorValue();
+        return (int) Math.min(total, Integer.MAX_VALUE - 1L) - accelerator;
     }
 
     /** Native fallback paths (e.g. substitutions) must not bypass a limit smaller than one recipe. */

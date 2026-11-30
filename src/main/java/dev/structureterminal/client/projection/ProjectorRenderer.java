@@ -109,7 +109,7 @@ public final class ProjectorRenderer extends TileEntitySpecialRenderer {
                 Math.max(0, age),
                 transparency,
                 draft ? null : t,
-                t.getWorldObj()
+                (double) t.getWorldObj()
                     .getTotalWorldTime() + partial);
             // Seal opaque apertures only after the coplanar waves and rim have been blended.
             if (hasScene && transparency == 0) SceneOptics.writeApertureDepth(gate, t.path, back);

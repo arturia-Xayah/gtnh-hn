@@ -38,7 +38,7 @@ aeorderoptimizer.emitter.count.2=网络库存：%s mB
 item.aeorderoptimizer.batch_limit_card.name=限制批量发配卡
 aeoptimizer.batch.card.install=§7装入§b发送端 ME 接口§7升级槽，每个接口最多 §f1 §7张。P2P 接口请装在各输出端，分别设置。
 aeoptimizer.batch.card.require=§7仅在§b下单网络有优化器§7时生效。
-aeoptimizer.batch.card.limit=§7限制§b每种物品 / 每种流体§7的单批投料量。
+aeoptimizer.batch.card.limit=§7限制单批的§b样板套数、每种物品数量和每种流体量§7。
 aeoptimizer.batch.card.why=§7用于匹配接收容量，降低大批投料挤满储罐的风险。
 aeoptimizer.batch.card.strict=§7严格阻挡可整批投多套，随后按原版条件等待。
 aeoptimizer.batch.card.configure=§7点击接口左侧的§b数量图标§7设置上限；§f0§7 = 不限，流体单位 §fmB§7。
@@ -52,7 +52,8 @@ aeoptimizer.batch.card.devices=§8可安装设备（每个最多 1 张）：
 aeoptimizer.batch.title=限制批量发配
 aeoptimizer.batch.items=每种物品 / 单批（件）
 aeoptimizer.batch.fluids=每种流体 / 单批（mB）
-aeoptimizer.batch.hint=0 = 无限制；支持 K、M、G、T（1000 进制）。仅在下单网络有优化器时生效。
+aeoptimizer.batch.crafts=单批最多发配（套样板）
+aeoptimizer.batch.hint=0 表示该项不限。支持 (2+3)*64、2^20、1M。
 aeoptimizer.batch.apply=应用
 aeoptimizer.batch.cancel=取消
 aeoptimizer.batch.invalid=请输入有效非负整数，最大为 long 上限
@@ -77,3 +78,7 @@ aeoptimizer.kind_limit.tip.3=目标混有多种时暂停进料；取至一种后
 aeoptimizer.kind_limit.tip.4=二合一总线的物品与流体共用一个名额。改名物品分别计算。
 aeoptimizer.kind_limit.tip.5=所有编号的 GT 编程电路均不占名额，可正常通过。
 aeoptimizer.kind_limit.tip.6=按目标对总线可见的实际库存判断。拒收的余料可流向低优先级。
+tile.aeorderoptimizer.high_core_unit.16384.name=16,384 核合成协处理器
+tile.aeorderoptimizer.high_core_unit.65536.name=65,536 核合成协处理器
+tile.aeorderoptimizer.high_core_unit.262144.name=262,144 核合成协处理器
+tile.aeorderoptimizer.high_core_unit.1048576.name=1,048,576 核合成协处理器

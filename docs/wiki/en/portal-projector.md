@@ -29,7 +29,7 @@ Set the arrival direction on the destination projector. It follows the projector
 
 ## Effects and image quality
 
-Successful travel sends fading ripples across the entrance and exit surfaces. Nearby players can see the impact, and the traveller also sees a short arrival ripple.
+Touching an open gate sends ripples across the surface, including unpaired display gates. A successful crossing also creates ripples at the exit and a brief arrival effect for the traveler.
 
 Turn off **Travel sound** under **Connection** to mute both sounds on trips starting here and the local arrival sound on incoming trips. The arrival pulse and particles still play.
 

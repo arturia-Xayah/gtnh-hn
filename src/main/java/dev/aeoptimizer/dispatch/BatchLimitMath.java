@@ -1,7 +1,6 @@
 package dev.aeoptimizer.dispatch;
 
-import java.math.BigDecimal;
-import java.util.Locale;
+import dev.structureterminal.util.AmountExpression;
 
 public final class BatchLimitMath {
 
@@ -15,20 +14,11 @@ public final class BatchLimitMath {
 
     /** Decimal suffixes; fluid values always use mB, never buckets or fluid-packet counts. */
     public static long parse(String text) {
-        if (text == null || text.length() > 40) throw new IllegalArgumentException("Invalid limit");
-        String value = text.trim()
-            .toUpperCase(Locale.ROOT);
-        if (!value.matches("[0-9]+(?:\\.[0-9]+)?[KMGT]?")) throw new IllegalArgumentException("Invalid limit");
-        int power = 0;
-        char last = value.charAt(value.length() - 1);
-        int suffix = "KMGT".indexOf(last);
-        if (suffix >= 0) {
-            power = (suffix + 1) * 3;
-            value = value.substring(0, value.length() - 1);
-        }
-        long result = new BigDecimal(value).scaleByPowerOfTen(power)
+        java.math.BigDecimal amount = AmountExpression.decimal(text);
+        if (amount.signum() < 0) throw new IllegalArgumentException("Negative limit");
+        long limit = amount.setScale(0, java.math.RoundingMode.HALF_UP)
             .longValueExact();
-        if (result < 0) throw new IllegalArgumentException("Negative limit");
-        return result;
+        if (limit == 0 && amount.signum() != 0) throw new IllegalArgumentException("Limit rounds to zero");
+        return limit;
     }
 }

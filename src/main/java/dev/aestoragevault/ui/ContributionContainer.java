@@ -34,7 +34,7 @@ public final class ContributionContainer extends Container {
         long now = tile.getWorldObj()
             .getTotalWorldTime();
         if (lastReturnTick != Long.MIN_VALUE && now - lastReturnTick < 10) {
-            reply(player, 0, "busy");
+            reply(player, false, 0, "busy");
             return;
         }
         lastReturnTick = now;
@@ -43,13 +43,15 @@ public final class ContributionContainer extends Container {
                 : tile.store()
                     .contribution(key);
             if (c == null) {
-                reply(player, 0, "invalid");
+                reply(player, false, 0, "invalid");
                 return;
             }
             BigInteger requested = dev.aestoragevault.core.ReturnNumbers.clamp(quantity, c.count);
             int actual = dev.aestoragevault.world.CellReturns.eject(tile, key, requested);
             reply(
                 player,
+                actual > 0 && tile.store()
+                    .contribution(key) == null,
                 actual,
                 actual == 0 ? "noSpace"
                     : BigInteger.valueOf(actual)
@@ -61,16 +63,17 @@ public final class ContributionContainer extends Container {
                     .pendingReturns()
                     .isEmpty()))
                 tile.ioFailure(failure);
-            reply(player, 0, "failed");
+            reply(player, false, 0, "failed");
         }
         sentPage = -1;
         detectAndSendChanges();
     }
 
-    private void reply(EntityPlayerMP player, int count, String message) {
+    private void reply(EntityPlayerMP player, boolean depleted, int count, String message) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("ReturnWindow", windowId);
         tag.setInteger("Returned", count);
+        tag.setBoolean("Depleted", depleted);
         tag.setString("ReturnMessage", message);
         player.playerNetServerHandler
             .sendPacket(new S35PacketUpdateTileEntity(tile.xCoord, tile.yCoord, tile.zCoord, 0, tag));
