@@ -42,6 +42,7 @@ public final class StructureTerminal {
         TerminalConfig.load(configFile);
         TerminalConfig.loadRecipes(event.getModConfigurationDirectory());
         dev.structureterminal.projection.ProjectorBlock.register();
+        dev.structureterminal.wireless.WirelessBlock.register();
         FMLCommonHandler.instance()
             .bus()
             .register(new dev.structureterminal.projection.GateTravel());
@@ -67,6 +68,7 @@ public final class StructureTerminal {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         dev.structureterminal.projection.ProjectorBlock.recipe();
+        dev.structureterminal.wireless.WirelessBlock.recipe();
         dev.structureterminal.stocking.MixedInputs.register();
         dev.structureterminal.output.MixedOutputs.register();
         dev.structureterminal.packing.PackingItems.recipe();
@@ -86,6 +88,7 @@ public final class StructureTerminal {
     @Mod.EventHandler
     public void stopped(cpw.mods.fml.common.event.FMLServerStoppedEvent e) {
         dev.structureterminal.server.BuildService.INSTANCE.clearScenes();
+        dev.structureterminal.wireless.WirelessTeams.clear();
     }
 
     @Mod.EventHandler

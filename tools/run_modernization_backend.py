@@ -13,6 +13,8 @@ from summarize_pack_validation import classify
 
 EXCLUDED = ('structureterminal','aeorderoptimizer','aeoptimizer','aeorderbench','plasmaforgepower','aestoragevault','gtnh-modernization','gtnh-hn')
 SUITES = {
+    "wireless": ("wireless-validation", ["-Dstructureterminal.wirelessTests=true"], ["wireless-tests.json", "wireless-restart-tests.json"]),
+    "location": ("location-validation", ["-Dstructureterminal.locationTests=true"], ["location-tests.json"]),
     "transfer": ("transfer-validation", ["-Dstructureterminal.transferTests=true"], ["transfer-tests.json"]),
     "kind_limit": ("kind-limit-validation", ["-Dstructureterminal.kindLimitTests=true"], ["kind-limit-tests.json"]),
     "dual_bus": ("dual-bus-validation", ["-Dstructureterminal.dualBusTests=true"], ["dual-bus-tests.json"]),

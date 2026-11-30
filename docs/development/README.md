@@ -19,6 +19,8 @@
 
 ## 结构终端与 AE
 
+- [片状接口报告定位修复与验证](PATTERN_LOCATIONS.md)
+
 - [结构兼容性](STRUCTURE_COMPATIBILITY.md)
 - [运行状态与结构检查](STRUCTURE_STATE.md)
 - [结构验证历史](STRUCTURE_VERIFICATION.md)
@@ -29,6 +31,9 @@
 - [原料＋标记的后台验证](https://github.com/arturia-Xayah/gtnh-hn/blob/3c213a59158884a5363172369b4d8aefca942a06/verification/ae-craftable-0.1.5-dev/README.md)
 
 ## 功率控制
+
+- [普通无线线缆实现与验证](WIRELESS_CABLE_VALIDATION.md)
+- [高级无线线缆：激光版设计（未实现）](WIRELESS_LASER_DESIGN.md)
 
 - [聚变功率及热切换机制](FUSION_INTERNALS.md)
 - [独立版测试方法](POWER_TESTING.md)

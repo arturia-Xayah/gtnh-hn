@@ -18,6 +18,11 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public Object getClientGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
+        if (id == dev.structureterminal.wireless.WirelessMenu.ID) {
+            dev.structureterminal.wireless.WirelessMenu menu = dev.structureterminal.wireless.WirelessMenu
+                .at(world, player, x, y, z);
+            return menu == null ? null : new dev.structureterminal.client.wireless.WirelessScreen(menu);
+        }
         if (id == dev.structureterminal.projection.ProjectorMenu.ID) {
             dev.structureterminal.projection.ProjectorMenu menu = dev.structureterminal.projection.ProjectorMenu
                 .at(world, x, y, z);
@@ -76,6 +81,7 @@ public final class ClientProxy extends CommonProxy {
 
     @Override
     public void init() {
+        dev.structureterminal.client.wireless.WirelessRenderer.register();
         ((net.minecraft.client.resources.IReloadableResourceManager) Minecraft.getMinecraft()
             .getResourceManager()).registerReloadListener(dev.structureterminal.client.projection.SceneClient.INSTANCE);
         FMLCommonHandler.instance()
@@ -175,6 +181,11 @@ public final class ClientProxy extends CommonProxy {
     public void receive(NBTTagCompound tag) {
         queue.add(() -> {
             Minecraft mc = Minecraft.getMinecraft();
+            if (tag.getBoolean("wireless")) {
+                if (mc.currentScreen instanceof dev.structureterminal.client.wireless.WirelessScreen)
+                    ((dev.structureterminal.client.wireless.WirelessScreen) mc.currentScreen).receive(tag);
+                return;
+            }
             if (tag.getBoolean("portalRipple")) {
                 if (impacts.size() == 64) impacts.removeFirst();
                 impacts.addLast(new PendingRipple(tag));

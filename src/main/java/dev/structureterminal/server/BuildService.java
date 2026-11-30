@@ -97,6 +97,10 @@ public final class BuildService {
     }
 
     private void request(EntityPlayerMP player, NBTTagCompound tag) {
+        if (tag.getBoolean("wireless")) {
+            dev.structureterminal.wireless.WirelessMenu.request(player, tag);
+            return;
+        }
         if (tag.getBoolean("sceneRequest")) {
             if (player.isDead || player.playerNetServerHandler == null
                 || !player.playerNetServerHandler.netManager.isChannelOpen()) return;

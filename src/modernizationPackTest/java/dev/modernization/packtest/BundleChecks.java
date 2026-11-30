@@ -27,6 +27,12 @@ public final class BundleChecks {
     @Mod.EventHandler
     public void started(FMLServerStartedEvent event) throws Exception {
         if (!Boolean.getBoolean("modernization.tests")) return;
+        if (Boolean.getBoolean("structureterminal.wirelessTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new WirelessChecks());
+        if (Boolean.getBoolean("structureterminal.locationTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new LocationChecks());
         Map<String, Object> report = new LinkedHashMap<>();
         Map<String, String> modules = new LinkedHashMap<>();
         for (String id : new String[] { "structureterminal", "aeorderoptimizer", "plasmaforgepower",

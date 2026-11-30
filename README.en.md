@@ -17,14 +17,14 @@ Minecraft **1.7.10** · GTNH **2.9.1**
 
 **GTNH-HN** is a lightweight collection of practical additions and quality-of-life improvements for **GT New Horizons**. It makes everyday multiblock building, AE pattern and crafting work, machine power control, storage and travel easier to manage.
 
-**[User guide](docs/wiki/README.en.md)** · [Download JAR](https://github.com/arturia-Xayah/gtnh-hn/releases/download/v0.4.4-alpha-GTNH-2.9.1/gtnh-hn-0.4.4-alpha-GTNH-2.9.1.jar) · [Changelog](CHANGELOG.md)
+**[User guide](docs/wiki/README.en.md)** · [Download JAR](https://github.com/arturia-Xayah/gtnh-hn/releases/download/v0.4.4-beta-GTNH-2.9.1/gtnh-hn-0.4.4-beta-GTNH-2.9.1.jar) · [Changelog](CHANGELOG.md)
 
 ## Contents
 
 | Category | Features and guides |
 | --- | --- |
 | [Installation and updates](docs/wiki/README.en.md#installation-and-updates) | <a id="installation-and-upgrading"></a>[Installation and upgrading](docs/wiki/en/installation.md) · <a id="client-updates"></a>[Client updates](docs/wiki/en/updates.md) |
-| [Building and machine controls](docs/wiki/README.en.md#building-and-machine-controls) | <a id="structure-terminal"></a>[Advanced Structure Terminal](docs/wiki/en/structure-terminal.md) · <a id="buildcraft-work-range"></a>[BuildCraft work range](docs/wiki/en/buildcraft-range.md) · <a id="forge-and-fusion-power-controls"></a>[Forge and fusion power controls](docs/wiki/en/power-controls.md) |
+| [Building and machine controls](docs/wiki/README.en.md#building-and-machine-controls) | <a id="structure-terminal"></a>[Advanced Structure Terminal](docs/wiki/en/structure-terminal.md) · <a id="buildcraft-work-range"></a>[BuildCraft work range](docs/wiki/en/buildcraft-range.md) · <a id="forge-and-fusion-power-controls"></a>[Forge and fusion power controls](docs/wiki/en/power-controls.md) · [Wireless Cable](docs/wiki/WIRELESS_CABLE.md#english) |
 | [AE networks and automation](docs/wiki/README.en.md#ae-networks-and-automation) | <a id="craftable-input-badges"></a>[Craftable input badges](docs/wiki/en/craftable-inputs.md) · <a id="integrated-pattern"></a>[Integrated Pattern](docs/wiki/en/integrated-patterns.md) · <a id="me-packing-tape"></a>[ME Packing Tape](docs/wiki/en/packing-tape.md) · <a id="ae-order-optimization"></a>[AE order optimization](docs/wiki/en/ae-ordering.md) · <a id="me-advanced-level-emitter"></a>[ME Advanced Level Emitter](docs/wiki/en/level-emitter.md) · <a id="dual-me-stocking-input-bus"></a>[Dual ME Stocking Input Bus](docs/wiki/en/dual-input-bus.md) · <a id="dual-me-output-bus"></a>[Dual ME Output Bus](docs/wiki/en/dual-output-bus.md) |
 | [ME storage](docs/wiki/README.en.md#me-storage) | <a id="me-cell-aggregation-storage"></a>[ME Cell Aggregation Storage](docs/wiki/en/storage.md) · <a id="read-cache-settings"></a>[Read-cache settings](docs/wiki/en/storage-cache.md) |
 | [Portals and scenes](docs/wiki/README.en.md#portals-and-scenes) | <a id="portal-projector"></a>[Portal Projector](docs/wiki/en/portal-projector.md) |
@@ -33,7 +33,7 @@ Minecraft **1.7.10** · GTNH **2.9.1**
 
 ## Quick installation
 
-Current version: **0.4.4-alpha**, for **GTNH 2.9.1 / Minecraft 1.7.10**.
+Current version: **0.4.4-beta**, for **GTNH 2.9.1 / Minecraft 1.7.10**.
 
 1. Download the JAR for your GTNH version from [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) and place it in `mods`. Multiplayer clients and servers need the same version.
 2. Replace the previous merged mod JAR and remove duplicate standalone AE Order Optimizer, Plasma Forge Power and AE Storage Vault JARs.

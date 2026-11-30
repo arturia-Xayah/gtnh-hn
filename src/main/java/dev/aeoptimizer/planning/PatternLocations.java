@@ -57,7 +57,12 @@ public final class PatternLocations extends CommandBase {
             List<ICraftingMedium> mediums = ((CraftingGridCache) context.craftingGrid).getMediums(pattern);
             if (mediums == null) continue;
             for (ICraftingMedium medium : mediums) {
-                TileEntity tile = medium instanceof DualityInterface ? ((DualityInterface) medium).getTile()
+                // DualityInterface.getTile() is null for cable-mounted interfaces. Resolve the
+                // upgradeable host instead: both block and part hosts expose their owning tile.
+                TileEntity tile = medium instanceof DualityInterface
+                    ? (((DualityInterface) medium).getHost() == null ? null
+                        : ((DualityInterface) medium).getHost()
+                            .getTile())
                     : medium instanceof TileEntity ? (TileEntity) medium : null;
                 if (tile == null || tile.getWorldObj() == null) continue;
                 int dim = tile.getWorldObj().provider.dimensionId;

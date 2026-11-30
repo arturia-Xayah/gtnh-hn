@@ -4,7 +4,7 @@
 
 [项目首页](../../README.md) · [English](README.en.md)
 
-本手册对应 **GTNH-HN 0.4.4-alpha / GTNH 2.9.1**，按功能分类阅读。每项功能独立成页，可切换中英文；说明随仓库版本保存。首次使用请从[安装与旧版升级](zh/installation.md)开始。
+本手册对应 **GTNH-HN 0.4.4-beta / GTNH 2.9.1**，按功能分类阅读。每项功能独立成页，可切换中英文；说明随仓库版本保存。首次使用请从[安装与旧版升级](zh/installation.md)开始。
 
 [安装与更新](#安装与更新) · [建造与机器控制](#建造与机器控制) · [AE 网络与自动化](#ae-网络与自动化) · [ME 存储](#me-存储) · [传送与场景](#传送与场景) · [兼容性与配置](#兼容性与配置) · [项目资料](#项目资料)
 
@@ -22,6 +22,7 @@
 - [高级结构终端](zh/structure-terminal.md)
 - [BC 范围设置](zh/buildcraft-range.md)
 - [锻炉与聚变功率控制](zh/power-controls.md)
+- [无线线缆：EU、队伍与私人频道](WIRELESS_CABLE.md)
 
 ## AE 网络与自动化
 

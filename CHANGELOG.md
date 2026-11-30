@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## 0.4.4-beta — GTNH 2.9.1 · 2026-11-30
+
+### 中文
+
+- 新增 **无线线缆**，独立转发普通 GT EU，不依赖 AE 网络。只有正面有效，可在 GUI 切换输入／输出，分别以蓝色、橙色能源口区分；支持单输入、多输出及跨维度连接，两端均需加载。沿用 GT EU P2P 的损耗配置，不自动变压。
+- 无线线缆提供队伍／私人频道两页滚动列表，可创建、改名、删除和加入频道。名称支持汉字、大小写英文、数字及下划线。同频道后加入的输入无效并显示红色叹号；服务器重启保留配置和输入顺序。队伍频道使用 ServerUtilities 队伍，队伍改名或成员换队不会迁移已有线路。
+- 修复点击下单检查报告中的产物时，片状普通／二合一 ME 接口提示“此样板提供者未提供方块坐标”的问题，包括私人维度内的定位。
+- GitHub 新增中英 Bug 反馈、功能建议和使用问题表单，补充无线线缆使用手册。高级激光无线线缆目前仅有设计文档，未加入游戏。
+
+### English
+
+- Added the **Wireless Cable** for ordinary GT EU, independent of AE networks. Only its front connects; select Input/Output in the GUI, with cyan/amber port textures. Supports one input, multiple outputs and cross-dimensional connections while both endpoints are loaded. Native GT EU P2P loss applies; there is no automatic voltage conversion.
+- Browse Team and Private channels in two scrolling tabs. Create, rename, delete and join channels using Chinese characters, case-sensitive ASCII letters, digits and underscores. Later inputs on an occupied channel are disabled with a red warning. Server restarts preserve settings and input order. Team channels use ServerUtilities teams; renaming a team or changing membership does not migrate existing connections.
+- Fixed missing provider coordinates when clicking products in crafting diagnostics for cable-mounted normal and dual ME Interfaces, including in PersonalSpace dimensions.
+- Added bilingual GitHub forms for bugs, feature requests and usage questions, plus a Wireless Cable guide. The advanced laser edition remains design-only and has no in-game item.
+
 ## 0.4.4-alpha — GTNH 2.9.1 · 2026-11-30
 
 ### 中文
