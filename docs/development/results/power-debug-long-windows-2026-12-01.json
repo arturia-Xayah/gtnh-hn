@@ -1,0 +1,62 @@
+{
+  "pack": "GTNH 2.9.1",
+  "unit_tests": 206,
+  "failures": 0,
+  "errors": 0,
+  "windows_ticks": [
+    1,
+    20,
+    100,
+    1200,
+    6000,
+    72000,
+    1728000
+  ],
+  "resolutions_ticks": [
+    1,
+    1,
+    1,
+    1,
+    20,
+    1200,
+    1200
+  ],
+  "retained_slots": 2943,
+  "long_history_test": "4000 sparse records across 2451387 ticks (~34 game hours), compared against independent brute force",
+  "gui_preview_test": {
+    "widths": [
+      736,
+      320
+    ],
+    "overflow": false,
+    "script_errors": false,
+    "controls": [
+      "start/stop",
+      "input facing",
+      "reset"
+    ]
+  },
+  "game_client_launched": false,
+  "wireless_pool_mode_added": false,
+  "jar_sha256": "b85b8598fc1473a6ee2ef472c46a504d90c30e160d7aa33600f67a7033027d88",
+  "backend": {
+    "native_direct_eu": "1888",
+    "native_cable_eu": "1652",
+    "native_wireless_eu": "1770",
+    "gui_snapshot_compressed_bytes": 165,
+    "record_100000_ms": 56.851875,
+    "window_1200_100_reads_ms": 34.820917,
+    "passed": true,
+    "tests": [
+      "Actual GT dynamo -> load, GT copper cable -> load, HN wireless -> load",
+      "All six rotations, wrong sides, off, invalid packets and repeated Long.MAX_VALUE packets",
+      "Settings NBT, GUI start/stop/reset/facing, permission/window/distance validation and bounded snapshot",
+      "100000 million-amp records and 100 full-window reads without per-amp loops",
+      "Stopped direct/cable/wireless receivers reject energy and recent current decays to zero",
+      "Start again restores all three paths without replacing cables"
+    ],
+    "client_launched": false,
+    "processor_limit": 2,
+    "java": 25
+  }
+}

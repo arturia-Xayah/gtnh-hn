@@ -1,0 +1,52 @@
+{
+  "pack": "GTNH 2.9.1",
+  "units": [
+    "M",
+    "G",
+    "T",
+    "P",
+    "E"
+  ],
+  "decimal_places": 2,
+  "windows_ticks": [
+    20,
+    100,
+    1200,
+    6000,
+    72000,
+    1728000
+  ],
+  "retained_slots": 1742,
+  "gui_refresh_ticks": 20,
+  "unit_tests": {
+    "tests": 210,
+    "failures": 0,
+    "errors": 0
+  },
+  "jar_sha256": "d5a0ee3611830e67d36affba1ed9959ce3d5f3056a720c4a128b00f6cc6ca626",
+  "client_launched": false,
+  "preview_widths": [
+    736,
+    320
+  ],
+  "server_debug_classes_match_fixture": 10,
+  "backend": {
+    "native_direct_eu": "1888",
+    "native_cable_eu": "1652",
+    "native_wireless_eu": "1770",
+    "gui_snapshot_compressed_bytes": 154,
+    "record_100000_ms": 48.574917,
+    "window_1200_100_reads_ms": 1.39725,
+    "passed": true,
+    "tests": [
+      "Actual GT dynamo -> load, GT copper cable -> load, HN wireless -> load",
+      "All six rotations, wrong sides, off, invalid packets and repeated Long.MAX_VALUE packets",
+      "Settings NBT, GUI start/stop/reset/facing, permission/window/distance validation and bounded snapshot",
+      "100000 million-amp records and 100 full-window reads without per-amp loops",
+      "Stopped direct/cable/wireless receivers reject energy and recent current decays to zero",
+      "Start again restores all three paths without replacing cables"
+    ],
+    "client_launched": false
+  },
+  "ui": "Light background, flat rounded buttons, no tier backplates; native tier colors with thin outline for light text"
+}

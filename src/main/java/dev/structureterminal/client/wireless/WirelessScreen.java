@@ -21,7 +21,8 @@ public final class WirelessScreen extends GuiContainer {
     private GuiTextField name;
     private String selected = "", deleting = "";
     private boolean teamPage;
-    private int offset;
+    private int offset, endpointOffset;
+    private String detail = "";
     private static final int LIST_X = 12, LIST_Y = 74, LIST_W = 164, ROW_H = 18;
 
     public WirelessScreen(WirelessMenu menu) {
@@ -43,7 +44,7 @@ public final class WirelessScreen extends GuiContainer {
         name.setMaxStringLength(64);
         name.setText(text);
         layout();
-        refresh();
+        send(7);
     }
 
     private void button(int id, int x, int y, int w, String label, boolean enabled) {
@@ -54,6 +55,10 @@ public final class WirelessScreen extends GuiContainer {
 
     private void layout() {
         buttonList.clear();
+        if (!detail.isEmpty()) {
+            button(11, 252, 28, 76, tr("back"), true);
+            return;
+        }
         boolean input = state.getBoolean("input");
         button(1, 12, 28, 156, tr("input"), !input);
         button(2, 172, 28, 156, tr("output"), input);
@@ -61,16 +66,17 @@ public final class WirelessScreen extends GuiContainer {
         button(4, 96, 51, 80, tr("private"), teamPage);
         boolean row = !selected.isEmpty();
         button(5, 188, 74, 140, tr("join"), row);
-        button(6, 188, 97, 140, tr("rename"), row && name != null && WirelessDirectory.validName(name.getText()));
-        button(7, 188, 120, 140, tr(deleting.equals(selected) && row ? "confirmDelete" : "delete"), row);
+        button(6, 188, 94, 140, tr("rename"), row && name != null && WirelessDirectory.validName(name.getText()));
+        button(7, 188, 114, 140, tr(deleting.equals(selected) && row ? "confirmDelete" : "delete"), row);
         button(
             8,
             188,
-            143,
+            134,
             140,
             tr("leave"),
             !state.getString("current")
                 .isEmpty());
+        button(10, 188, 154, 140, tr("details"), row);
         button(
             9,
             188,
@@ -87,7 +93,8 @@ public final class WirelessScreen extends GuiContainer {
         n.setInteger("action", action);
         n.setBoolean("teamPage", teamPage);
         n.setInteger("offset", offset);
-        n.setString("id", selected);
+        n.setString("id", detail.isEmpty() ? selected : detail);
+        n.setInteger("endpointOffset", endpointOffset);
         n.setString("name", name == null ? "" : name.getText());
         n.setBoolean("input", action == 1 && !state.getBoolean("input"));
         TerminalNetwork.channel.sendToServer(new TerminalNetwork.Request(n));
@@ -100,6 +107,8 @@ public final class WirelessScreen extends GuiContainer {
     public void receive(NBTTagCompound n) {
         if (n.getInteger("window") != menu.windowId) return;
         state = n;
+        detail = n.getString("detail");
+        endpointOffset = n.getInteger("endpointOffset");
         teamPage = n.getBoolean("teamPage");
         offset = n.getInteger("offset");
         layout();
@@ -143,6 +152,13 @@ public final class WirelessScreen extends GuiContainer {
             case 9:
                 send(2);
                 break;
+            case 10:
+                send(8);
+                break;
+            case 11:
+                detail = selected = "";
+                send(8);
+                break;
             default:
                 break;
         }
@@ -151,6 +167,27 @@ public final class WirelessScreen extends GuiContainer {
     @Override
     protected void mouseClicked(int x, int y, int button) {
         super.mouseClicked(x, y, button);
+        if (!detail.isEmpty()) {
+            int index = (y - guiTop - 52) / 35;
+            NBTTagList endpoints = state.getTagList("endpoints", 10);
+            if (button == 0 && x >= guiLeft + 12
+                && x < guiLeft + 328
+                && y >= guiTop + 52
+                && index >= 0
+                && index < endpoints.tagCount()) {
+                NBTTagCompound endpoint = endpoints.getCompoundTagAt(index);
+                if (endpoint.getInteger("dim") == mc.thePlayer.dimension) {
+                    NBTTagCompound n = new NBTTagCompound();
+                    n.setBoolean("wireless", true);
+                    n.setInteger("window", menu.windowId);
+                    n.setInteger("action", 9);
+                    n.setString("id", detail);
+                    n.setString("endpoint", endpoint.getString("id"));
+                    TerminalNetwork.channel.sendToServer(new TerminalNetwork.Request(n));
+                }
+            }
+            return;
+        }
         name.mouseClicked(x, y, button);
         int row = (y - guiTop - LIST_Y) / ROW_H;
         NBTTagList rows = state.getTagList("rows", 10);
@@ -173,6 +210,17 @@ public final class WirelessScreen extends GuiContainer {
         int wheel = Mouse.getEventDWheel();
         int x = Mouse.getEventX() * width / mc.displayWidth,
             y = height - Mouse.getEventY() * height / mc.displayHeight - 1;
+        if (!detail.isEmpty()) {
+            if (wheel != 0 && x >= guiLeft + 12 && x < guiLeft + 328 && y >= guiTop + 52 && y < guiTop + 192) {
+                endpointOffset = Math.max(
+                    0,
+                    Math.min(
+                        Math.max(0, state.getInteger("endpointTotal") - WirelessMenu.ENDPOINT_ROWS),
+                        endpointOffset + (wheel < 0 ? 1 : -1)));
+                refresh();
+            }
+            return;
+        }
         if (wheel != 0 && x >= guiLeft + LIST_X
             && x <= guiLeft + 180
             && y >= guiTop + LIST_Y
@@ -193,7 +241,7 @@ public final class WirelessScreen extends GuiContainer {
             mc.thePlayer.closeScreen();
             return;
         }
-        if (name.isFocused()) {
+        if (detail.isEmpty() && name.isFocused()) {
             name.textboxKeyTyped(c, key);
             layout();
             return;
@@ -215,6 +263,10 @@ public final class WirelessScreen extends GuiContainer {
         drawRect(l + 1, t + 1, l + xSize - 1, t + ySize - 1, 0xffb6bac2);
         drawRect(l + 4, t + 4, l + xSize - 4, t + 24, 0xff374557);
         fontRendererObj.drawString(tr("title"), l + 12, t + 10, 0xf0f5ff);
+        if (!detail.isEmpty()) {
+            drawDetails(l, t);
+            return;
+        }
         drawRect(l + 10, t + 72, l + 180, t + 184, 0xff343e4c);
         NBTTagList rows = state.getTagList("rows", 10);
         for (int i = 0; i < rows.tagCount(); i++) {
@@ -242,16 +294,14 @@ public final class WirelessScreen extends GuiContainer {
             drawRect(l + 176, t + 74 + pos, l + 179, t + 74 + pos + h, 0xff8cccec);
         }
         String status = state.getString("status");
-        boolean bad = status.equals("conflict") || status.equals("identity")
-            || status.equals("teamGone")
-            || status.equals("deleted");
+        boolean bad = !"connected".equals(status);
         String message = state.getString("error")
             .isEmpty() ? tr("status." + status) : tr("error." + state.getString("error"));
-        fontRendererObj.drawString(bad ? "!" : "\u2022", l + 188, t + 168, bad ? 0xc51f32 : 0x214866);
+        fontRendererObj.drawString(bad ? "!" : "\u2022", l + 188, t + 177, bad ? 0xc51f32 : 0x214866);
         fontRendererObj.drawString(
             fontRendererObj.trimStringToWidth(message, 124),
             l + 199,
-            t + 168,
+            t + 177,
             bad || !state.getString("error")
                 .isEmpty() ? 0xb02131 : 0x253547);
         name.drawTextBox();
@@ -268,13 +318,83 @@ public final class WirelessScreen extends GuiContainer {
             0x344557);
     }
 
+    private void drawDetails(int l, int t) {
+        fontRendererObj.drawString(
+            fontRendererObj.trimStringToWidth(state.getString("detailName"), 230),
+            l + 12,
+            t + 33,
+            0x26394c);
+        NBTTagList endpoints = state.getTagList("endpoints", 10);
+        for (int i = 0; i < endpoints.tagCount(); i++) {
+            NBTTagCompound e = endpoints.getCompoundTagAt(i);
+            int yy = t + 52 + i * 35;
+            drawRect(l + 12, yy, l + 324, yy + 33, 0xff414c5b);
+            String place = e.getString("world") + " ["
+                + e.getInteger("dim")
+                + "] "
+                + e.getInteger("x")
+                + ", "
+                + e.getInteger("y")
+                + ", "
+                + e.getInteger("z");
+            fontRendererObj.drawString(fontRendererObj.trimStringToWidth(place, 300), l + 17, yy + 5, 0xeaf2ff);
+            String status = tr(e.getBoolean("input") ? "input" : "output") + " · "
+                + tr("status." + e.getString("status"));
+            fontRendererObj.drawString(fontRendererObj.trimStringToWidth(status, 300), l + 17, yy + 20, 0xbad9ee);
+        }
+        if (endpoints.tagCount() == 0) fontRendererObj.drawString(tr("noEndpoints"), l + 16, t + 64, 0x26394c);
+        int total = state.getInteger("endpointTotal");
+        if (total > WirelessMenu.ENDPOINT_ROWS) {
+            int h = Math.max(10, 140 * WirelessMenu.ENDPOINT_ROWS / total);
+            int pos = (140 - h) * endpointOffset / (total - WirelessMenu.ENDPOINT_ROWS);
+            drawRect(l + 325, t + 52 + pos, l + 328, t + 52 + pos + h, 0xff456480);
+        }
+        fontRendererObj.drawString(tr("detailHint"), l + 12, t + 201, 0x26394c);
+        fontRendererObj.drawString(tr("runtimeStats"), l + 12, t + 214, 0x26394c);
+    }
+
+    private void detailTooltip(int x, int y) {
+        int i = (y - guiTop - 52) / 35;
+        NBTTagList endpoints = state.getTagList("endpoints", 10);
+        if (x < guiLeft + 12 || x >= guiLeft + 328 || y < guiTop + 52 || i < 0 || i >= endpoints.tagCount()) return;
+        NBTTagCompound e = endpoints.getCompoundTagAt(i);
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lines.add(
+            e.getString("world") + " ["
+                + e.getInteger("dim")
+                + "] "
+                + e.getInteger("x")
+                + ", "
+                + e.getInteger("y")
+                + ", "
+                + e.getInteger("z"));
+        lines.add(tr("status." + e.getString("status")));
+        int[] windows = { 5, 60, 3600, 86400 };
+        String[] labels = { "5s", "60s", "60min", "24h" };
+        for (int j = 0; j < windows.length; j++) lines.add(
+            labels[j] + ": "
+                + String.format(
+                    java.util.Locale.ROOT,
+                    "%.4g EU / %.4g A",
+                    e.getDouble("eu" + windows[j]),
+                    e.getDouble("amps" + windows[j])));
+        lines.add(tr("statsMeaning"));
+        lines.add(tr("statsResolution"));
+        lines.add(tr(e.getInteger("dim") == mc.thePlayer.dimension ? "highlightHint" : "otherDimension"));
+        drawHoveringText(lines, x, y, fontRendererObj);
+    }
+
     @Override
     protected void drawGuiContainerForegroundLayer(int x, int y) {}
 
     @Override
     public void drawScreen(int x, int y, float partial) {
         super.drawScreen(x, y, partial);
-        if (x >= guiLeft + 188 && x < guiLeft + 328 && y >= guiTop + 163 && y < guiTop + 185) {
+        if (!detail.isEmpty()) {
+            detailTooltip(x, y);
+            return;
+        }
+        if (x >= guiLeft + 188 && x < guiLeft + 328 && y >= guiTop + 174 && y < guiTop + 190) {
             String error = state.getString("error");
             drawHoveringText(
                 java.util.Arrays.asList(

@@ -8,6 +8,8 @@
 
 ## 当前整合版
 
+- [0.4.4 RC1 构建与验证](RC1_2026_12_01.md)
+
 - [ME 谐振外壳（未发布）](RESONANCE_CASING.md)：专用外壳、九宫格配方、共享成型材质与后台验证。
 - [0.4.0 / GTNH 2.9.1 本地验证](VALIDATION_0.4.0.md)：ME 进阶发信器、二合一输入、输出缓冲、智能阻挡、BC 草稿与整包回归。
 - [2026-11-10 本地修正与验证](FEEDBACK_2026_11_10.md)：聚合器外观与网络统计、终端主题与原生拆卸、可点击配方报告。
@@ -18,6 +20,8 @@
 - [开发计划与调研](TODO.md)：已实现与待讨论功能分开记录。
 
 ## 结构终端与 AE
+
+- [接收子网数量限制卡：规则与性能实测](QUANTITY_LIMIT_CARD.md)
 
 - [片状接口报告定位修复与验证](PATTERN_LOCATIONS.md)
 
@@ -31,6 +35,8 @@
 - [原料＋标记的后台验证](https://github.com/arturia-Xayah/gtnh-hn/blob/3c213a59158884a5363172369b4d8aefca942a06/verification/ae-craftable-0.1.5-dev/README.md)
 
 ## 功率控制
+
+- [电力调试负载：用法、统计口径与验证](POWER_DEBUG_LOAD.md)
 
 - [普通无线线缆实现与验证](WIRELESS_CABLE_VALIDATION.md)
 - [高级无线线缆：激光版设计（未实现）](WIRELESS_LASER_DESIGN.md)

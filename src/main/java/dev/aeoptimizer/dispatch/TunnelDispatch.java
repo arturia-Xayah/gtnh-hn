@@ -85,7 +85,11 @@ public final class TunnelDispatch {
         } else {
             boolean valid = false;
             for (Group group : groups.values()) {
-                group.ports.sort(Comparator.comparing(route.keys::get));
+                // Output priorities belong to the local duality, not the shared pattern from the input.
+                group.ports.sort(
+                    Comparator.<ICraftingMedium>comparingInt(m -> ((DualityInterface) m).getPriority())
+                        .reversed()
+                        .thenComparing(route.keys::get));
                 for (int i = 0; i < group.ports.size(); i++) route.indices.put(group.ports.get(i), i);
                 if (group.policy.mode == TunnelPolicy.EVEN && group.key.equals(route.share.owner)
                     && group.ports.size() == route.share.owed.size()) {

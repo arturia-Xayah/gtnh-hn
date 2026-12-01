@@ -18,6 +18,9 @@ public final class WirelessMenu extends Container {
     public static final int ID = 39, ROWS = 6;
     public final WirelessTile tile;
     private boolean teamPage;
+    private String detail = "";
+    private int endpointOffset;
+    public static final int ENDPOINT_ROWS = 4;
     private int offset, ticks;
     private String error = "";
     private NBTTagCompound last;
@@ -30,8 +33,18 @@ public final class WirelessMenu extends Container {
         if (!w.blockExists(x, y, z)) return null;
         TileEntity t = w.getTileEntity(x, y, z);
         return t instanceof WirelessTile && (w.isRemote || ((WirelessTile) t).permitted(p))
-            ? new WirelessMenu((WirelessTile) t)
+            ? create((WirelessTile) t, p)
             : null;
+    }
+
+    private static WirelessMenu create(WirelessTile tile, EntityPlayer player) {
+        WirelessMenu menu = new WirelessMenu(tile);
+        menu.teamPage = player.getEntityData()
+            .hasKey("hnWirelessTeamPage")
+                ? player.getEntityData()
+                    .getBoolean("hnWirelessTeamPage")
+                : tile.domain.startsWith("t:");
+        return menu;
     }
 
     @Override
@@ -58,6 +71,15 @@ public final class WirelessMenu extends Container {
 
     private void send(EntityPlayerMP p, boolean force) {
         if (!canInteractWith(p)) return;
+        NBTTagCompound n = snapshot(p);
+        if (force || !n.equals(last)) {
+            TerminalNetwork.channel.sendTo(new TerminalNetwork.Reply(n), p);
+            last = n;
+        }
+    }
+
+    public NBTTagCompound snapshot(EntityPlayerMP p) {
+        if (!canInteractWith(p)) return new NBTTagCompound();
         WirelessDirectory data = WirelessDirectory.get();
         String domain = teamPage ? WirelessTeams.team(p) : WirelessTeams.personal(p);
         List<WirelessDirectory.Channel> channels = data.list(domain);
@@ -88,6 +110,7 @@ public final class WirelessMenu extends Container {
             rows.appendTag(row);
         }
         n.setTag("rows", rows);
+        writeDetails(n, data, domain);
         n.setString("current", tile.channel);
         n.setBoolean("input", tile.input);
         WirelessDirectory.Channel c = data.channel(tile.channel);
@@ -96,10 +119,44 @@ public final class WirelessMenu extends Container {
         n.setString("status", tile.status());
         n.setString("error", error);
         n.setLong("eu", tile.lastEU());
-        if (force || !n.equals(last)) {
-            TerminalNetwork.channel.sendTo(new TerminalNetwork.Reply(n), p);
-            last = n;
+        return n;
+    }
+
+    private void writeDetails(NBTTagCompound n, WirelessDirectory data, String domain) {
+        WirelessDirectory.Channel c = data.channel(detail);
+        if (c == null || !c.domain.equals(domain)) {
+            detail = "";
+            return;
         }
+        n.setString("detail", detail);
+        n.setString("detailName", c.name);
+        java.util.List<WirelessDirectory.Endpoint> endpoints = c.endpoints();
+        endpointOffset = Math.max(0, Math.min(endpointOffset, Math.max(0, endpoints.size() - ENDPOINT_ROWS)));
+        n.setInteger("endpointOffset", endpointOffset);
+        n.setInteger("endpointTotal", endpoints.size());
+        NBTTagList rows = new NBTTagList();
+        long second = System.nanoTime() / 1_000_000_000L;
+        for (int i = endpointOffset; i < Math.min(endpoints.size(), endpointOffset + ENDPOINT_ROWS); i++) {
+            WirelessDirectory.Endpoint e = endpoints.get(i);
+            NBTTagCompound row = new NBTTagCompound();
+            row.setString("id", e.id);
+            row.setInteger("dim", e.dim);
+            row.setInteger("x", e.x);
+            row.setInteger("y", e.y);
+            row.setInteger("z", e.z);
+            net.minecraft.world.World w = net.minecraftforge.common.DimensionManager.getWorld(e.dim);
+            row.setString("world", w == null ? e.worldName : w.provider.getDimensionName());
+            row.setBoolean("input", e.input);
+            WirelessTile live = c.live.get(e.id);
+            row.setString("status", live == null ? "unloaded" : live.status());
+            for (int duration : new int[] { 5, 60, 3600, 86400 }) {
+                double[] total = e.traffic.window(second, duration);
+                row.setDouble("eu" + duration, total[0]);
+                row.setDouble("amps" + duration, total[1] / (duration * 20.0));
+            }
+            rows.appendTag(row);
+        }
+        n.setTag("endpoints", rows);
     }
 
     public static void request(EntityPlayerMP p, NBTTagCompound n) {
@@ -110,8 +167,51 @@ public final class WirelessMenu extends Container {
         int action = n.getInteger("action");
         if (action == 0) {
             m.teamPage = n.getBoolean("teamPage");
+            p.getEntityData()
+                .setBoolean("hnWirelessTeamPage", m.teamPage);
+            if (n.hasKey("endpointOffset")) m.endpointOffset = n.getInteger("endpointOffset");
             m.offset = n.getInteger("offset");
             m.error = "";
+            m.send(p, true);
+            return;
+        }
+        if (action == 7) {
+            m.send(p, true);
+            return;
+        }
+        if (action == 8 || action == 9) {
+            WirelessDirectory.Channel selected = WirelessDirectory.get()
+                .channel(n.getString("id"));
+            String allowed = m.teamPage ? WirelessTeams.team(p) : WirelessTeams.personal(p);
+            if (action == 8 && n.getString("id")
+                .isEmpty()) m.detail = "";
+            else {
+                if (selected == null || !selected.domain.equals(allowed)) return;
+                if (action == 8) {
+                    m.detail = selected.id;
+                    m.endpointOffset = 0;
+                } else {
+                    WirelessDirectory.Endpoint e = selected.endpoints.get(n.getString("endpoint"));
+                    if (e == null || e.dim != p.dimension) return;
+                    NBTTagCompound packet = new NBTTagCompound();
+                    packet.setBoolean("patternHighlight", true);
+                    packet.setString("product", selected.name);
+                    NBTTagCompound pos = new NBTTagCompound();
+                    pos.setInteger("dim", e.dim);
+                    pos.setInteger("x", e.x);
+                    pos.setInteger("y", e.y);
+                    pos.setInteger("z", e.z);
+                    pos.setString("world", p.worldObj.provider.getDimensionName());
+                    NBTTagList points = new NBTTagList();
+                    points.appendTag(pos);
+                    packet.setTag("points", points);
+                    TerminalNetwork.channel.sendTo(new TerminalNetwork.Reply(packet), p);
+                    // Close only after the queued request has been authorized; closing on the client
+                    // first invalidates openContainer before BuildService processes the request.
+                    p.closeScreen();
+                    return;
+                }
+            }
             m.send(p, true);
             return;
         }

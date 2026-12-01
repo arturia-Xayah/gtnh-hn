@@ -13,6 +13,9 @@ from summarize_pack_validation import classify
 
 EXCLUDED = ('structureterminal','aeorderoptimizer','aeoptimizer','aeorderbench','plasmaforgepower','aestoragevault','gtnh-modernization','gtnh-hn')
 SUITES = {
+    "power_debug": ("power-debug-validation", ["-Dstructureterminal.powerDebugTests=true"], ["power-debug-tests.json"]),
+    "quantity": ("quantity-validation", ["-Dstructureterminal.quantityTests=true"], ["quantity-tests.json"]),
+    "wireless_compat": ("wireless-compat-validation", ["-Dstructureterminal.wirelessTests=true"], ["wireless-tests.json"]),
     "wireless": ("wireless-validation", ["-Dstructureterminal.wirelessTests=true"], ["wireless-tests.json", "wireless-restart-tests.json"]),
     "location": ("location-validation", ["-Dstructureterminal.locationTests=true"], ["location-tests.json"]),
     "transfer": ("transfer-validation", ["-Dstructureterminal.transferTests=true"], ["transfer-tests.json"]),
@@ -55,8 +58,9 @@ def main():
     ap.add_argument('--pack',type=Path,required=True);ap.add_argument('--java',type=Path,required=True)
     ap.add_argument('--fixture',type=Path,required=True);ap.add_argument('--run-dir',type=Path,required=True)
     ap.add_argument('--cores', type=int, default=2, help='JVM processor budget (default 2)')
+    ap.add_argument('--extra-mod', type=Path, action='append', default=[], help='Optional compatibility mod copied only into the disposable server')
     ap.add_argument('--pack-version',default='2.9.1')
-    ap.add_argument('--suites',nargs='+',choices=SUITES,default=list(SUITES));a=ap.parse_args()
+    ap.add_argument('--suites',nargs='+',choices=SUITES,default=[s for s in SUITES if s != 'wireless_compat']);a=ap.parse_args()
     if a.cores < 1: ap.error('--cores must be positive')
     pack,target,fixture,java=(p.resolve() for p in (a.pack,a.run_dir,a.fixture,a.java))
     if target.exists() or pack==target or pack in target.parents: ap.error('Use a new directory outside the source pack')
@@ -65,6 +69,9 @@ def main():
     target.mkdir(parents=True); rows=[]
     for suite in a.suites:
         world,flags,reports=SUITES[suite];folder=target/suite;prepare(pack,folder,fixture,world)
+        for extra in a.extra_mod:
+            if not extra.is_file() or extra.suffix != '.jar': ap.error('Missing extra mod JAR: '+str(extra))
+            shutil.copy2(extra.resolve(), folder/'mods'/extra.name)
         if suite == 'shapeless_inputs':
             (folder/'config/gtnh-hn-recipes.cfg').write_text("recipes {\n    B:shapelessDualMEInputs=true\n}\n")
         if suite == 'cache_config':

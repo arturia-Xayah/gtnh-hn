@@ -18,6 +18,11 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public Object getClientGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
+        if (id == dev.structureterminal.debug.PowerDebugMenu.ID) {
+            dev.structureterminal.debug.PowerDebugMenu menu = dev.structureterminal.debug.PowerDebugMenu
+                .at(world, x, y, z);
+            return menu == null ? null : new dev.structureterminal.client.debug.PowerDebugScreen(menu);
+        }
         if (id == dev.structureterminal.wireless.WirelessMenu.ID) {
             dev.structureterminal.wireless.WirelessMenu menu = dev.structureterminal.wireless.WirelessMenu
                 .at(world, player, x, y, z);
@@ -181,6 +186,11 @@ public final class ClientProxy extends CommonProxy {
     public void receive(NBTTagCompound tag) {
         queue.add(() -> {
             Minecraft mc = Minecraft.getMinecraft();
+            if (tag.getBoolean("powerDebug")) {
+                if (mc.currentScreen instanceof dev.structureterminal.client.debug.PowerDebugScreen)
+                    ((dev.structureterminal.client.debug.PowerDebugScreen) mc.currentScreen).receive(tag);
+                return;
+            }
             if (tag.getBoolean("wireless")) {
                 if (mc.currentScreen instanceof dev.structureterminal.client.wireless.WirelessScreen)
                     ((dev.structureterminal.client.wireless.WirelessScreen) mc.currentScreen).receive(tag);

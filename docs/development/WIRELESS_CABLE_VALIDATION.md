@@ -2,6 +2,8 @@
 
 目标：GTNH 2.9.1；普通 GT EU 一入多出；高级激光版仅设计。
 
+后续频道详情、WAILA/OmniOcular 适配及 P2P 修复见 [2026-12-01 验证记录](WIRELESS_P2P_REVIEW_2026_12_01.md)。
+
 ## 数据与执行
 
 - `WirelessDirectory` 使用主世界 `WorldSavedData` 保存频道 UUID、域、名称、端点坐标和输入加入序号。频道名称不是路由主键，改名不破坏连接，删除后同名重建不会复用线路。

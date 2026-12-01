@@ -43,6 +43,7 @@ public final class StructureTerminal {
         TerminalConfig.loadRecipes(event.getModConfigurationDirectory());
         dev.structureterminal.projection.ProjectorBlock.register();
         dev.structureterminal.wireless.WirelessBlock.register();
+        dev.structureterminal.debug.PowerDebugBlock.register();
         FMLCommonHandler.instance()
             .bus()
             .register(new dev.structureterminal.projection.GateTravel());
@@ -67,6 +68,8 @@ public final class StructureTerminal {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        cpw.mods.fml.common.event.FMLInterModComms
+            .sendMessage("Waila", "register", "dev.structureterminal.wireless.WirelessWaila.register");
         dev.structureterminal.projection.ProjectorBlock.recipe();
         dev.structureterminal.wireless.WirelessBlock.recipe();
         dev.structureterminal.stocking.MixedInputs.register();

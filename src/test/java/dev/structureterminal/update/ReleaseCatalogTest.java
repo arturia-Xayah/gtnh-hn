@@ -38,6 +38,17 @@ public class ReleaseCatalogTest {
     }
 
     @Test
+    public void rc1UpgradesGammaAndPreservesPackAndPreviewFiltering() throws Exception {
+        String rc = release("0.4.4-rc.1", "2.9.1", true);
+        assertEquals("0.4.4-rc.1", ReleaseCatalog.select(rc, "0.4.4-gamma", "2.9.1", true, null).version);
+        assertNull(ReleaseCatalog.select(rc, "0.4.4-gamma", "2.9.1", false, null));
+        assertNull(ReleaseCatalog.select(rc, "0.4.4-gamma", "2.9.0", true, null));
+        assertNull(ReleaseCatalog.select(rc, "0.4.4-rc.1", "2.9.1", true, null));
+        assertTrue(ReleaseCatalog.compare("0.4.4-rc.1", "0.4.4-rc.2") < 0);
+        assertTrue(ReleaseCatalog.compare("0.4.4-rc.1", "0.4.4") < 0);
+    }
+
+    @Test
     public void gammaIsPreviewAndCanUpgradeToRcOrStable() throws Exception {
         String gamma = release("0.4.4-gamma", "2.9.1", true);
         assertEquals("0.4.4-gamma", ReleaseCatalog.select(gamma, "0.4.4-beta", "2.9.1", true, null).version);

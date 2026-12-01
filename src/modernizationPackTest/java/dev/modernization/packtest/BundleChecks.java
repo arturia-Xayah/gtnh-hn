@@ -27,6 +27,9 @@ public final class BundleChecks {
     @Mod.EventHandler
     public void started(FMLServerStartedEvent event) throws Exception {
         if (!Boolean.getBoolean("modernization.tests")) return;
+        if (Boolean.getBoolean("structureterminal.powerDebugTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new PowerDebugChecks());
         if (Boolean.getBoolean("structureterminal.wirelessTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new WirelessChecks());
@@ -95,6 +98,9 @@ public final class BundleChecks {
         if (Boolean.getBoolean("structureterminal.smartBlockingTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new SmartBlockingChecks());
+        if (Boolean.getBoolean("structureterminal.quantityTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new QuantityChecks());
         if (Boolean.getBoolean("structureterminal.kindLimitTests")) cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new KindLimitChecks());

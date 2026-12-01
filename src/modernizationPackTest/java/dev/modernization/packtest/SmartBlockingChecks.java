@@ -358,6 +358,32 @@ public final class SmartBlockingChecks {
                     tunnels.mode(0);
                     tests.add(
                         "First available mode: A and A use the same port, B uses another; GUI cycles back to default");
+                    tunnels.priorityLimits(dev.aeoptimizer.dispatch.TunnelPolicy.FIRST_AVAILABLE);
+                    break;
+                case 470:
+                    cpuDispatch("priority first, craft limit one overrides item limit two", 10, 1, 1, 1);
+                    tunnels.expectPriority("high priority gets capped batch", 0, 0, 4, 0);
+                    cpuDispatch("priority first repeated same tick", 10, 1, 1, 1);
+                    tunnels.expectPriority("same tick never bypasses card", 0, 0, 8, 0);
+                    tunnels.priorityLimits(dev.aeoptimizer.dispatch.TunnelPolicy.ROUND);
+                    break;
+                case 490:
+                    cpuDispatch("round starts at highest priority", 10, 1, 1, 1);
+                    tunnels.expectPriority("round highest", 0, 0, 4, 0);
+                    cpuDispatch("round continues at priority 50", 10, 1, 1, 1);
+                    tunnels.expectPriority("round second priority", 0, 4, 4, 0);
+                    cpuDispatch("round continues at priority 0", 10, 1, 1, 1);
+                    tunnels.expectPriority("round third priority", 4, 4, 4, 0);
+                    cpuDispatch("round continues at priority minus 10", 10, 1, 1, 1);
+                    tunnels.expectPriority("round lowest priority", 4, 4, 4, 4);
+                    cpuDispatch("round waits only after all priorities", 10, 1, 0, 0);
+                    tunnels.expectPriority("round full pass cooldown", 4, 4, 4, 4);
+                    break;
+                case 505:
+                    cpuDispatch("round resumes at highest priority after full pass", 10, 1, 1, 1);
+                    tunnels.expectPriority("round high priority resumes", 4, 4, 8, 4);
+                    tests.add(
+                        "P2P output priorities 100/50/0/-10, craft/item caps, repeated same-tick dispatch and both round modes");
                     finish(null);
                     break;
                 default:

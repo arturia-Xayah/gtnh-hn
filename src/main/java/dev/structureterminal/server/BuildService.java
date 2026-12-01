@@ -97,6 +97,10 @@ public final class BuildService {
     }
 
     private void request(EntityPlayerMP player, NBTTagCompound tag) {
+        if (tag.getBoolean("powerDebug")) {
+            dev.structureterminal.debug.PowerDebugMenu.request(player, tag);
+            return;
+        }
         if (tag.getBoolean("wireless")) {
             dev.structureterminal.wireless.WirelessMenu.request(player, tag);
             return;

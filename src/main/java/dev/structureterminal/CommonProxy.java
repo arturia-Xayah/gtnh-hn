@@ -7,6 +7,8 @@ public class CommonProxy implements cpw.mods.fml.common.network.IGuiHandler {
 
     public Object getServerGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
+        if (id == dev.structureterminal.debug.PowerDebugMenu.ID)
+            return dev.structureterminal.debug.PowerDebugMenu.at(world, x, y, z);
         if (id == dev.structureterminal.wireless.WirelessMenu.ID)
             return dev.structureterminal.wireless.WirelessMenu.at(world, player, x, y, z);
         if (id == dev.structureterminal.projection.ProjectorMenu.ID)

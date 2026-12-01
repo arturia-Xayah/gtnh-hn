@@ -21,6 +21,10 @@ public final class LateMixins implements ILateMixinLoader {
         List<String> mixins = new ArrayList<>(
             Arrays.asList(
                 "EmitterMonitorMixin",
+                "QuantityMonitorMixin",
+                "QuantityAdaptorMixin",
+                "QuantityDualityMixin",
+                "QuantityContainerMixin",
                 "OutputBusOverflowMixin",
                 "OutputHatchOverflowMixin",
                 "OutputBufferOverflowMixin",

@@ -207,6 +207,7 @@ public final class WirelessChecks {
         remote.updateEntity();
         require(input.injectEnergyUnits(ForgeDirection.EAST, 100, 2) == 2, "Reattached endpoint recovers");
         pass("Real PersonalSpace output, unload rejection and recovery");
+        details();
         team();
         loop();
         data.delete(c);
@@ -230,6 +231,88 @@ public final class WirelessChecks {
                 .toJson(marker)
                 .getBytes(StandardCharsets.UTF_8));
         data.markDirty();
+    }
+
+    private void details() throws Exception {
+        player.setPosition(input.xCoord + .5, input.yCoord + .5, input.zCoord + .5);
+        player.getEntityData()
+            .setBoolean("hnWirelessTeamPage", true);
+        dev.structureterminal.wireless.WirelessMenu teamMenu = dev.structureterminal.wireless.WirelessMenu
+            .at(world, player, input.xCoord, input.yCoord, input.zCoord);
+        require(
+            teamMenu.snapshot(player)
+                .getBoolean("teamPage"),
+            "Reopened menu remembers team tab");
+        player.getEntityData()
+            .setBoolean("hnWirelessTeamPage", false);
+        dev.structureterminal.wireless.WirelessMenu menu = dev.structureterminal.wireless.WirelessMenu
+            .at(world, player, input.xCoord, input.yCoord, input.zCoord);
+        java.lang.reflect.Field detail = menu.getClass()
+            .getDeclaredField("detail");
+        detail.setAccessible(true);
+        detail.set(menu, input.channel);
+        NBTTagCompound state = menu.snapshot(player);
+        require(
+            state.getString("detail")
+                .equals(input.channel),
+            "details selected");
+        net.minecraft.nbt.NBTTagList rows = state.getTagList("endpoints", 10);
+        require(
+            rows.tagCount() > 0 && rows.tagCount() <= dev.structureterminal.wireless.WirelessMenu.ENDPOINT_ROWS,
+            "bounded endpoint page");
+        boolean inputStats = false;
+        for (int i = 0; i < rows.tagCount(); i++) {
+            NBTTagCompound row = rows.getCompoundTagAt(i);
+            if (row.getString("id")
+                .equals(input.endpoint)) {
+                inputStats = row.getDouble("eu5") > 0 && row.getDouble("amps5") > 0;
+                require(
+                    row.getInteger("x") == input.xCoord && row.getInteger("dim") == world.provider.dimensionId,
+                    "endpoint address");
+            }
+        }
+        require(inputStats, "accepted transfers present in traffic windows");
+        NBTTagCompound info = new dev.structureterminal.wireless.WirelessWaila()
+            .getNBTData(player, input, new NBTTagCompound(), world, input.xCoord, input.yCoord, input.zCoord);
+        require(
+            info.getCompoundTag("hnWirelessInfo")
+                .getString("name")
+                .equals(data.channel(input.channel).name),
+            "WAILA readable channel name");
+        if (cpw.mods.fml.common.Loader.isModLoaded("OmniOcularUnofficial")) {
+            Object provider = Class.forName("me.exz.omniocular.waila.TileEntityHandler")
+                .newInstance();
+            info = (NBTTagCompound) provider.getClass()
+                .getMethod(
+                    "getNBTData",
+                    net.minecraft.entity.player.EntityPlayerMP.class,
+                    net.minecraft.tileentity.TileEntity.class,
+                    NBTTagCompound.class,
+                    net.minecraft.world.World.class,
+                    int.class,
+                    int.class,
+                    int.class)
+                .invoke(provider, player, input, info, world, input.xCoord, input.yCoord, input.zCoord);
+            require(
+                info.getCompoundTag("hnWirelessInfo")
+                    .getString("name")
+                    .equals(data.channel(input.channel).name),
+                "actual OmniOcular provider preserves channel");
+            pass("Actual OmniOcular-Unofﬁcial provider preserves wireless information");
+        }
+        // OmniOcular's provider calls writeToNBT on the same tag; it must preserve the shared tooltip data.
+        input.writeToNBT(info);
+        require(
+            info.getCompoundTag("hnWirelessInfo")
+                .hasKey("status"),
+            "OmniOcular NBT collection preserves HN data");
+        FakePlayer outsider = new FakePlayer(world, new GameProfile(UUID.randomUUID(), "Outsider"));
+        require(
+            !input.information(outsider)
+                .getBoolean("permitted"),
+            "private channel name is not revealed to outsiders");
+        pass(
+            "Remembered tab, bounded endpoint details, coordinates, traffic, WAILA/OmniOcular shared data and permissions");
     }
 
     private void restartSetup() throws Exception {

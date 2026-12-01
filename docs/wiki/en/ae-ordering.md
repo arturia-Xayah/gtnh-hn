@@ -54,6 +54,22 @@ The input **+** badge needs no optimizer. It indicates a pattern in the current 
 **Assembly-line auto-renaming:** enable the optional switch in the optimizer (off by default). NEI assembly-line imports retain the first occurrence of each exact item and name later occurrences `重命名1`, `重命名2`, etc. Different items number independently; counts/positions, fluids and existing custom names are preserved. Occupied names are skipped. Names are fixed across client languages and match a Forming Press using a Name Mold with that exact name. The second, default-off switch creates missing 1:1 renaming processing patterns immediately on import and delivers them to your inventory. The main pattern is still encoded normally. Blanks are consumed from the terminal slot, your inventory, then the powered ME network. Install the auxiliary patterns at Forming Presses with matching Name Molds; molds are not consumed recipe inputs. Exact unit processing patterns already installed in the current crafting grid, carried in your inventory or in the terminal output slot are skipped. Loose patterns in other containers/ME storage are not scanned. Insufficient space or blanks cancels the import without replacing the old matrix; a partial network extraction is retained as blank patterns in the terminal slot. The terminal's own active grid controls this feature; existing patterns, manual edits and other recipe maps are unaffected.
 
 
+## Receiving Subnet Quantity Limit Card
+
+Shapeless recipe: **Advanced Card + Redstone Comparator + Redstone Dust**. Install on the receiving subnet's normal or dual ME Interface together with an Advanced Blocking Card. Block and cable-part interfaces are supported; no optimizer is required. This changes native crafting blocking checks, not ordinary storage-bus insertion, and is separate from the sender's Batch Dispatch Limit Card.
+
+Leave the receiving interface's stocking configuration empty to expose the entire subnet; configured interfaces expose their native local inventory view. The sender must use blocking mode for this check.
+
+Open the quantity button on the receiving interface's left. Items and fluids each have an independent enable switch, a **total / each type** mode and a threshold. All enabled checks must pass (AND). Both disabled restores native behavior. Defaults: both enabled, totals, threshold 1. Minimum 1, maximum `2^63-1`; expressions supported. Items use units and fluids use mB. Each-type mode requires every stored identity to remain below the threshold, with identical ingredients combined across storage providers. Ignore rules follow the Advanced Blocking Card's mode and registry.
+
+Checks compare stock **before** a batch. Stock 90 with threshold 100 may accept a batch of 64, reaching 154; a later inventory check blocks. This is not a hard capacity cap and does not ensure different recipes cannot mix.
+
+**Native smart blocking is preserved: continuing the same pattern may skip the inventory check and this threshold.** Switching patterns checks again. Existing queues, crafting locks, permissions, power and storage capacity remain effective. Removing either required card restores native behavior without erasing settings.
+
+Statistics are shared by target network. Initial reads and topology changes rebuild the snapshot; up to eight changed identities use targeted refreshes, while larger bursts share one snapshot. Repeated notifications are not added as quantity deltas. There is no periodic full-network scan, and same-tick later checks reconcile changed stock before accepting another batch.
+
+**Recommended only for small input subnets.** Native cross-network point queries may still enumerate inventories. Many types, frequent changes or topology rebuilds can be expensive; a red warning appears at the bottom of the card tooltip. See [measurements and limits](../../development/QUANTITY_LIMIT_CARD.md).
+
 ## ME Interface P2P batch distribution
 
 Install the pattern in the **input tunnel’s own pattern slot**. For items and fluids, use P2P Tunnel – ME Dual Interface. Point each linked output face at the receiving interface of its independent subnet. A pattern installed in a separate interface next to the input stays with that interface. A standard ME channel tunnel only extends the network connection.
@@ -66,8 +82,8 @@ Open the **input** ME Interface and click the mode button on the left. Standard 
 | --- | --- |
 | Default | Keeps the existing dispatch order. |
 | Even split | Divides whole crafts among linked outputs and rotates the remainder. Ten crafts across four ports give two ports three crafts and two ports two. A blocked port waits independently. |
-| Batch round robin (resume) | Starts each batch at the next output, skips busy ports, and waits 10 ticks after a complete pass. |
-| Batch round robin (first available) | Starts each batch at the first output and tries subsequent outputs until one accepts. With smart blocking, the first output can take the same pattern again. A different pattern can pass to a later output while ingredients remain at the first. |
+| Batch round robin (resume) | Sorts all outputs by descending priority, with stable address order for ties. Starts at the highest priority, then resumes at the next output including lower priorities. Skips busy ports; after all outputs, waits 10 ticks before restarting at the highest priority. |
+| Batch round robin (first available) | Starts at the highest-priority outputs on every batch, using a stable order within each tier, then falls back until one accepts. With smart blocking, the first output can take the same pattern again. A different pattern can pass to a later output while ingredients remain at the first. |
 
 Each output retains its own limit card and blocking rules. Ingredients remain in the CPU until accepted. Changing mode or adding or removing ports redistributes outstanding crafts.
 

@@ -17,10 +17,11 @@ import dev.aeoptimizer.dispatch.BatchLimitSettings;
 import dev.aeoptimizer.ui.client.BatchLimitPanel;
 
 @Mixin(value = AEBaseGui.class, remap = false)
-public abstract class BatchLimitScreenMixin extends GuiContainer implements BatchLimitPanel.Host {
+public abstract class BatchLimitScreenMixin extends GuiContainer
+    implements BatchLimitPanel.Host, dev.aeoptimizer.ui.client.QuantityPanel.Host {
 
     @Unique
-    private BatchLimitPanel modernization$panel;
+    private dev.aeoptimizer.ui.client.LimitEditor modernization$panel;
 
     private BatchLimitScreenMixin(Container container) {
         super(container);
@@ -28,7 +29,14 @@ public abstract class BatchLimitScreenMixin extends GuiContainer implements Batc
 
     @Unique
     private boolean modernization$open() {
-        return modernization$panel != null && modernization$panel.open;
+        return modernization$panel != null && modernization$panel.isOpen();
+    }
+
+    public void hn$openQuantity() {
+        modernization$panel = new dev.aeoptimizer.ui.client.QuantityPanel(
+            (dev.aeoptimizer.quantity.QuantitySettings) inventorySlots,
+            width,
+            height);
     }
 
     public void hn$openLimits() {

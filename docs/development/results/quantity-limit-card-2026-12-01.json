@@ -1,0 +1,114 @@
+{
+  "cold_64_hops_1_ms": 5.003208,
+  "cold_64_hops_4_ms": 1.039792,
+  "cold_4096_hops_1_ms": 24.8625,
+  "cold_4096_hops_4_ms": 17.933625,
+  "cold_20000_hops_1_ms": 253.414958,
+  "cold_20000_hops_4_ms": 225.3495,
+  "passed": true,
+  "tests": [
+    "Native strict/smart, sum/each, AND/toggles, defaults, ignore mode, same-tick writes/extracts and multiple entrances at 1 subnet boundaries",
+    "Native strict/smart, sum/each, AND/toggles, defaults, ignore mode, same-tick writes/extracts and multiple entrances at 4 subnet boundaries",
+    "Persistence and native container server validation",
+    "64/4096/20000 item types plus 64 fluid types; shared warm reads, single-key and 128 deep-key mutations across 1/4 subnet boundaries"
+  ],
+  "timings_median_p95": {
+    "types_20000_hops_1_128_deep_updates_and_gate_ms": [
+      220.940209,
+      315.916084
+    ],
+    "types_20000_hops_1_insert_and_gate_us": [
+      5768.19009375,
+      12947.9140625
+    ],
+    "types_20000_hops_1_insert_only_us": [
+      2.78515625,
+      4.7421875
+    ],
+    "types_20000_hops_1_warm_us": [
+      0.37939453125,
+      1.036296875
+    ],
+    "types_20000_hops_4_128_deep_updates_and_gate_ms": [
+      216.292375,
+      277.206333
+    ],
+    "types_20000_hops_4_insert_and_gate_us": [
+      6236.86978125,
+      12569.41928125
+    ],
+    "types_20000_hops_4_insert_only_us": [
+      8.6796875,
+      12.97265625
+    ],
+    "types_20000_hops_4_warm_us": [
+      0.3544921875,
+      4.41519921875
+    ],
+    "types_4096_hops_1_128_deep_updates_and_gate_ms": [
+      14.855958,
+      30.507417
+    ],
+    "types_4096_hops_1_insert_and_gate_us": [
+      1084.49609375,
+      3855.5260625
+    ],
+    "types_4096_hops_1_insert_only_us": [
+      3.98046875,
+      10.4140625
+    ],
+    "types_4096_hops_1_warm_us": [
+      0.38134765625,
+      2.0196953125
+    ],
+    "types_4096_hops_4_128_deep_updates_and_gate_ms": [
+      17.11225,
+      23.515
+    ],
+    "types_4096_hops_4_insert_and_gate_us": [
+      995.85025,
+      6762.92578125
+    ],
+    "types_4096_hops_4_insert_only_us": [
+      7.89975,
+      49.80340625
+    ],
+    "types_4096_hops_4_warm_us": [
+      0.40983203125,
+      7.78173828125
+    ],
+    "types_64_hops_1_128_deep_updates_and_gate_ms": [
+      1.082667,
+      6.616958
+    ],
+    "types_64_hops_1_insert_and_gate_us": [
+      57.83334375,
+      491.846375
+    ],
+    "types_64_hops_1_insert_only_us": [
+      3.265625,
+      121.56121875
+    ],
+    "types_64_hops_1_warm_us": [
+      0.42757421875,
+      15.26627734375
+    ],
+    "types_64_hops_4_128_deep_updates_and_gate_ms": [
+      1.391875,
+      9.050917
+    ],
+    "types_64_hops_4_insert_and_gate_us": [
+      115.3424375,
+      1225.522125
+    ],
+    "types_64_hops_4_insert_only_us": [
+      11.90365625,
+      61.26821875
+    ],
+    "types_64_hops_4_warm_us": [
+      0.4158515625,
+      2.40592578125
+    ]
+  },
+  "client_launched": false
+}

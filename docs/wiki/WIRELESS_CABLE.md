@@ -40,6 +40,14 @@
 
 高级激光版目前只有[设计文档](../development/WIRELESS_LASER_DESIGN.md)，没有游戏内物品。
 
+## 端点详情与统计
+
+频道页会记住你上次选择的队伍／私人分页。选中频道后点击“查看端点详情”，滚轮翻阅各端点的维度、坐标、输入／输出及状态；悬停可看最近 5 秒、60 秒、60 分钟、24 小时的累计电量与平均电流。同维度点击端点会关闭界面并高亮位置，不会强制加载区块。
+
+统计按实际接受的传输记录，输入端显示扣除隧道损耗后的转发量，输出端显示各自接收量。EU 为累计电量，A 为按 20 tick/s 折算的平均电流包数；混合电压时请同时参考 EU。短窗口使用秒桶，60 分钟使用分钟桶，24 小时使用小时桶，边界桶可能多计不足一分钟／一小时。统计仅保留在服务器内存中，卸载端点后仍可查看记录，重启后从零开始；不会逐 tick 扫描频道或存档。
+
+WAILA 与 OmniOcular-Unofficial 共用 WAILA 数据接口，直接显示模式、频道、状态及最近传输速率，无需额外安装脚本。频道详情需要所属玩家／队伍权限。
+
 ## English
 
 The Wireless Cable forwards ordinary GT EU without an AE grid. Only its front connects: cyan inward arrows for input and pale gold outward arrows for output. The blue-gray casing matches the Portal Projector family. Side, top and bottom share a vertically symmetric panel with stripes aligned along the port axis; a circular motif with diagonal tabs marks the back, always opposite the active face. Rotate it with a wrench. Both endpoints and adjacent devices must be loaded; there is no energy buffer that bridges a real outage.
@@ -51,3 +59,9 @@ Names accept 1–32 Chinese characters, ASCII letters, digits and underscores, c
 Native GT EU P2P voltage loss applies (default 5%). Only accepted amperes are charged upstream; no automatic transformation. GT cables/hatches are supported, not laser, direct IC2-only or RF devices. Native voltage/current limits remain in effect.
 
 Team channels use ServerUtilities teams. Renaming a channel/team preserves wiring. Changing teams does not migrate existing blocks. Deleting a channel disconnects all its endpoints; recreating its name does not reconnect them. Breaking a block leaves the channel; ordinary unloads and server restarts retain configuration. Advanced laser support is design-only.
+
+### Endpoint details and statistics
+
+The channel browser remembers the Team/Private tab. Select a channel and open **Endpoint details**; scroll to see dimensions, coordinates, roles and status. Hover for transferred EU and average amperage over 5 seconds, 60 seconds, 60 minutes and 24 hours. Click an endpoint in the current dimension to close the menu and highlight it without loading chunks.
+
+Statistics count accepted transfers, with input totals measured after tunnel loss. Averages assume 20 ticks/second; EU also captures mixed voltages. Short windows use second buckets; the 60-minute and 24-hour windows use minute/hour buckets and may include the partial boundary bucket. History remains in memory across chunk unloads but resets on server restart. No per-tick channel scans or history writes are performed. WAILA and OmniOcular-Unofficial share the WAILA provider, so no additional script is required.

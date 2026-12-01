@@ -53,7 +53,9 @@ public final class WirelessDirectory extends WorldSavedData {
         public final String id;
         public final int dim, x, y, z;
         public boolean input;
+        public String worldName = "";
         public long order;
+        public final WirelessTraffic traffic = new WirelessTraffic();
 
         Endpoint(WirelessTile tile, long order) {
             this(
@@ -64,6 +66,7 @@ public final class WirelessDirectory extends WorldSavedData {
                 tile.zCoord,
                 tile.input,
                 order);
+            worldName = tile.getWorldObj().provider.getDimensionName();
         }
 
         Endpoint(String id, int dim, int x, int y, int z, boolean input, long order) {
@@ -90,6 +93,8 @@ public final class WirelessDirectory extends WorldSavedData {
         public final Map<String, Endpoint> endpoints = new LinkedHashMap<>();
         final Map<String, WirelessTile> live = new LinkedHashMap<>();
         private List<WirelessTile> outputs = Collections.emptyList();
+        private List<Endpoint> endpointList = Collections.emptyList();
+        private int inputs;
         public String winner = "";
 
         Channel(String id, String domain, String name) {
@@ -100,10 +105,15 @@ public final class WirelessDirectory extends WorldSavedData {
 
         void rebuild() {
             winner = "";
+            inputs = 0;
+            endpointList = Collections.unmodifiableList(new ArrayList<>(endpoints.values()));
             long first = Long.MAX_VALUE;
-            for (Endpoint e : endpoints.values()) if (e.input && e.order < first) {
-                first = e.order;
-                winner = e.id;
+            for (Endpoint e : endpoints.values()) if (e.input) {
+                inputs++;
+                if (e.order < first) {
+                    first = e.order;
+                    winner = e.id;
+                }
             }
             List<WirelessTile> out = new ArrayList<>();
             for (Endpoint e : endpoints.values()) {
@@ -117,10 +127,12 @@ public final class WirelessDirectory extends WorldSavedData {
             return outputs;
         }
 
+        public List<Endpoint> endpoints() {
+            return endpointList;
+        }
+
         public int inputCount() {
-            int count = 0;
-            for (Endpoint e : endpoints.values()) if (e.input) count++;
-            return count;
+            return inputs;
         }
 
         public int outputCount() {
@@ -190,6 +202,7 @@ public final class WirelessDirectory extends WorldSavedData {
             old.order = ++sequence;
             markDirty();
         }
+        c.endpoints.get(tile.endpoint).worldName = tile.getWorldObj().provider.getDimensionName();
         c.live.put(tile.endpoint, tile);
         c.rebuild();
         return true;
@@ -228,6 +241,7 @@ public final class WirelessDirectory extends WorldSavedData {
                     e.getInteger("z"),
                     e.getBoolean("input"),
                     e.getLong("order"));
+                p.worldName = e.getString("worldName");
                 sequence = Math.max(sequence, p.order);
                 c.endpoints.put(p.id, p);
             }
@@ -255,6 +269,7 @@ public final class WirelessDirectory extends WorldSavedData {
                 t.setInteger("x", e.x);
                 t.setInteger("y", e.y);
                 t.setInteger("z", e.z);
+                t.setString("worldName", e.worldName);
                 t.setBoolean("input", e.input);
                 t.setLong("order", e.order);
                 ends.appendTag(t);

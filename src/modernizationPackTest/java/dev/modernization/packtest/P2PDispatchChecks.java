@@ -396,6 +396,39 @@ final class P2PDispatchChecks {
             "sibling limit unchanged");
     }
 
+    void priorityLimits(int mode) {
+        reset();
+        ((dev.aeoptimizer.dispatch.TunnelPolicy.Host) input).hn$policy()
+            .setMode(mode);
+        int[] priorities = { 0, 50, 100, -10 };
+        for (int i = 0; i < outputs.length; i++) {
+            buses[i].setInventorySlotContents(0, null);
+            outputs[i].setPriority(priorities[i]);
+            DualityInterface d = outputs[i].getInterfaceDuality();
+            d.getUpgrades()
+                .setInventorySlotContents(0, new ItemStack(ItemBatchLimitCard.INSTANCE));
+            ((BatchLimitSettings) d).setBatchLimits(i == 2 ? 8 : 4, 0, i == 2 ? 1 : 0);
+            d.getConfigManager()
+                .putSetting(Settings.BLOCK, YesNo.YES);
+            d.getConfigManager()
+                .putSetting(Settings.SMART_BLOCK, YesNo.YES);
+        }
+    }
+
+    void expectPriority(String label, int... counts) {
+        for (int i = 0; i < outputs.length; i++) {
+            ItemStack stack = buses[i].getStackInSlot(0);
+            check((stack == null ? 0 : stack.stackSize) == counts[i], label + " port " + i);
+            List<?> waiting = outputs[i].getInterfaceDuality()
+                .getWaitingToSend();
+            check(waiting == null || waiting.isEmpty(), label + " no hidden excess at " + i);
+        }
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("mode", label);
+        row.put("items", counts);
+        observations.add(row);
+    }
+
     void zeroLimitThird() {
         outputs[2].getInterfaceDuality()
             .getUpgrades()

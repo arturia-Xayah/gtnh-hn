@@ -2,7 +2,7 @@ package dev.aeoptimizer.dispatch;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/** Shared by all crafting CPUs using this particular input. Accessed on the server thread. */
+/** One cursor over all outputs sorted by descending priority; shared by CPUs on the server thread. */
 public final class TunnelPolicy {
 
     public static final int DEFAULT = 0, EVEN = 1, ROUND = 2, FIRST_AVAILABLE = 3, DELAY = 10;
@@ -37,6 +37,7 @@ public final class TunnelPolicy {
     }
 
     public void write(NBTTagCompound n) {
+        n.removeTag("hnRouteTiers"); // Discard the unreleased per-priority cursor format.
         n.setInteger("hnRouteMode", mode);
         n.setInteger("hnRouteRemainder", remainder);
         n.setInteger("hnRouteNext", next);
@@ -46,8 +47,9 @@ public final class TunnelPolicy {
     public void read(NBTTagCompound n) {
         setMode(n.getInteger("hnRouteMode"));
         remainder = n.getInteger("hnRouteRemainder");
-        next = n.getInteger("hnRouteNext");
-        resume = n.getLong("hnRouteResume");
+        // The earlier local preview had independent tier cursors; restart its first full pass.
+        next = n.hasKey("hnRouteTiers") ? 0 : n.getInteger("hnRouteNext");
+        resume = n.hasKey("hnRouteTiers") ? 0 : n.getLong("hnRouteResume");
     }
 
     public interface Host {

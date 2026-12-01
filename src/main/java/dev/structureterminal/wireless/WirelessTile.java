@@ -120,7 +120,27 @@ public final class WirelessTile extends TileEntity implements IEnergyConnected {
         if (source == null || !source.live()) return "offline";
         if (c.outputs()
             .isEmpty()) return "noOutput";
+        if (!input) {
+            appeng.util.target.TileTarget target = targetCache.get(this, front);
+            TileEntity receiver = target == null ? null : target.tile();
+            if (!(receiver instanceof IEnergyConnected)) return "noReceiver";
+            if (!((IEnergyConnected) receiver).inputEnergyFrom(front.getOpposite())) return "receiverFace";
+        }
         return "connected";
+    }
+
+    public NBTTagCompound information(EntityPlayer player) {
+        NBTTagCompound n = new NBTTagCompound();
+        WirelessDirectory.Channel c = directory().channel(channel);
+        boolean allowed = permitted(player);
+        n.setBoolean("permitted", allowed);
+        n.setBoolean("input", input);
+        n.setString("name", allowed && c != null ? c.name : "—");
+        n.setString("scope", domain.startsWith("t:") ? "team" : "private");
+        n.setString("status", status());
+        n.setLong("eu", lastEU());
+        n.setInteger("front", front.ordinal());
+        return n;
     }
 
     @Override
@@ -169,6 +189,11 @@ public final class WirelessTile extends TileEntity implements IEnergyConnected {
     }
 
     private void record(long voltage, long amps) {
+        if (amps <= 0) return;
+        WirelessDirectory.Channel c = directory().channel(channel);
+        WirelessDirectory.Endpoint e = c == null ? null : c.endpoints.get(endpoint);
+        if (e != null && e.at(this) && c.live.get(endpoint) == this)
+            e.traffic.record(System.nanoTime() / 1_000_000_000L, voltage, amps);
         long tick = worldObj.getTotalWorldTime();
         if (tick != meterTick) {
             meterTick = tick;

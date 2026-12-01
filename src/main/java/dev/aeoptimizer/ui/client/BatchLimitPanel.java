@@ -18,7 +18,7 @@ import dev.aeoptimizer.dispatch.BatchLimitSettings;
 import dev.structureterminal.util.AmountExpression;
 
 /** A modal editor inside the existing AE container; no inventory or network is recreated. */
-public final class BatchLimitPanel extends Gui {
+public final class BatchLimitPanel extends Gui implements LimitEditor {
 
     public interface Host {
 
@@ -32,6 +32,10 @@ public final class BatchLimitPanel extends Gui {
     private final int x, y;
     public boolean open = true;
     private boolean invalid;
+
+    public boolean isOpen() {
+        return open;
+    }
 
     public BatchLimitPanel(BatchLimitSettings settings, int width, int height) {
         this.settings = settings;

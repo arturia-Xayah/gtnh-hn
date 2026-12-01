@@ -39,6 +39,7 @@ public final class OrderOptimizer {
         dev.aeoptimizer.dispatch.ItemBatchLimitCard.register();
         dev.aeoptimizer.storage.ItemDualStorageBus.register();
         dev.aeoptimizer.storage.KindLimitCard.register();
+        dev.aeoptimizer.quantity.QuantityCard.register();
     }
 
     @Mod.EventHandler
@@ -47,6 +48,7 @@ public final class OrderOptimizer {
         dev.aeoptimizer.dispatch.ItemBatchLimitCard.registerHosts();
         dev.aeoptimizer.storage.ItemDualStorageBus.setup();
         dev.aeoptimizer.storage.KindLimitCard.setup();
+        dev.aeoptimizer.quantity.QuantityCard.setup();
     }
 
     @Mod.EventHandler
@@ -57,6 +59,8 @@ public final class OrderOptimizer {
     @Mod.EventHandler
     public void serverStopped(cpw.mods.fml.common.event.FMLServerStoppedEvent event) {
         dev.aeoptimizer.planning.PatternLocations.clear();
+        dev.aeoptimizer.planning.Reports.GATE.clear();
+        dev.aeoptimizer.quantity.QuantityIndex.clear();
         dev.aeoptimizer.emitter.EmitterUpdates.INSTANCE.clear();
     }
 

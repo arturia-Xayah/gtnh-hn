@@ -63,6 +63,8 @@ public final class KindLimitCard extends Item implements IUpgradeModule {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced) {
-        for (int i = 1; i <= 6; i++) lines.add(StatCollector.translateToLocal("aeoptimizer.kind_limit.tip." + i));
+        for (int i = 1; i <= 4; i++) lines.addAll(
+            net.minecraft.client.Minecraft.getMinecraft().fontRenderer
+                .listFormattedStringToWidth(StatCollector.translateToLocal("aeoptimizer.kind_limit.tip." + i), 320));
     }
 }

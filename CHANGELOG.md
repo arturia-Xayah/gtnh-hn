@@ -1,5 +1,27 @@
 # 更新日志 / Changelog
 
+## 0.4.4-rc.1（RC1）— GTNH 2.9.1 · 2026-12-01
+
+### 中文
+
+- 新增**接收端数量限制卡**，与高级阻挡卡搭配使用。物品和流体可独立启用，并分别选择总和或每类阈值；启用条件固定为 AND。允许整批投料越过阈值，下一次检查才阻挡；保留智能阻挡同配方续料可能跳过检查的原版行为。统计按目标网络共享，合并库存变化刷新，适合小型投料子网。
+- 简化数量限制卡、限制批量发配卡和种类限制卡的说明；仅数量限制卡保留性能提醒。
+- 修复多配方检查重复提示，保留点击产物定位样板的功能。
+- 修复自定义 P2P 分配忽略输出端本地优先级的问题。“批次轮询（顺序优先）”每批从最高优先级开始；“批次轮询（接续上次）”沿优先级降序依次推进，完整走完一轮后等待 10 tick。输出端批量限制仍按单次发配生效。
+- 无线线缆记住上次打开的队伍／私人分页。新增可滚动端点详情，显示维度、坐标、失效原因及 5 秒／60 秒／60 分钟／24 小时传输统计；同维度可点击高亮。补充 WAILA 信息，并兼容 OmniOcular-Unofficial 的共用数据接口。
+- 新增创造模式调试方块**电力调试负载**：仅一个面持续接收普通 GT EU，可启停和切换输入面，无生存配方。以大整数记录实际接收的能量，显示 1／5／60 秒、5 分钟／60 分钟／24 小时统计，不直接扣取 GT 无线电网余额。
+- 电力调试界面使用浅色面板和平面圆角按钮，每秒刷新；均压显示原版配色的电压等级等效，MAX 以上按四倍逐级扩展。数字使用 M/G/T/P/E 与科学计数法，保留两位小数。历史在区块卸载或重启后清空。
+
+### English
+
+- Added the receiving **Quantity Limit Card**, requiring an Advanced Blocking Card. Items and fluids have independent enable switches and total/per-type thresholds, combined with AND. An accepted batch may exceed the threshold; native smart-blocking same-pattern continuation can bypass the check. Statistics are shared per destination network and coalesce changes; small input subnets are recommended.
+- Simplified the three limit-card tooltips; only the Quantity Limit Card carries a performance warning.
+- Fixed duplicate multi-recipe diagnostics while preserving clickable provider locations.
+- Custom ME Interface P2P dispatch now honors local output priorities. First-available starts at the highest priority each batch; resumed round-robin traverses descending priorities and waits 10 ticks after a complete pass. Output batch limits still apply per dispatch.
+- Wireless Cables remember the last Team/Private tab. Scroll through endpoint dimensions, coordinates, failure reasons and 5-second/60-second/60-minute/24-hour traffic statistics; click to highlight same-dimension endpoints. Added WAILA data compatible with OmniOcular-Unofficial's shared provider.
+- Added the creative-only **Debug Power Load**, continuously consuming ordinary GT EU through one configurable face with start/stop controls. Exact BigInteger accounting supports 1/5/60-second, 5-minute, 60-minute and 24-hour statistics. No survival recipe or direct wireless-pool withdrawal.
+- The debug screen uses a light panel and flat rounded buttons, refreshed once per second. Average voltage has native-colored tier equivalents, extending beyond MAX in factors of four. M/G/T/P/E units and scientific notation retain two decimal places. History resets on chunk unload or restart.
+
 ## 0.4.4-gamma — GTNH 2.9.1 · 2026-11-30
 
 ### 中文

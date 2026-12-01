@@ -11,6 +11,8 @@ import dev.aeoptimizer.OrderOptimizer;
 
 public final class Reports {
 
+    public static final ReportGate GATE = new ReportGate();
+
     public static final java.util.concurrent.atomic.AtomicLong DETAILED_REPORTS = new java.util.concurrent.atomic.AtomicLong();
 
     public static java.util.Map<IAEStack<?>, java.util.List<ICraftingPatternDetails>> catalog(
@@ -27,6 +29,23 @@ public final class Reports {
     }
 
     private Reports() {}
+
+    public static boolean firstAlternative(IAEStack<?> requested, IAEStack<?> product,
+        java.util.List<ICraftingPatternDetails> patterns, BaseActionSource source,
+        appeng.crafting.v2.CraftingContext context) {
+        if (!(source instanceof PlayerSource)) return true;
+        net.minecraft.entity.player.EntityPlayer p = ((PlayerSource) source).player;
+        if (p.worldObj.isRemote) return false;
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (ICraftingPatternDetails pattern : patterns) ids.add(fingerprint(pattern));
+        java.util.Collections.sort(ids);
+        NBTTagCompound root = new NBTTagCompound(), output = new NBTTagCompound();
+        requested.writeToNBT(root);
+        product.copy()
+            .setStackSize(1)
+            .writeToNBT(output);
+        return GATE.first(p, p.openContainer, context.craftingGrid, root.toString(), output + ids.toString());
+    }
 
     private static net.minecraft.util.IChatComponent product(IAEStack<?> stack,
         java.util.Collection<ICraftingPatternDetails> patterns, BaseActionSource source,

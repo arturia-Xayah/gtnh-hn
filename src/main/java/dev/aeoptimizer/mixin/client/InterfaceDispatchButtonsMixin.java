@@ -25,7 +25,7 @@ public abstract class InterfaceDispatchButtonsMixin extends GuiContainer {
     @Unique
     private static final int[] hn$routeIcons = { 240, 73, 241, 48 };
     @Unique
-    private GuiSimpleImgButton hn$limit, hn$route;
+    private GuiSimpleImgButton hn$limit, hn$route, hn$quantity;
 
     private InterfaceDispatchButtonsMixin(Container container) {
         super(container);
@@ -35,7 +35,13 @@ public abstract class InterfaceDispatchButtonsMixin extends GuiContainer {
     private void hn$addButtons(CallbackInfo ci) {
         hn$limit = new GuiSimpleImgButton(guiLeft - 36, guiTop + 26, hn$amount, "");
         hn$route = new GuiSimpleImgButton(guiLeft - 36, guiTop + 26, hn$routeIcons[0], "");
+        hn$quantity = new GuiSimpleImgButton(
+            guiLeft - 36,
+            guiTop + 48,
+            65,
+            dev.aeoptimizer.quantity.QuantityCard.tr("title"));
         hn$updateButtons();
+        buttonList.add(hn$quantity);
         buttonList.add(hn$limit);
         buttonList.add(hn$route);
     }
@@ -47,6 +53,7 @@ public abstract class InterfaceDispatchButtonsMixin extends GuiContainer {
 
     @Unique
     private void hn$updateButtons() {
+        hn$quantity.setVisibility(((dev.aeoptimizer.quantity.QuantitySettings) inventorySlots).hasQuantityCard());
         BatchLimitSettings settings = (BatchLimitSettings) inventorySlots;
         boolean limited = settings.hasBatchLimitCard();
         hn$limit.setVisibility(limited);
@@ -73,7 +80,10 @@ public abstract class InterfaceDispatchButtonsMixin extends GuiContainer {
 
     @Inject(method = { "actionPerformed", "func_146284_a" }, at = @At("HEAD"), cancellable = true)
     private void hn$dispatchAction(GuiButton button, CallbackInfo ci) {
-        if (button == hn$limit && ((BatchLimitSettings) inventorySlots).hasBatchLimitCard()) {
+        if (button == hn$quantity && ((dev.aeoptimizer.quantity.QuantitySettings) inventorySlots).hasQuantityCard()) {
+            ((dev.aeoptimizer.ui.client.QuantityPanel.Host) (Object) this).hn$openQuantity();
+            ci.cancel();
+        } else if (button == hn$limit && ((BatchLimitSettings) inventorySlots).hasBatchLimitCard()) {
             ((BatchLimitPanel.Host) (Object) this).hn$openLimits();
             ci.cancel();
         } else if (button == hn$route && ((TunnelPolicy.Menu) inventorySlots).hn$mode() >= 0) {

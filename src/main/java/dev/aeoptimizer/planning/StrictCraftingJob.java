@@ -44,6 +44,7 @@ public final class StrictCraftingJob<StackType extends IAEStack<StackType>> impl
     private final AbstractObject2LongMap<IAEStack<?>> ingredients = new Object2LongOpenHashMap<>();
     private final AbstractObject2LongMap<IAEStack<?>> missingIngredients = new Object2LongOpenHashMap<>();
     private final java.util.Map<IAEStack<?>, LongObjectPair<ICraftingPatternDetails>> chosen = new java.util.HashMap<>();
+    private final java.util.Set<IAEStack<?>> reportedAlternatives = new java.util.HashSet<>();
     private boolean calculated = false;
     private boolean isSimulated = false;
     private long byteCost = 0;
@@ -85,7 +86,9 @@ public final class StrictCraftingJob<StackType extends IAEStack<StackType>> impl
                 }
                 List<ICraftingPatternDetails> reported = detailed ? diagnosticCatalog.getOrDefault(stack, candidates)
                     : candidates;
-                if (detailed && reported.size() > 1) {
+                if (detailed && reported.size() > 1
+                    && reportedAlternatives.add(stack.copy())
+                    && Reports.firstAlternative(originalRequest.stack, stack, reported, reportSource, context)) {
                     Reports.alternatives(stack, reported, reportSource, context);
                 }
                 if (match == null) return null;
@@ -149,7 +152,7 @@ public final class StrictCraftingJob<StackType extends IAEStack<StackType>> impl
         return count;
     }
 
-    private void calculate() {
+    private synchronized void calculate() {
         if (calculated) return;
         try {
             calculateImpl();

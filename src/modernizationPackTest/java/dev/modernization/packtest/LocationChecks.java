@@ -225,6 +225,19 @@ public final class LocationChecks {
             appeng.api.config.CraftingMode.STANDARD,
             null,
             true).simulateFor(100);
+        if (chat.size() != 1) throw new AssertionError("Expected one alternatives message, got " + chat.size());
+        new dev.aeoptimizer.planning.StrictCraftingJob<>(
+            w,
+            t.getInterfaceDuality()
+                .getProxy()
+                .getGrid(),
+            new PlayerSource(p, null),
+            AEItemStack.create(GameRegistry.findItemStack("Avaritia", "Infinity_Helm", 1)),
+            appeng.api.config.CraftingMode.STANDARD,
+            null,
+            true).simulateFor(100);
+        if (chat.size() != 1) throw new AssertionError("Repeated preview duplicated alternatives message");
+        row.put("duplicate_preview_messages", chat.size());
         Map records = (Map) ((Map) f.get(null)).get(p.getUniqueID());
         if (records.size() != 2) throw new AssertionError("Expected real job report token: " + records.size());
         for (Object value : records.values()) {
