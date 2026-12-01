@@ -61,7 +61,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
     modid = "cacheconfigtests",
     name = "Storage cache config tests",
     version = "1",
-    dependencies = "required-after:aestoragevault")
+    dependencies = "required-after:gtnh-hn")
 public final class CacheConfigSuite {
 
     private MinecraftServer server;

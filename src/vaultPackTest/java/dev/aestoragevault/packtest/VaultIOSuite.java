@@ -77,7 +77,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
     modid = "vaultiotests",
     name = "Vault IO backend validation",
     version = "1",
-    dependencies = "required-after:aestoragevault;required-after:ae2fc")
+    dependencies = "required-after:gtnh-hn;required-after:ae2fc")
 public final class VaultIOSuite {
 
     private MinecraftServer server;

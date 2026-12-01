@@ -65,7 +65,7 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
     modid = "forgepowertests",
     name = "Forge Power server tests",
     version = "1",
-    dependencies = "required-after:gregtech;required-after:plasmaforgepower")
+    dependencies = "required-after:gregtech;required-after:gtnh-hn")
 public final class ForgePowerSuite {
 
     private static final int X = 256, Y = 128, Z = 256;

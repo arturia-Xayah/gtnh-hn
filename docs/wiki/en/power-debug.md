@@ -2,7 +2,7 @@
 
 [Contents](../README.en.md) · [简体中文](../zh/power-debug.md)
 
-A creative-only, single-face ordinary GT EU sink. Consumes received energy without storing or emitting it. Obtain with `/give player structureterminal:power_debug`; no survival recipe.
+A creative-only, single-face ordinary GT EU sink. Consumes received energy without storing or emitting it. Obtain with `/give player gtnh-hn:power_debug`; no survival recipe.
 
 Right-click for Start/Stop, input facing and Reset stats. It starts disabled. The GUI shows completed 1/5/60-second, 5-minute, 60-minute and 24-hour windows, refreshing once per game second. No per-tick row or voltage range is shown. The two longest windows end at the last completed game minute. Twenty ticks equal one game second; idle time counts and partially populated windows use available elapsed time.
 

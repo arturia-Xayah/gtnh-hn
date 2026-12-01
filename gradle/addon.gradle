@@ -6,12 +6,15 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('compileJava', JavaCompile) { options.release = 8 }
 tasks.named('compileTestJava', JavaCompile) { options.release = 8 }
 tasks.named('compileInjectedTagsJava', JavaCompile) { options.release = 8 }
-version = '0.4.4-rc.1'
+version = '0.4.4-rc.2'
 
 
 ext.modVersion = version
 
 // All fixtures coexist only in an explicit test build; each runs behind its own server property.
+def namespaceTests = providers.gradleProperty('namespaceMigrationTests').getOrElse('false').toBoolean()
+if (namespaceTests) sourceSets.main.java.srcDir('src/namespaceTest/java')
+
 def modernizationTests = providers.gradleProperty('modernizationPackTests').getOrElse('false').toBoolean()
 if (modernizationTests) {
     sourceSets.main.java.srcDirs('src/packTest/java', 'src/optimizerPackTest/java', 'src/powerPackTest/java', 'src/vaultPackTest/java', 'src/modernizationPackTest/java')
@@ -44,7 +47,7 @@ tasks.register('verifyDistribution') {
     dependsOn(tasks.named('reobfJar'))
     inputs.file(tasks.named('reobfJar').flatMap { it.archiveFile })
     inputs.property('expectedModVersion', version.toString())
-    inputs.property('allowPackTests', modernizationTests || providers.gradleProperty('terminalPackTests').getOrElse('false').toBoolean() || providers.gradleProperty('optimizerPackTests').getOrElse('false').toBoolean())
+    inputs.property('allowPackTests', namespaceTests || modernizationTests || providers.gradleProperty('terminalPackTests').getOrElse('false').toBoolean() || providers.gradleProperty('optimizerPackTests').getOrElse('false').toBoolean())
     doLast { task ->
         def jarFile = task.inputs.files.singleFile
         def allowPackTests = task.inputs.properties.allowPackTests
@@ -107,8 +110,8 @@ tasks.register('verifyDistribution') {
                 throw new GradleException('GTNH-HN display names are inconsistent')
             if (!mods.every { it.url == 'https://github.com/arturia-Xayah/gtnh-hn' })
                 throw new GradleException('GTNH-HN project URL is inconsistent')
-            if (mods.collect { it.modid }.toSet() != ['structureterminal','aeorderoptimizer','plasmaforgepower','aestoragevault'].toSet())
-                throw new GradleException('Compatibility registration namespaces changed')
+            if (mods.collect { it.modid }.toSet() != ['gtnh-hn'].toSet())
+                throw new GradleException('Unified GTNH-HN namespace is missing')
             if (!mods.every { it.version == expectedModVersion && it.logoFile == 'assets/structureterminal/textures/items/structure_terminal_logo.png' })
                 throw new GradleException('Module version or approved terminal icon mismatch')
             logger.lifecycle("Verified ${classes} Java 8 compatible classes and coremod manifest; no game launched.")

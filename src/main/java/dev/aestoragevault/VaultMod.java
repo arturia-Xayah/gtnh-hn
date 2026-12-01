@@ -1,7 +1,5 @@
 package dev.aestoragevault;
 
-import java.util.Map;
-
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -11,16 +9,10 @@ import org.apache.logging.log4j.Logger;
 
 import appeng.api.AEApi;
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLMissingMappingsEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
-import cpw.mods.fml.common.network.NetworkCheckHandler;
-import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
-import cpw.mods.fml.relauncher.Side;
 import dev.aestoragevault.config.VaultCacheConfig;
 import dev.aestoragevault.storage.Repositories;
 import dev.aestoragevault.ui.CommonProxy;
@@ -30,25 +22,15 @@ import dev.aestoragevault.world.TileOutput;
 import dev.aestoragevault.world.VaultBlock;
 import dev.aestoragevault.world.VaultCasingBlock;
 import dev.aestoragevault.world.VaultItemBlock;
-import dev.structureterminal.Tags;
 
-@Mod(
-    modid = VaultMod.ID,
-    name = dev.structureterminal.StructureTerminal.DISPLAY_NAME,
-    version = Tags.VERSION,
-    acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:structureterminal;required-after:gregtech;required-after:appliedenergistics2")
 public final class VaultMod {
 
     public static final String ID = "aestoragevault";
     public static final Logger LOG = LogManager.getLogger(ID);
     public static Block CONTROLLER, ACCESS, OUTPUT, RESONANCE_CASING;
-    @Mod.Instance(ID)
-    public static VaultMod INSTANCE;
-    @SidedProxy(clientSide = "dev.aestoragevault.ui.ClientProxy", serverSide = "dev.aestoragevault.ui.CommonProxy")
+    public static final VaultMod INSTANCE = new VaultMod();
     public static CommonProxy proxy;
 
-    @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         VaultCacheConfig.load(new java.io.File(event.getModConfigurationDirectory(), "gtnh-modernization.cfg"));
         CONTROLLER = new VaultBlock(1);
@@ -59,21 +41,19 @@ public final class VaultMod {
         GameRegistry.registerBlock(ACCESS, VaultItemBlock.class, "access");
         GameRegistry.registerBlock(OUTPUT, VaultItemBlock.class, "output");
         GameRegistry.registerBlock(RESONANCE_CASING, VaultItemBlock.class, "resonance_casing");
-        GameRegistry.registerTileEntity(TileController.class, ID + ":controller");
-        GameRegistry.registerTileEntity(TileAccess.class, ID + ":access");
-        GameRegistry.registerTileEntity(TileOutput.class, ID + ":output");
+        dev.structureterminal.compat.NamespaceMigration.tile(TileController.class, "controller", ID + ":controller");
+        dev.structureterminal.compat.NamespaceMigration.tile(TileAccess.class, "access", ID + ":access");
+        dev.structureterminal.compat.NamespaceMigration.tile(TileOutput.class, "output", ID + ":output");
         dev.aestoragevault.world.VaultConstructable.register();
         FMLCommonHandler.instance()
             .bus()
             .register(Repositories.INSTANCE);
         MinecraftForge.EVENT_BUS.register(Repositories.INSTANCE);
-        NetworkRegistry.INSTANCE.registerGuiHandler(this, proxy);
         proxy.configure(new java.io.File(event.getModConfigurationDirectory(), "gtnh-modernization-client.cfg"));
         proxy.init();
         dev.aestoragevault.ui.ReturnNetwork.init();
     }
 
-    @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         ItemStack drive = AEApi.instance()
             .definitions()
@@ -140,29 +120,10 @@ public final class VaultMod {
         return world.getBlock(x, y, z) == RESONANCE_CASING && world.getBlockMetadata(x, y, z) == 0;
     }
 
-    /** The retired casing is intentionally removed, not silently mapped to a wrong GT metadata variant. */
-    @Mod.EventHandler
-    public void missingMappings(FMLMissingMappingsEvent event) {
-        for (FMLMissingMappingsEvent.MissingMapping mapping : event.get()) {
-            if ((ID + ":casing").equals(mapping.name)) {
-                mapping.ignore();
-                LOG.warn(
-                    "Removed retired vault casing mapping: {} ({}). Old instances are not retained.",
-                    mapping.name,
-                    mapping.type);
-            }
-        }
-    }
-
-    @Mod.EventHandler
     public void stop(FMLServerStoppedEvent event) {
         Repositories.INSTANCE.closeAll();
         VaultCacheConfig.clear();
         dev.aestoragevault.ui.ReturnNetwork.clear();
     }
 
-    @NetworkCheckHandler
-    public boolean checkVersion(Map<String, String> remote, Side side) {
-        return Tags.VERSION.equals(remote.get(ID));
-    }
 }

@@ -28,7 +28,7 @@ public final class BlockHighCoreUnit extends BlockCraftingUnit {
     public static void register() {
         block = new BlockHighCoreUnit();
         GameRegistry.registerBlock(block, AEBaseItemBlock.class, NAME);
-        GameRegistry.registerTileEntity(Tile.class, OrderOptimizer.ID + ":" + NAME);
+        dev.structureterminal.compat.NamespaceMigration.tile(Tile.class, NAME, OrderOptimizer.ID + ":" + NAME);
     }
 
     private BlockHighCoreUnit() {

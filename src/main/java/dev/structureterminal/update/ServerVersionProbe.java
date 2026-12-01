@@ -82,10 +82,9 @@ public final class ServerVersionProbe {
             String version = null;
             for (JsonElement entry : info.getAsJsonArray("modList")) {
                 JsonObject mod = entry.getAsJsonObject();
-                if (!"structureterminal".equals(
-                    mod.get("modid")
-                        .getAsString()))
-                    continue;
+                String id = mod.get("modid")
+                    .getAsString();
+                if (!"structureterminal".equals(id) && !"gtnh-hn".equals(id)) continue;
                 String value = mod.get("version")
                     .getAsString();
                 if (!ReleaseCatalog.validVersion(value) || version != null) return null;

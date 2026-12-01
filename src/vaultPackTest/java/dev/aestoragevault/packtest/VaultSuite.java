@@ -78,7 +78,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
     modid = "vaulttests",
     name = "Storage Vault backend validation",
     version = "1",
-    dependencies = "required-after:aestoragevault;required-after:ae2fc")
+    dependencies = "required-after:gtnh-hn;required-after:ae2fc")
 public final class VaultSuite {
 
     private static final int X = 8, Y = 80, Z = 8;

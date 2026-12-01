@@ -323,7 +323,7 @@ public final class UpdateClient {
                 Path installed = UpdateInstaller.installedJar(
                     Loader.instance()
                         .getIndexedModList()
-                        .get("structureterminal")
+                        .get(dev.structureterminal.StructureTerminal.ID)
                         .getSource()
                         .toPath());
                 UpdateInstaller.rejectDuplicates(installed);

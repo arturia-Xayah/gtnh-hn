@@ -56,7 +56,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
     modid = "bigquantitytests",
     name = "Big quantity backend validation",
     version = "1",
-    dependencies = "required-after:aestoragevault")
+    dependencies = "required-after:gtnh-hn")
 public final class BigQuantitySuite {
 
     private MinecraftServer server;

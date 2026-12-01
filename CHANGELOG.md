@@ -1,5 +1,23 @@
 # 更新日志 / Changelog
 
+## 0.4.4-rc.2（RC2）— GTNH 2.9.1 · 2026-12-01
+
+### 中文
+
+- 内部注册命名空间统一为 `gtnh-hn`，游戏显示名称为 **GTNH-HN**；原四个模块合并为一个入口。
+- 打开旧世界时自动映射旧物品、方块和机器实体 ID，保留现有机器设置、AE 元件库存、集成样板、无线频道及功率控制配置。
+- 聚合器继续使用原有 UUID、外部库存文件和库存身份，保留容量、物品与流体数量；无需逐条重写库存。原配置文件与资源路径保留，避免重置设置。
+- 统一 GUI 路由；更新检查同时识别旧服务器 ID 与新 ID。
+- 升级时替换旧 JAR，客户端与服务器使用相同版本。请先备份完整世界；升级后回退旧版应恢复升级前备份。
+
+### English
+
+- Unified registrations under `gtnh-hn`, displayed as **GTNH-HN**, with one mod entry point replacing the four internal modules.
+- Existing worlds automatically remap legacy item, block and tile IDs, preserving machine settings, AE cell contents, integrated patterns, wireless channels and power controls.
+- Vault UUIDs, external files, resource identities, capacity and item/fluid quantities remain intact without a full inventory rewrite. Configuration filenames and resource paths are retained.
+- Consolidated GUI routing; update checks recognize both old and new server IDs.
+- Replace the previous JAR on both client and server. Back up the complete world before upgrading; restore the pre-upgrade backup if downgrading.
+
 ## 0.4.4-rc.1（RC1）— GTNH 2.9.1 · 2026-12-01
 
 ### 中文

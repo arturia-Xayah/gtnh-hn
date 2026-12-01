@@ -41,7 +41,8 @@ public final class PowerDebugBlock extends BlockContainer {
     public static void register() {
         INSTANCE = new PowerDebugBlock();
         GameRegistry.registerBlock(INSTANCE, Item.class, "power_debug");
-        GameRegistry.registerTileEntity(PowerDebugTile.class, "structureterminal.power_debug");
+        dev.structureterminal.compat.NamespaceMigration
+            .tile(PowerDebugTile.class, "power_debug", "structureterminal.power_debug");
     }
 
     @Override

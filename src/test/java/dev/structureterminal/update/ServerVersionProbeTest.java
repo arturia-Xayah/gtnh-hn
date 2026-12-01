@@ -21,6 +21,8 @@ public class ServerVersionProbeTest {
     @Test
     public void parsesOnlyOurModAndRejectsAmbiguity() throws Exception {
         assertEquals("0.3.3-alpha", ServerVersionProbe.parse(STATUS));
+        assertEquals("0.3.3-alpha", ServerVersionProbe.parse(STATUS.replace("structureterminal", "gtnh-hn")));
+        assertNull(ServerVersionProbe.parse(STATUS.replace("}]", "},{\"modid\":\"gtnh-hn\",\"version\":\"0.4.4\"}]")));
         assertNull(ServerVersionProbe.parse("{}"));
         assertNull(ServerVersionProbe.parse(STATUS.replace("structureterminal", "anothermod")));
         assertNull(ServerVersionProbe.parse(STATUS.replace("0.3.3-alpha", "../../payload")));

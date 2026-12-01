@@ -62,11 +62,7 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 
 /** Frozen pre-change adapter versus production adapter on real, separately powered formed vaults. */
-@Mod(
-    modid = "vaultreadtests",
-    name = "Vault read comparison",
-    version = "1",
-    dependencies = "required-after:aestoragevault")
+@Mod(modid = "vaultreadtests", name = "Vault read comparison", version = "1", dependencies = "required-after:gtnh-hn")
 public final class VaultReadSuite {
 
     private static final int WARM_TICKS = 80, MEASURE_TICKS = 120;

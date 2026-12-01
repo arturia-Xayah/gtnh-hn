@@ -16,12 +16,12 @@ import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import dev.structureterminal.Tags;
 
-/** Verifies all compatibility namespaces are live together in the single test artifact. */
+/** Verifies the unified namespace and all bundled feature registrations. */
 @Mod(
     modid = "modernizationpackchecks",
     name = "GTNH-HN bundle checks",
     version = "1",
-    dependencies = "required-after:structureterminal;required-after:aeorderoptimizer;required-after:plasmaforgepower;required-after:aestoragevault")
+    dependencies = "required-after:gtnh-hn")
 public final class BundleChecks {
 
     @Mod.EventHandler
@@ -38,8 +38,7 @@ public final class BundleChecks {
             .register(new LocationChecks());
         Map<String, Object> report = new LinkedHashMap<>();
         Map<String, String> modules = new LinkedHashMap<>();
-        for (String id : new String[] { "structureterminal", "aeorderoptimizer", "plasmaforgepower",
-            "aestoragevault" }) {
+        for (String id : new String[] { "gtnh-hn" }) {
             ModContainer container = Loader.instance()
                 .getIndexedModList()
                 .get(id);
@@ -50,16 +49,16 @@ public final class BundleChecks {
                 "assets/structureterminal/textures/items/structure_terminal_logo.png"
                     .equals(container.getMetadata().logoFile),
                 "logo mismatch " + id);
-            if (!"structureterminal".equals(id))
-                check("structureterminal".equals(container.getMetadata().parent), "parent mismatch " + id);
             modules.put(id, container.getVersion());
         }
-        check(GameRegistry.findItem("structureterminal", "structure_terminal") != null, "terminal registry lost");
-        check(GameRegistry.findBlock("aeorderoptimizer", "core") != null, "optimizer registry lost");
+        for (String old : new String[] { "structureterminal", "aeorderoptimizer", "plasmaforgepower",
+            "aestoragevault" }) check(!Loader.isModLoaded(old), "legacy mod container remains " + old);
+        check(GameRegistry.findItem("gtnh-hn", "structure_terminal") != null, "terminal registry lost");
+        check(GameRegistry.findBlock("gtnh-hn", "core") != null, "optimizer registry lost");
         for (String name : new String[] { "controller", "access", "output", "resonance_casing" })
-            check(GameRegistry.findBlock("aestoragevault", name) != null, "vault registry lost " + name);
-        check(GameRegistry.findBlock("aestoragevault", "casing") == null, "retired casing block still registered");
-        check(GameRegistry.findItem("aestoragevault", "casing") == null, "retired casing item still registered");
+            check(GameRegistry.findBlock("gtnh-hn", name) != null, "vault registry lost " + name);
+        check(GameRegistry.findBlock("gtnh-hn", "casing") == null, "retired casing block still registered");
+        check(GameRegistry.findItem("gtnh-hn", "casing") == null, "retired casing item still registered");
         Map<String, String> dependencies = new LinkedHashMap<>();
         for (String[] expected : new String[][] { { "gregtech", "5.09.54.275" },
             { "appliedenergistics2", "rv3-beta-1104-GTNH" }, { "structurelib", "1.4.47" },

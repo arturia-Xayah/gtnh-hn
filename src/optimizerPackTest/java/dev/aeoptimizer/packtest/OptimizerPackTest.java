@@ -86,7 +86,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
     modid = "aeoptimizertest",
     name = "AE Optimizer Backend Tests",
     version = "test",
-    dependencies = "required-after:aeorderoptimizer")
+    dependencies = "required-after:gtnh-hn")
 public final class OptimizerPackTest {
 
     StargateBenchmark stargate;

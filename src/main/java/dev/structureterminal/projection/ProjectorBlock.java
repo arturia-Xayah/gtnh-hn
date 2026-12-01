@@ -47,7 +47,8 @@ public final class ProjectorBlock extends BlockContainer {
         ProjectorBlock projector = new ProjectorBlock();
         GameRegistry.registerBlock(projector, "portal_projector");
         MinecraftForge.EVENT_BUS.register(projector);
-        GameRegistry.registerTileEntity(ProjectorTile.class, "structureterminal.portal_projector");
+        dev.structureterminal.compat.NamespaceMigration
+            .tile(ProjectorTile.class, "portal_projector", "structureterminal.portal_projector");
     }
 
     public static void recipe() {

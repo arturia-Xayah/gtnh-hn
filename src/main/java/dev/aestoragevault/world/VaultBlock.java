@@ -16,7 +16,6 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import dev.aestoragevault.VaultMod;
 
 public class VaultBlock extends BlockContainer {
 
@@ -108,7 +107,7 @@ public class VaultBlock extends BlockContainer {
         if (!world.isRemote) {
             TileEntity te = world.getTileEntity(x, y, z);
             if (te instanceof TileOutput) {
-                player.openGui(VaultMod.INSTANCE, 1, world, x, y, z);
+                player.openGui(dev.structureterminal.StructureTerminal.instance, 61, world, x, y, z);
                 return true;
             }
             if (te instanceof TileAccess) {
@@ -128,7 +127,13 @@ public class VaultBlock extends BlockContainer {
                     return true;
                 }
                 world.markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
-                player.openGui(VaultMod.INSTANCE, 0, world, controller.xCoord, controller.yCoord, controller.zCoord);
+                player.openGui(
+                    dev.structureterminal.StructureTerminal.instance,
+                    60,
+                    world,
+                    controller.xCoord,
+                    controller.yCoord,
+                    controller.zCoord);
             }
         }
         return true;

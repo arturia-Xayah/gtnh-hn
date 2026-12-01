@@ -48,7 +48,8 @@ public final class WirelessBlock extends BlockContainer {
     public static void register() {
         INSTANCE = new WirelessBlock();
         GameRegistry.registerBlock(INSTANCE, Item.class, "wireless_cable");
-        GameRegistry.registerTileEntity(WirelessTile.class, "structureterminal.wireless_cable");
+        dev.structureterminal.compat.NamespaceMigration
+            .tile(WirelessTile.class, "wireless_cable", "structureterminal.wireless_cable");
         WirelessTeams.init();
     }
 

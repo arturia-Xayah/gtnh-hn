@@ -40,7 +40,7 @@ public final class ResourceCodec {
             ItemStack item = ((IAEItemStack) stack).getItemStack();
             String name = Item.itemRegistry.getNameForObject(item.getItem());
             if (name == null) throw new IOException("Unregistered item");
-            tag.setString("Registry", name);
+            tag.setString("Registry", dev.structureterminal.compat.NamespaceIds.storage(name));
             tag.setShort("Damage", (short) item.getItemDamage());
             if (item.hasTagCompound()) tag.setTag(
                 "Tag",
@@ -65,7 +65,8 @@ public final class ResourceCodec {
             .read(new DataInputStream(new ByteArrayInputStream(resource.payload())));
         IAEStack<?> result;
         if (resource.channel.equals("items")) {
-            Item item = (Item) Item.itemRegistry.getObject(tag.getString("Registry"));
+            Item item = (Item) Item.itemRegistry
+                .getObject(dev.structureterminal.compat.NamespaceIds.current(tag.getString("Registry")));
             if (item == null) throw new IOException("Missing item " + tag.getString("Registry"));
             ItemStack stack = new ItemStack(item, 1, tag.getShort("Damage"));
             if (tag.hasKey("Tag")) stack.setTagCompound(tag.getCompoundTag("Tag"));

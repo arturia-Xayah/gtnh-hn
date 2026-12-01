@@ -55,7 +55,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
     modid = "structureterminalservertest",
     name = "Headless integration fixtures",
     version = "1",
-    dependencies = "required-after:structureterminal")
+    dependencies = "required-after:gtnh-hn")
 public final class HeadlessSuite {
 
     private static Block controller;

@@ -1,0 +1,15 @@
+{
+  "items_preserved": 18,
+  "tile_entities_preserved": 8,
+  "external_types": 19,
+  "big_integer_capacity": "1267650600228229401496703205376",
+  "native_ae_cell": true,
+  "integrated_pattern": true,
+  "ae_cable_part": true,
+  "forge_settings": true,
+  "legacy_config": true,
+  "gui_routes": true,
+  "phase": 1,
+  "passed": true,
+  "client_launched": false
+}

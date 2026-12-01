@@ -7,6 +7,9 @@ public class CommonProxy implements cpw.mods.fml.common.network.IGuiHandler {
 
     public Object getServerGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
+        if (id == 50) return dev.aeoptimizer.OrderOptimizer.proxy.getServerGuiElement(0, player, world, x, y, z);
+        if (id >= 60 && id <= 62)
+            return dev.aestoragevault.VaultMod.proxy.getServerGuiElement(id - 60, player, world, x, y, z);
         if (id == dev.structureterminal.debug.PowerDebugMenu.ID)
             return dev.structureterminal.debug.PowerDebugMenu.at(world, x, y, z);
         if (id == dev.structureterminal.wireless.WirelessMenu.ID)
@@ -24,6 +27,11 @@ public class CommonProxy implements cpw.mods.fml.common.network.IGuiHandler {
     public Object getClientGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
         return null;
+    }
+
+    public void configureModules() {
+        dev.aeoptimizer.OrderOptimizer.proxy = new dev.aeoptimizer.ui.CommonProxy();
+        dev.aestoragevault.VaultMod.proxy = new dev.aestoragevault.ui.CommonProxy();
     }
 
     public void init() {}

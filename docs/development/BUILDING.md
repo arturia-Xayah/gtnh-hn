@@ -17,7 +17,7 @@ chmod +x tools/build.sh
 
 正式安装包为 `build/libs/gtnh-hn-<version>.jar`。交付副本的文件名和目录额外标注 GTNH 版本。`-dev.jar`、`-sources.jar` 及测试夹具不作为玩家安装包。
 
-`build` / `check` 运行格式、静态检查、单元测试和发行检查，**不会启动游戏**。发行检查验证 Java 8 字节码、运行时映射、四个兼容模块的版本/图标、Mixin 配置及无测试类。
+`build` / `check` 运行格式、静态检查、单元测试和发行检查，**不会启动游戏**。发行检查验证 Java 8 字节码、运行时映射、统一 `gtnh-hn` 模块的版本/图标、Mixin 配置及无测试类。
 
 ## 整合包后台验证
 
@@ -30,7 +30,7 @@ python3 tools/run_modernization_backend.py \
 ./tools/build.sh clean spotlessApply build prepareUpdateAsset
 ```
 
-夹具来自 `src/packTest`、`src/optimizerPackTest`、`src/powerPackTest`、`src/vaultPackTest`、`src/modernizationPackTest`。仅显式测试构建加入；各入口依赖独立服务器参数。统一检查实际四个模块同时加载、版本/父模块/终端图标一致，旧注册物品和方块存在。
+夹具来自 `src/packTest`、`src/optimizerPackTest`、`src/powerPackTest`、`src/vaultPackTest`、`src/modernizationPackTest`。仅显式测试构建加入；各入口依赖独立服务器参数。统一检查 `gtnh-hn` 单模块加载、版本与终端图标一致，当前注册物品和方块存在。旧世界迁移另见 [命名空间迁移](NAMESPACE_MIGRATION.md)。
 
 测试顺序：超 long 数量/多仓库及进程重启、存储端口/输出与跨进程重启、仓库存取与跨进程重启、锻炉、普通/压缩聚变、AE 网络、三个结构操作样本。各套创建独立世界；仓库测试第二次使用其同一世界。支持 `--suites vault vault_io cache_config big_quantity forge fusion ae structures` 选择范围。每个服务器只绑定本机随机端口，以 `nogui` / `java.awt.headless=true` 运行，单阶段 20 分钟超时。不会复用源服务器的世界，不启动客户端。
 
@@ -52,7 +52,7 @@ python3 tools/run_modernization_backend.py \
 
 Run `./tools/build.sh clean spotlessApply build prepareUpdateAsset`. The launcher installs local Java 25/17/8 toolchains or reuses the `STRUCTURE_TERMINAL_JAVA*` overrides. Artifacts target Java 8; build/check never launch Minecraft. The installable file is `build/libs/gtnh-hn-<version>.jar`.
 
-Explicitly opt into `-PmodernizationPackTests=true` for all dedicated-server fixtures, preserve that JAR outside the build output, run `tools/run_modernization_backend.py` with the command above, then rebuild production without the flag. It creates separate disposable server worlds, including a second process for vault persistence, with no client entry point. Legacy module namespaces remain stable; details are in [INTEGRATION.md](INTEGRATION.md).
+Explicitly opt into `-PmodernizationPackTests=true` for all dedicated-server fixtures, preserve that JAR outside the build output, run `tools/run_modernization_backend.py` with the command above, then rebuild production without the flag. It creates separate disposable server worlds, including a second process for vault persistence, with no client entry point. Legacy world IDs are remapped to `gtnh-hn`; see [NAMESPACE_MIGRATION.md](NAMESPACE_MIGRATION.md).
 
 ## 旧库存升级与容量基准
 

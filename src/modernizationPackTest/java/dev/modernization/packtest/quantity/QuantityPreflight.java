@@ -34,11 +34,7 @@ import dev.aestoragevault.ae.ResourceCodec;
 import dev.aestoragevault.core.Resource;
 
 /** Actual dedicated-server tick benchmark; ledger + native codecs, without a simulated TPS claim. */
-@Mod(
-    modid = "quantitypreflight",
-    name = "Quantity preflight",
-    version = "1",
-    dependencies = "required-after:aestoragevault")
+@Mod(modid = "quantitypreflight", name = "Quantity preflight", version = "1", dependencies = "required-after:gtnh-hn")
 public final class QuantityPreflight {
 
     private MinecraftServer server;

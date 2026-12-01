@@ -7,8 +7,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import dev.aeoptimizer.OrderOptimizer;
-
 public class BlockOptimizer extends BlockContainer {
 
     public BlockOptimizer() {
@@ -33,7 +31,7 @@ public class BlockOptimizer extends BlockContainer {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float a, float b,
         float c) {
-        if (!world.isRemote) player.openGui(OrderOptimizer.INSTANCE, 0, world, x, y, z);
+        if (!world.isRemote) player.openGui(dev.structureterminal.StructureTerminal.instance, 50, world, x, y, z);
         return true;
     }
 }

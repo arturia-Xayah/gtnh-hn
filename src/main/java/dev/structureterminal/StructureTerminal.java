@@ -26,7 +26,7 @@ import dev.structureterminal.server.BuildService;
 public final class StructureTerminal {
 
     public static final String DISPLAY_NAME = "GTNH-HN";
-    public static final String ID = "structureterminal";
+    public static final String ID = dev.structureterminal.compat.NamespaceIds.ID;
     @Mod.Instance(ID)
     public static StructureTerminal instance;
     public static Item item;
@@ -38,7 +38,9 @@ public final class StructureTerminal {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        configFile = event.getSuggestedConfigurationFile();
+        proxy.configureModules();
+        // Existing preferences remain authoritative; a mod-ID rename must not reset them.
+        configFile = new java.io.File(event.getModConfigurationDirectory(), "structureterminal.cfg");
         TerminalConfig.load(configFile);
         TerminalConfig.loadRecipes(event.getModConfigurationDirectory());
         dev.structureterminal.projection.ProjectorBlock.register();
@@ -64,10 +66,14 @@ public final class StructureTerminal {
         if (cpw.mods.fml.common.Loader.isModLoaded("BuildCraft|Builders"))
             MinecraftForge.EVENT_BUS.register(new dev.structureterminal.bc.RangeAccess());
         proxy.init();
+        dev.aeoptimizer.OrderOptimizer.INSTANCE.preInit(event);
+        dev.aestoragevault.VaultMod.INSTANCE.preInit(event);
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        dev.aeoptimizer.OrderOptimizer.INSTANCE.init(event);
+        dev.aestoragevault.VaultMod.INSTANCE.init(event);
         cpw.mods.fml.common.event.FMLInterModComms
             .sendMessage("Waila", "register", "dev.structureterminal.wireless.WirelessWaila.register");
         dev.structureterminal.projection.ProjectorBlock.recipe();
@@ -85,17 +91,31 @@ public final class StructureTerminal {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
+        dev.aeoptimizer.OrderOptimizer.INSTANCE.postInit(event);
         dev.structureterminal.stocking.MixedInputs.registerRecipes();
     }
 
     @Mod.EventHandler
     public void stopped(cpw.mods.fml.common.event.FMLServerStoppedEvent e) {
+        dev.aeoptimizer.OrderOptimizer.INSTANCE.serverStopped(e);
+        dev.aestoragevault.VaultMod.INSTANCE.stop(e);
         dev.structureterminal.server.BuildService.INSTANCE.clearScenes();
         dev.structureterminal.wireless.WirelessTeams.clear();
     }
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        dev.aeoptimizer.OrderOptimizer.INSTANCE.serverStarting(event);
         event.registerServerCommand(new dev.structureterminal.server.AuditCommand());
+    }
+
+    @Mod.EventHandler
+    public void missingMappings(cpw.mods.fml.common.event.FMLMissingMappingsEvent event) {
+        dev.structureterminal.compat.NamespaceMigration.missing(event);
+    }
+
+    @cpw.mods.fml.common.network.NetworkCheckHandler
+    public boolean compatible(java.util.Map<String, String> remote, cpw.mods.fml.relauncher.Side side) {
+        return Tags.VERSION.equals(remote.get(ID));
     }
 }

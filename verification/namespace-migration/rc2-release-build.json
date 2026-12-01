@@ -1,0 +1,17 @@
+{
+  "version": "0.4.4-rc.2",
+  "target": "GTNH 2.9.1",
+  "artifact": "gtnh-hn-0.4.4-rc.2-GTNH-2.9.1.jar",
+  "sha256": "529e9fcdeb2a0b5d5f5e46b021f6574167e1c89c627b17a22704a359da6c647a",
+  "bytes": 1296234,
+  "tests": {
+    "tests": 213,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_build_passed": true,
+  "distribution_check_passed": true,
+  "migration_evidence": "summary.json",
+  "note": "RC2 changes version metadata from the migration-tested development build; no additional headless server was started for release packaging."
+}

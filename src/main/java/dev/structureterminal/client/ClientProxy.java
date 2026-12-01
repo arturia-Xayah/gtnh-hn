@@ -18,6 +18,9 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public Object getClientGuiElement(int id, EntityPlayer player, net.minecraft.world.World world, int x, int y,
         int z) {
+        if (id == 50) return dev.aeoptimizer.OrderOptimizer.proxy.getClientGuiElement(0, player, world, x, y, z);
+        if (id >= 60 && id <= 62)
+            return dev.aestoragevault.VaultMod.proxy.getClientGuiElement(id - 60, player, world, x, y, z);
         if (id == dev.structureterminal.debug.PowerDebugMenu.ID) {
             dev.structureterminal.debug.PowerDebugMenu menu = dev.structureterminal.debug.PowerDebugMenu
                 .at(world, x, y, z);
@@ -82,6 +85,12 @@ public final class ClientProxy extends CommonProxy {
             }
             if (--pending.remaining == 0) it.remove();
         }
+    }
+
+    @Override
+    public void configureModules() {
+        dev.aeoptimizer.OrderOptimizer.proxy = new dev.aeoptimizer.ui.ClientProxy();
+        dev.aestoragevault.VaultMod.proxy = new dev.aestoragevault.ui.ClientProxy();
     }
 
     @Override

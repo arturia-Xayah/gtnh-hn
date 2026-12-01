@@ -10,7 +10,6 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 
-import dev.aestoragevault.VaultMod;
 import dev.aestoragevault.core.CapacityValue;
 import dev.aestoragevault.core.CellContribution;
 import dev.aestoragevault.world.TileController;
@@ -93,7 +92,13 @@ public final class ContributionContainer extends Container {
     @Override
     public boolean enchantItem(EntityPlayer player, int action) {
         if (player.worldObj.isRemote || !canInteractWith(player)) return false;
-        if (action == 0) player.openGui(VaultMod.INSTANCE, 0, player.worldObj, tile.xCoord, tile.yCoord, tile.zCoord);
+        if (action == 0) player.openGui(
+            dev.structureterminal.StructureTerminal.instance,
+            60,
+            player.worldObj,
+            tile.xCoord,
+            tile.yCoord,
+            tile.zCoord);
         else if (action == 1 || action == 2) {
             int count = tile.contributions()
                 .size();

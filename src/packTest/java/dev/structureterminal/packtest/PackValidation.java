@@ -61,7 +61,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
     modid = "structureterminalpacktest",
     name = "GTNH machine validation",
     version = "1",
-    dependencies = "required-after:gregtech;required-after:structureterminal")
+    dependencies = "required-after:gregtech;required-after:gtnh-hn")
 public final class PackValidation {
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting()

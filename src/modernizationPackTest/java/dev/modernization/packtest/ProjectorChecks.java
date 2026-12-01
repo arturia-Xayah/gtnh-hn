@@ -382,7 +382,7 @@ final class ProjectorChecks {
                 public void sendPacket(net.minecraft.network.Packet packet) {}
             };
             p.setPosition(x + .5, y, z + 2);
-            Block block = GameRegistry.findBlock("structureterminal", "portal_projector");
+            Block block = GameRegistry.findBlock("gtnh-hn", "portal_projector");
             expect(block != null && w.setBlock(x, y, z, block), "missing block");
             p.rotationYaw = 90;
             block.onBlockPlacedBy(w, x, y, z, p, new ItemStack(block));

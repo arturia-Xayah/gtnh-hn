@@ -60,7 +60,7 @@ import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
     modid = "fusionpowertest",
     name = "Fusion Power Backend Tests",
     version = "test",
-    dependencies = "required-after:plasmaforgepower")
+    dependencies = "required-after:gtnh-hn")
 public final class FusionPowerSuite {
 
     private static final int[] IDS = { 1193, 1194, 1195, 965, 975, 32019, 32020, 32021, 32022, 32023 };
