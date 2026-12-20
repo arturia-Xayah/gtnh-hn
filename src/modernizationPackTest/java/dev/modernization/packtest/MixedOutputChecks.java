@@ -230,7 +230,20 @@ public final class MixedOutputChecks {
         check(
             (boolean) finishFluids.invoke(reactor, (Object) new FluidStack[] { acid.copy() }),
             "offline LCR acid ejection");
+        Map<String, Object> offline = new LinkedHashMap<>();
+        report.put("offline_lcr", offline);
+        offline.put(
+            "network_active",
+            formed.getProxy()
+                .isActive());
+        offline.put(
+            "input_fluid",
+            acid.getFluid()
+                .getName());
+        offline.put("input_mb", acid.amount);
+        offline.put("before_flush_mb", formed.fluids.getCachedAmount());
         formed.fluids.flushCachedStack();
+        offline.put("after_flush_mb", formed.fluids.getCachedAmount());
         NBTTagCompound hud = new NBTTagCompound();
         formed.getWailaNBTData(
             player,
@@ -243,10 +256,14 @@ public final class MixedOutputChecks {
         NBTTagCompound fluidHud = hud.getCompoundTag("hnFluidView");
         NBTTagCompound acidRow = fluidHud.getTagList("stacks", 10)
             .getCompoundTagAt(0);
+        offline.put("waila_fluid", acidRow.getString("FluidName"));
+        offline.put("waila_mb", acidRow.getLong("Amount"));
+        offline.put("waila_total_mb", fluidHud.getLong("buffered"));
+        offline.put("waila_capacity_mb", fluidHud.getLong("cacheCapacity"));
         check(
             hud.getInteger("stackCount") == 0 && fluidHud.getLong("buffered") == 1000
                 && acidRow.getLong("Amount") == 1000
-                && AEFluidStack.loadFluidStackFromNBT(acidRow)
+                && FluidStack.loadFluidStackFromNBT(acidRow)
                     .getFluid() == acid.getFluid(),
             "Waila distinguishes empty items and 1000 mB acid offline");
         tests.add(
@@ -254,6 +271,15 @@ public final class MixedOutputChecks {
         check(
             reactor.addItemOutputs(new ItemStack[] { new ItemStack(Items.gold_ingot, 13) }),
             "LCR native item ejection");
+        offline.put(
+            "gold_ingots",
+            formed.getProvider()
+                .getCachedAmount());
+        offline.put("after_items_mb", formed.fluids.getCachedAmount());
+        offline.put(
+            "still_offline",
+            !formed.getProxy()
+                .isActive());
         check(reactor.addOutputAtomic(new FluidStack(FluidRegistry.LAVA, 123)), "LCR native fluid ejection");
         check(
             formed.getProvider()

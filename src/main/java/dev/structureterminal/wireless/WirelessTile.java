@@ -124,7 +124,7 @@ public final class WirelessTile extends TileEntity implements IEnergyConnected {
             appeng.util.target.TileTarget target = targetCache.get(this, front);
             TileEntity receiver = target == null ? null : target.tile();
             if (!(receiver instanceof IEnergyConnected)) return "noReceiver";
-            if (!((IEnergyConnected) receiver).inputEnergyFrom(front.getOpposite())) return "receiverFace";
+            if (!accepts(receiver, front.getOpposite())) return "receiverFace";
         }
         return "connected";
     }
@@ -180,12 +180,25 @@ public final class WirelessTile extends TileEntity implements IEnergyConnected {
         if (!(tile instanceof IEnergyConnected)) return 0;
         IEnergyConnected sink = (IEnergyConnected) tile;
         ForgeDirection side = front.getOpposite();
-        if (!sink.inputEnergyFrom(side)) return 0;
+        if (!accepts(tile, side)) return 0;
         long accepted = sink.injectEnergyUnits(side, voltage, amps);
         // A broken third-party sink must not cause negative accounting or overdraw upstream.
         accepted = Math.max(0, Math.min(amps, accepted));
         record(voltage, accepted);
         return accepted;
+    }
+
+    private static boolean accepts(TileEntity tile, ForgeDirection side) {
+        // GT pipes deliberately return false from inputEnergyFrom; their cable connection and cover own acceptance.
+        if (tile instanceof gregtech.api.metatileentity.BaseMetaPipeEntity) {
+            gregtech.api.metatileentity.BaseMetaPipeEntity pipe = (gregtech.api.metatileentity.BaseMetaPipeEntity) tile;
+            return pipe.getMetaTileEntity() instanceof gregtech.api.metatileentity.implementations.MTECable
+                && ((gregtech.api.metatileentity.implementations.MTECable) pipe.getMetaTileEntity())
+                    .isConnectedAtSide(side)
+                && pipe.getCoverAtSide(side)
+                    .letsEnergyIn();
+        }
+        return tile instanceof IEnergyConnected && ((IEnergyConnected) tile).inputEnergyFrom(side);
     }
 
     private void record(long voltage, long amps) {

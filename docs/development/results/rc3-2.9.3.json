@@ -1,0 +1,152 @@
+{
+  "game": "GTNH 2.9.3",
+  "version": "0.4.4-rc.3",
+  "java": 25,
+  "max_processors": 2,
+  "client_launched": false,
+  "jar": "gtnh-hn-0.4.4-rc.3-GTNH-2.9.3.jar",
+  "jar_sha256": "9950aa1e72ffe5799498b4f95d600837b2b6cd07b5d789b0d7e7c14f1aee7d9f",
+  "server_zip_sha256": "72f78c55df7fd0fb001e0125e127b5675b6400a2993f2626b7878a8de845b24f",
+  "manifest_sha256": "a5a92c3532d433d37a82c6b535f6327b9ed4076adec322d6c01a40d3ca21ab0e",
+  "identical_production_classes": 424,
+  "unit_tests": {
+    "tests": 219,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_build_passed": true,
+  "independent_checks": {
+    "updater": 138,
+    "p2p_and_power_observations": 29,
+    "offline_lcr_observations": 14,
+    "observation_mutations_rejected": 13
+  },
+  "server_checks": {
+    "power-debug": 8,
+    "smart-blocking": 26,
+    "quantity": 4,
+    "kind-limit": 23,
+    "dual-bus": 21,
+    "multi-output": 19,
+    "transfer": 17,
+    "bc-range": 12,
+    "projector": 19,
+    "location": 8,
+    "shapeless-inputs": 18,
+    "vault": 82,
+    "vault-restart": 7,
+    "forge-power": 26,
+    "fusion-power": 131,
+    "ae-order": 185,
+    "mixed-output": 11,
+    "emitter": 18,
+    "structures": 3,
+    "wireless": 10,
+    "vault-io": 14,
+    "wireless-restart": 2,
+    "vault-io-restart": 2
+  },
+  "runtime": {
+    "ae2fc": "1.6.3-gtnh",
+    "gregtech": "5.09.54.279",
+    "appliedenergistics2": "rv3-beta-1104-GTNH",
+    "structurelib": "1.4.47",
+    "modularui2": "2.3.99-1.7.10",
+    "gtnhlib": "0.11.60",
+    "NotEnoughItems": "2.8.178-GTNH"
+  },
+  "power_samples_eu": {
+    "native_direct_eu": "1888",
+    "native_cable_eu": "1652",
+    "native_wireless_eu": "1770",
+    "wireless_cable_load_eu": "1534",
+    "wireless_cable_hatch_eu": 768
+  },
+  "cpu_dispatch_cases": 40,
+  "p2p_sets_of_four_iron": {
+    "high_index": 2,
+    "low_index": 1,
+    "samples": [
+      {
+        "mode": "5 then 15 crafts, no return to highest priority",
+        "items": [
+          0,
+          60,
+          20,
+          0
+        ]
+      },
+      {
+        "mode": "new batch of three stays at priority 1",
+        "items": [
+          0,
+          0,
+          12,
+          0
+        ]
+      },
+      {
+        "mode": "one operation sends only five",
+        "items": [
+          0,
+          0,
+          20,
+          0
+        ]
+      },
+      {
+        "mode": "resumed batch is still five plus fifteen",
+        "items": [
+          0,
+          60,
+          20,
+          0
+        ]
+      }
+    ]
+  },
+  "quantity_64_items_64_fluids_insert_and_check_us_median_p95": {
+    "types_64_hops_1_insert_and_gate_us": [
+      73.681,
+      213.11196875
+    ],
+    "types_64_hops_4_insert_and_gate_us": [
+      111.28775,
+      308.41796875
+    ]
+  },
+  "offline_lcr": {
+    "network_active": false,
+    "input_fluid": "hydrochloricacid_gt5u",
+    "input_mb": 1000,
+    "before_flush_mb": 1000,
+    "after_flush_mb": 1000,
+    "waila_fluid": "hydrochloricacid_gt5u",
+    "waila_mb": 1000,
+    "waila_total_mb": 1000,
+    "waila_capacity_mb": 34359738368,
+    "gold_ingots": 13,
+    "after_items_mb": 1000,
+    "still_offline": true
+  },
+  "machine_checks": [
+    {
+      "machine": 141,
+      "name": "Fluid Drilling Rig II",
+      "result": "OPERATION_CHECKS_PASS"
+    },
+    {
+      "machine": 1000,
+      "name": "Electric Blast Furnace",
+      "result": "OPERATION_CHECKS_PASS"
+    },
+    {
+      "machine": 15750,
+      "name": "Entropic Processor",
+      "result": "OPERATION_CHECKS_PASS"
+    }
+  ],
+  "passed": true,
+  "scope": "Grouped dedicated-server fixtures; counts are report rows. CPU cases and observation checks overlap. No graphical client, live multiplayer UI or exhaustive machine compatibility test."
+}

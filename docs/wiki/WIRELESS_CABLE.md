@@ -21,6 +21,8 @@
 
 名称允许 1–32 个汉字、ASCII 英文字母（区分大小写）、数字和下划线。每个域最多 256 个频道。`Power` 与 `power` 是两个频道。队伍与私人频道同名也不互通。
 
+接入 GT 导线时，确认导线已连接到无线输出正面且覆盖板允许进电。转动输出端后，GT 导线可能会断开，转回后请检查是否需要用剪线钳重连。电力调试负载默认关闭，接线后请启动并确认输入面。
+
 ## 分配与冲突
 
 一个频道仅一个有效输入，可有多个输出。输入按输出加入顺序尝试发电，前面的输出接受后，再把剩余安培交给后面的；不保证平均分配。
@@ -59,6 +61,8 @@ Names accept 1–32 Chinese characters, ASCII letters, digits and underscores, c
 Native GT EU P2P voltage loss applies (default 5%). Only accepted amperes are charged upstream; no automatic transformation. GT cables/hatches are supported, not laser, direct IC2-only or RF devices. Native voltage/current limits remain in effect.
 
 Team channels use ServerUtilities teams. Renaming a channel/team preserves wiring. Changing teams does not migrate existing blocks. Deleting a channel disconnects all its endpoints; recreating its name does not reconnect them. Breaking a block leaves the channel; ordinary unloads and server restarts retain configuration. Advanced laser support is design-only.
+
+GT cables must connect to the active output face and allow EU through the cover. After rotating the output, check the cable connection and reconnect with wire cutters if necessary. Enable the debug load and check its input face.
 
 ### Endpoint details and statistics
 

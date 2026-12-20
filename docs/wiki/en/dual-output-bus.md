@@ -24,7 +24,9 @@ Install an item cell in the left slot and a fluid cell in the right slot. Both s
 
 For example, a new bus with a five-type fluid cell can receive hydrochloric acid and gold ingots from the same reactor. The acid uses the fluid channel and the ingots use the built-in 1,600-item buffer. For long-term storage of both, connect the bus to an ME network with storage available on both channels.
 
-Look at the bus to see item and fluid storage separately in Waila. The fluid section shows buffered quantity, capacity and fluid names in mB, including when the bus is offline. In cell-cache mode, fluids stored in the cell appear separately.
+Look at the bus to see item and fluid storage separately in Waila. The fluid section shows buffered quantity, capacity and localized fluid names, including when the bus is offline. In cell-cache mode, fluids stored in the cell appear separately.
+
+Fluid units follow GT settings. Each Waila list shows up to ten types, sorted by amount.
 
 ---
 

@@ -55,7 +55,7 @@ aeoptimizer.batch.p2p.1.hint=Split whole crafts evenly. Each busy output waits f
 aeoptimizer.batch.p2p.2=P2P Batch round robin (resume)
 aeoptimizer.batch.p2p.2.hint=Sort outputs by descending priority; resume at the next output, including lower priorities. Skip busy ports; wait 10 ticks after a full pass.
 aeoptimizer.batch.p2p.3=P2P Batch round robin (first available)
-aeoptimizer.batch.p2p.3.hint=Try highest-priority outputs first on every batch. Use a stable order within each tier, then fall back.
+aeoptimizer.batch.p2p.3.hint=Start each batch at highest priority; after a capped send, try later outputs for the remainder instead of restarting at the first.
 aeoptimizer.rename.slots=The separate assembly-line inputs exceed this terminal’s available slots.
 
 item.aeorderoptimizer.dual_storage_bus.name=ME Dual Storage Bus

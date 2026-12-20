@@ -75,10 +75,11 @@ public final class TerminalScreen extends GuiScreen {
     }
 
     private void layout() {
-        int total = expanded < 0 ? MAIN : MAIN + GAP + SIDE;
+        // Reserve the optional right panel from the start. Opening it never moves or rescales the main panel.
+        int total = MAIN + GAP + SIDE;
         scale = Math.min(1f, Math.min((width - 12f) / total, (height - 12f) / HEIGHT));
         scale = Math.max(.25f, scale);
-        left = Math.round((width / scale - total) / 2);
+        left = Math.round(Math.min((width / scale - MAIN) / 2, width / scale - total - 6));
         top = Math.round((height / scale - HEIGHT) / 2);
     }
 
@@ -119,6 +120,9 @@ public final class TerminalScreen extends GuiScreen {
         settings.repeatCount = repeatValue();
         saveNumbers();
         page = (page + delta + TerminalChannels.PAGES.length + 1) % (TerminalChannels.PAGES.length + 1);
+        expanded = -1;
+        glassMenu = -1;
+        scroll = 0;
         focus = 0;
         initGui();
     }

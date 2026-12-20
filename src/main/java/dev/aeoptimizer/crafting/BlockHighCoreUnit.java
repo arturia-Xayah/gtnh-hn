@@ -62,7 +62,13 @@ public final class BlockHighCoreUnit extends BlockCraftingUnit {
         formed = new IIcon[4];
         for (int i = 0; i < surface.length; i++) {
             surface[i] = icons.registerIcon(texture(i));
-            formed[i] = icons.registerIcon(texture(i) + "_fit");
+            dev.aeoptimizer.ui.client.CoprocessorTexture sprite = new dev.aeoptimizer.ui.client.CoprocessorTexture(
+                texture(i) + "_fit");
+            if (icons instanceof net.minecraft.client.renderer.texture.TextureMap) {
+                net.minecraft.client.renderer.texture.TextureMap atlas = (net.minecraft.client.renderer.texture.TextureMap) icons;
+                atlas.setTextureEntry(sprite.getIconName(), sprite);
+                formed[i] = atlas.getTextureExtry(sprite.getIconName());
+            } else formed[i] = surface[i];
         }
     }
 

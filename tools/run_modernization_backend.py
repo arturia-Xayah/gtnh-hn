@@ -59,7 +59,7 @@ def main():
     ap.add_argument('--fixture',type=Path,required=True);ap.add_argument('--run-dir',type=Path,required=True)
     ap.add_argument('--cores', type=int, default=2, help='JVM processor budget (default 2)')
     ap.add_argument('--extra-mod', type=Path, action='append', default=[], help='Optional compatibility mod copied only into the disposable server')
-    ap.add_argument('--pack-version',default='2.9.1')
+    ap.add_argument('--pack-version',default='2.9.3')
     ap.add_argument('--suites',nargs='+',choices=SUITES,default=[s for s in SUITES if s != 'wireless_compat']);a=ap.parse_args()
     if a.cores < 1: ap.error('--cores must be positive')
     pack,target,fixture,java=(p.resolve() for p in (a.pack,a.run_dir,a.fixture,a.java))

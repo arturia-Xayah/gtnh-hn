@@ -68,7 +68,7 @@ Checks compare stock **before** a batch. Stock 90 with threshold 100 may accept 
 
 Statistics are shared by target network. Initial reads and topology changes rebuild the snapshot; up to eight changed identities use targeted refreshes, while larger bursts share one snapshot. Repeated notifications are not added as quantity deltas. There is no periodic full-network scan, and same-tick later checks reconcile changed stock before accepting another batch.
 
-**Recommended only for small input subnets.** Native cross-network point queries may still enumerate inventories. Many types, frequent changes or topology rebuilds can be expensive; a red warning appears at the bottom of the card tooltip. See [measurements and limits](../../development/QUANTITY_LIMIT_CARD.md).
+**Recommended only for small input subnets.** The tooltip’s 64 types and 0.1 ms are guidelines. Initial reads, grid rebuilds and writes across nested networks can take longer. Native cross-network point queries may still enumerate inventories. Many types, frequent changes or topology rebuilds can be expensive; a red warning appears at the bottom of the card tooltip. See [measurements and limits](../../development/QUANTITY_LIMIT_CARD.md).
 
 ## ME Interface P2P batch distribution
 
@@ -83,9 +83,11 @@ Open the **input** ME Interface and click the mode button on the left. Standard 
 | Default | Keeps the existing dispatch order. |
 | Even split | Divides whole crafts among linked outputs and rotates the remainder. Ten crafts across four ports give two ports three crafts and two ports two. A blocked port waits independently. |
 | Batch round robin (resume) | Sorts all outputs by descending priority, with stable address order for ties. Starts at the highest priority, then resumes at the next output including lower priorities. Skips busy ports; after all outputs, waits 10 ticks before restarting at the highest priority. |
-| Batch round robin (first available) | Starts at the highest-priority outputs on every batch, using a stable order within each tier, then falls back until one accepts. With smart blocking, the first output can take the same pattern again. A different pattern can pass to a later output while ingredients remain at the first. |
+| Batch round robin (first available) | Starts each funded CPU batch at the highest priority. If a limit card splits the batch, its remainder continues to later outputs instead of immediately restarting at the first. A new independent batch starts at the highest priority again. Native smart-blocking continuation is unchanged. |
 
 Each output retains its own limit card and blocking rules. Ingredients remain in the CPU until accepted. Changing mode or adding or removing ports redistributes outstanding crafts.
+
+With first available, a funded batch of 20 crafts splits 5/15 when the priority-1 output has a five-craft cap, the priority-0 output is unlimited and both can receive. If the CPU can fund only five crafts per batch, each new batch starts at priority 1. The cap does not limit accumulated stock.
 
 ## Batch Dispatch Limit Card
 
@@ -95,9 +97,9 @@ Repeated ingredients are added before division; item NBT variants remain distinc
 
 Strict Blocking may now send a whole batch, then uses native waiting rules. Smart Blocking retains consecutive dispatch and may send several batches in a tick. The previous forced-empty guard is removed. Limits do not reserve tank space or change native partial-acceptance queues; size them for the receiving inventory. Editing limits does not recall materials already queued for delivery.
 
-Development builds also support ME Interface P2P and Dual Interface P2P outputs. Install and configure the card at each sending output. Limits are local to that endpoint and survive rebinding. For strict blocking on a receiving subnet, install an Advanced Blocking Card in its receiving interface. Partial acceptance can leave the rest of a batch queued at the sending output.
+The card also supports ME Interface P2P and Dual Interface P2P outputs. Install and configure the card at each sending output. Limits are local to that endpoint and survive rebinding. For strict blocking on a receiving subnet, install an Advanced Blocking Card in its receiving interface. Partial acceptance can leave the rest of a batch queued at the sending output.
 
-The card uses AE upgrade-slot validation/counting and per-interface limits, but keeps its own mod item ID. Hold Shift for detailed rules and the localized supported-device list. Too-small caps show a warning on the interface button/settings and in rate-limited server logs; AE's crafting status currently uses its generic blocking reason.
+The card uses AE upgrade-slot validation/counting and per-interface limits, but keeps its own mod item ID. Hover over the card for installation, batch limits and blocking rules. Too-small caps show a warning on the interface button/settings and in rate-limited server logs; AE's crafting status currently uses its generic blocking reason.
 
 ---
 

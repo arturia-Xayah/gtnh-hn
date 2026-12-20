@@ -31,6 +31,7 @@ public final class TunnelDispatch {
         final TunnelPolicy policy;
         final String key;
         final List<ICraftingMedium> ports = new ArrayList<>();
+        DispatchPass pass;
 
         Group(PartP2PInterface input) {
             this.input = input;
@@ -84,6 +85,7 @@ public final class TunnelDispatch {
             if (old != null) old.clear();
         } else {
             boolean valid = false;
+            Set<String> livePasses = new HashSet<>();
             for (Group group : groups.values()) {
                 // Output priorities belong to the local duality, not the shared pattern from the input.
                 group.ports.sort(
@@ -91,6 +93,16 @@ public final class TunnelDispatch {
                         .reversed()
                         .thenComparing(route.keys::get));
                 for (int i = 0; i < group.ports.size(); i++) route.indices.put(group.ports.get(i), i);
+                if (group.policy.mode == TunnelPolicy.FIRST_AVAILABLE) {
+                    StringBuilder signature = new StringBuilder(group.key);
+                    for (ICraftingMedium port : group.ports) signature.append('|')
+                        .append(route.keys.get(port));
+                    String key = signature.toString();
+                    livePasses.add(key);
+                    group.pass = route.share.passes.computeIfAbsent(key, k -> new DispatchPass());
+                    // An exhausted pass may retry on the next CPU update, but never loop back within this update.
+                    if (group.pass.next() >= group.ports.size()) group.pass.resume(0, 0);
+                }
                 if (group.policy.mode == TunnelPolicy.EVEN && group.key.equals(route.share.owner)
                     && group.ports.size() == route.share.owed.size()) {
                     valid = group.ports.stream()
@@ -98,7 +110,9 @@ public final class TunnelDispatch {
                         .allMatch(route.share.owed::containsKey);
                 }
             }
-            if (!valid) route.share.clear();
+            if (!valid) route.share.clearEven();
+            route.share.passes.keySet()
+                .retainAll(livePasses);
         }
         return route;
     }
@@ -120,6 +134,10 @@ public final class TunnelDispatch {
                 continue;
             }
             if (!seen.add(group) || group.ports.isEmpty()) continue;
+            if (group.policy.mode == TunnelPolicy.FIRST_AVAILABLE) {
+                for (int j = group.pass.next(); j < group.ports.size(); j++) result.add(group.ports.get(j));
+                continue;
+            }
             int start = group.policy.mode == TunnelPolicy.ROUND ? group.policy.next(group.ports.size()) : 0;
             for (int j = 0; j < group.ports.size(); j++) result.add(group.ports.get((start + j) % group.ports.size()));
         }
@@ -130,8 +148,8 @@ public final class TunnelDispatch {
     public long allowance(ICraftingMedium m, long max, long tick) {
         Group g = membership.get(m);
         if (!share.owner.isEmpty() && (g == null || !g.key.equals(share.owner))) return 0;
-        // order() starts at the first linked output on every batch in FIRST_AVAILABLE mode.
-        if (g == null || g.policy.mode == TunnelPolicy.FIRST_AVAILABLE) return max;
+        if (g == null) return max;
+        if (g.policy.mode == TunnelPolicy.FIRST_AVAILABLE) return g.pass.visit(indices.get(m), max);
         int size = g.ports.size();
         if (g.policy.mode == TunnelPolicy.ROUND) {
             if (!g.policy.visit(indices.get(m), size, tick)) return 0;
@@ -172,11 +190,13 @@ public final class TunnelDispatch {
     }
 
     public void accepted(ICraftingMedium m, long count) {
+        Group group = membership.get(m);
+        if (group != null && group.policy.mode == TunnelPolicy.FIRST_AVAILABLE) group.pass.accepted(count);
         if (share.owed.isEmpty()) return;
         String key = keys.get(m);
         share.owed.put(key, share.owed.get(key) - count);
         if (share.owed.values()
             .stream()
-            .allMatch(n -> n == 0)) share.clear();
+            .allMatch(n -> n == 0)) share.clearEven();
     }
 }

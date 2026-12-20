@@ -34,7 +34,10 @@ public final class PowerDebugChecks {
     private WorldServer world;
     private FakePlayer player;
     private PowerDebugTile direct, cable, wireless, manual;
-    private WirelessTile input;
+    private WirelessTile input, cableOutput;
+    private PowerDebugTile wirelessCable;
+    private IGregTechTileEntity cableHatch;
+    private BigInteger pausedWirelessCable;
     private final List<IGregTechTileEntity> sources = new ArrayList<>();
     private final List<String> tests = new ArrayList<>();
     private final Map<String, Object> report = new LinkedHashMap<>();
@@ -112,6 +115,29 @@ public final class PowerDebugChecks {
         input = endpoint(9, 0, true, c);
         endpoint(20, 0, false, c);
         manual = load(32, 0);
+        wirelessCable = load(11, 16);
+        wirelessCable.enabled(true);
+        cableOutput = cableRoute(16);
+        cableHatch = gt(ItemList.Hatch_Energy_LV.get(1), 11, 24);
+        cableHatch.setFrontFacing(ForgeDirection.WEST);
+        cableRoute(24);
+    }
+
+    private WirelessTile cableRoute(int z) {
+        source(0, z);
+        WirelessDirectory.Channel channel = WirelessDirectory.get()
+            .create(WirelessTeams.personal(player), "cable_" + z);
+        endpoint(1, z, true, channel);
+        WirelessTile output = endpoint(8, z, false, channel);
+        for (int x = 9; x <= 10; x++) {
+            IGregTechTileEntity t = gt(GTOreDictUnificator.get(OrePrefixes.cableGt04, Materials.Copper, 1), x, z);
+            gregtech.api.metatileentity.implementations.MTECable cable = (gregtech.api.metatileentity.implementations.MTECable) t
+                .getMetaTileEntity();
+            check(
+                cable.connect(ForgeDirection.WEST) > 0 && cable.connect(ForgeDirection.EAST) > 0,
+                "wireless cable connection");
+        }
+        return output;
     }
 
     @SubscribeEvent
@@ -157,6 +183,21 @@ public final class PowerDebugChecks {
                         .signum() > 0,
                     "native dynamo via HN wireless");
                 pass("Actual GT dynamo -> load, GT copper cable -> load, HN wireless -> load");
+                check(
+                    wirelessCable.history.totalEU()
+                        .signum() > 0,
+                    "wireless output -> two GT cables -> debug load");
+                check(cableHatch.getStoredEU() > 0, "wireless output -> two GT cables -> native energy hatch");
+                check("connected".equals(cableOutput.status()), "GT cable accepted by status check");
+                report.put(
+                    "wireless_cable_load_eu",
+                    wirelessCable.history.totalEU()
+                        .toString());
+                report.put("wireless_cable_hatch_eu", cableHatch.getStoredEU());
+                pass(
+                    "Wireless output through actual GT cables reaches debug load and energy hatch; GUI status is connected");
+                pausedWirelessCable = wirelessCable.history.totalEU();
+                wirelessCable.enabled(false);
                 direct.enabled(false);
                 cable.enabled(false);
                 wireless.enabled(false);
@@ -178,11 +219,16 @@ public final class PowerDebugChecks {
                     input.injectEnergyUnits(ForgeDirection.WEST, 32, 1000000) == 0,
                     "wireless rejected amps returned upstream");
                 check(
+                    wirelessCable.history.totalEU()
+                        .equals(pausedWirelessCable),
+                    "cabled wireless load stop");
+                check(
                     "0.00".equals(
                         direct.history.window(world.getTotalWorldTime(), 20)
                             .current()),
                     "idle completed second current zero");
                 pass("Stopped direct/cable/wireless receivers reject energy and recent current decays to zero");
+                wirelessCable.enabled(true);
                 direct.enabled(true);
                 cable.enabled(true);
                 wireless.enabled(true);
@@ -197,6 +243,36 @@ public final class PowerDebugChecks {
                             .compareTo(pausedWireless) > 0,
                     "resume without cable replacement");
                 pass("Start again restores all three paths without replacing cables");
+                check(
+                    wirelessCable.history.totalEU()
+                        .compareTo(pausedWirelessCable) > 0,
+                    "cabled wireless load resumes");
+                cableOutput.face(ForgeDirection.NORTH);
+                pausedWirelessCable = wirelessCable.history.totalEU();
+                check("noReceiver".equals(cableOutput.status()), "wrong output face status");
+            }
+            if (tick == 180) {
+                check(
+                    wirelessCable.history.totalEU()
+                        .equals(pausedWirelessCable),
+                    "rotated output stops old path");
+                cableOutput.face(ForgeDirection.EAST);
+                IGregTechTileEntity t = (IGregTechTileEntity) world.getTileEntity(9, 100, 16);
+                gregtech.api.metatileentity.implementations.MTECable c = (gregtech.api.metatileentity.implementations.MTECable) t
+                    .getMetaTileEntity();
+                report.put("cable_connected_after_rotation", c.isConnectedAtSide(ForgeDirection.WEST));
+                report.put("status_after_rotation", cableOutput.status());
+                // GT6-style cables disconnect a face that stops accepting/outputting energy; reconnect as a player
+                // would.
+                check(c.connect(ForgeDirection.WEST) > 0, "native reconnect after rotating output back");
+            }
+            if (tick == 220) {
+                check(
+                    wirelessCable.history.totalEU()
+                        .compareTo(pausedWirelessCable) > 0,
+                    "output target cache recovers after native cable reconnect");
+                pass(
+                    "Wireless -> cables -> debug load: stop/start and rotated output recover after native cable reconnect");
                 finish(null);
             }
         } catch (Throwable ex) {

@@ -11,13 +11,13 @@
 
 [![Download JAR](https://img.shields.io/github/v/release/arturia-Xayah/gtnh-hn?include_prereleases&label=Download)](https://github.com/arturia-Xayah/gtnh-hn/releases)
 
-Minecraft **1.7.10** · GTNH **2.9.1**
+Minecraft **1.7.10** · GTNH **2.9.3**
 
 </div>
 
 **GTNH-HN** 是面向 **GT New Horizons** 的轻量功能扩展与体验优化，重点是减少日常游玩中的重复操作。它提供更方便的多方块建造、AE 样板与下单工具，以及机器功率、集中存储和传送管理。
 
-**[使用手册](docs/wiki/README.md)** · [下载 RC2 JAR](https://github.com/arturia-Xayah/gtnh-hn/releases/download/v0.4.4-rc.2-GTNH-2.9.1/gtnh-hn-0.4.4-rc.2-GTNH-2.9.1.jar) · [更新日志](CHANGELOG.md)
+**[使用手册](docs/wiki/README.md)** · [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) · [更新日志](CHANGELOG.md)
 
 ## 目录
 
@@ -33,7 +33,7 @@ Minecraft **1.7.10** · GTNH **2.9.1**
 
 ## 快速安装
 
-当前预发布版本 **0.4.4-rc.2（RC2）**，适配 **GTNH 2.9.1 / Minecraft 1.7.10**。RC2 已发布，可通过上方链接下载安装。
+当前源码为 **0.4.4-rc.3**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
 
 1. 从 [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) 下载对应 GTNH 版本的 JAR，放入 `mods`；联机客户端和服务器使用相同版本。
 2. 替换旧版 GTNH-HN／GTNH现代化升级／结构终端 JAR，并移除重复安装的独立 AE Order Optimizer、Plasma Forge Power、AE Storage Vault。

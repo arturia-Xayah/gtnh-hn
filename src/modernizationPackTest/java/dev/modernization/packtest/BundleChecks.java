@@ -60,9 +60,9 @@ public final class BundleChecks {
         check(GameRegistry.findBlock("gtnh-hn", "casing") == null, "retired casing block still registered");
         check(GameRegistry.findItem("gtnh-hn", "casing") == null, "retired casing item still registered");
         Map<String, String> dependencies = new LinkedHashMap<>();
-        for (String[] expected : new String[][] { { "gregtech", "5.09.54.275" },
+        for (String[] expected : new String[][] { { "ae2fc", "1.6.3-gtnh" }, { "gregtech", "5.09.54.279" },
             { "appliedenergistics2", "rv3-beta-1104-GTNH" }, { "structurelib", "1.4.47" },
-            { "modularui2", "2.3.96-1.7.10" }, { "gtnhlib", "0.11.58" }, { "NotEnoughItems", "2.8.175-GTNH" } }) {
+            { "modularui2", "2.3.99-1.7.10" }, { "gtnhlib", "0.11.60" }, { "NotEnoughItems", "2.8.178-GTNH" } }) {
             ModContainer dependency = Loader.instance()
                 .getIndexedModList()
                 .get(expected[0]);
@@ -73,7 +73,7 @@ public final class BundleChecks {
             dependencies.put(expected[0], dependency.getVersion());
         }
         report.put("dependencies", dependencies);
-        report.put("pack", System.getProperty("modernization.packVersion", "2.9.1"));
+        report.put("pack", System.getProperty("modernization.packVersion", "2.9.3"));
         report.put("passed", true);
         report.put("modules", modules);
         report.put("client_launched", false);

@@ -50,6 +50,8 @@ A construction pass executes in one server tick, skips missing materials and con
 
 Machines must expose a readable StructureLib definition. Normal building skips formed GT machines; projection does not force structure checks or stop them. Replacing coils or changing a structure can stop a running machine. AE supply requires a linked, powered wireless terminal within range and extraction permission.
 
+Material sidebars expand to the right without moving or rescaling the main panel. Changing the main page closes the sidebar. Narrow windows reserve sidebar space when the screen opens.
+
 ---
 
 Related guides: [ME Cell Aggregation Storage](storage.md) · [BuildCraft work range](buildcraft-range.md)

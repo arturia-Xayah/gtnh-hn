@@ -337,9 +337,7 @@ public final class SmartBlockingChecks {
                     cpuDispatch("first available A", 10, 64, 10, 1);
                     int first = tunnels.onlyFilledPort();
                     tunnels.expectFirstAvailable("first available: first A", first, 40, 0);
-                    tunnels.limitCrafts(first, 1);
-                    cpuDispatch("first available A again, one craft per batch", 2, 64, 2, 2);
-                    tunnels.limitCrafts(first, 0);
+                    cpuDispatch("first available A again, unlimited continuation", 2, 64, 2, 1);
                     tunnels.expectFirstAvailable("first available: repeated A", first, 48, 0);
                     ICraftingPatternDetails firstPattern = pattern;
                     pattern = secondP2pPattern;
@@ -384,6 +382,31 @@ public final class SmartBlockingChecks {
                     tunnels.expectPriority("round high priority resumes", 4, 4, 8, 4);
                     tests.add(
                         "P2P output priorities 100/50/0/-10, craft/item caps, repeated same-tick dispatch and both round modes");
+                    tunnels.prepareCappedPriorityExample();
+                    break;
+                case 530:
+                    cpuDispatch("20 crafts: priority 1 capped at 5, priority 0 unlimited", 20, 64, 20, 2);
+                    tunnels.expectPriority("5 then 15 crafts, no return to highest priority", 0, 60, 20, 0);
+                    tests.add(
+                        "One funded batch of 20 crafts sends 5 to priority 1 and 15 to priority 0; lower port has no limit card");
+                    tunnels.prepareCappedPriorityExample();
+                    break;
+                case 550:
+                    cpuDispatch("new batch restarts highest priority", 3, 64, 3, 1);
+                    tunnels.expectPriority("new batch of three stays at priority 1", 0, 0, 12, 0);
+                    tests.add("The next independent batch restarts from highest priority");
+                    tunnels.prepareCappedPriorityExample();
+                    break;
+                case 570:
+                    captureShares = true;
+                    cpuDispatch("partial batch with one CPU operation, save progress", 20, 1, 5, 1);
+                    tunnels.expectPriority("one operation sends only five", 0, 0, 20, 0);
+                    break;
+                case 590:
+                    cpuDispatch("resume saved batch on later tick at lower priority", 15, 64, 15, 1);
+                    tunnels.expectPriority("resumed batch is still five plus fifteen", 0, 60, 20, 0);
+                    tests.add(
+                        "CPU operation budget and NBT-restored routing do not reset an unfinished batch to the first output");
                     finish(null);
                     break;
                 default:
@@ -671,7 +694,9 @@ public final class SmartBlockingChecks {
             cpu.writeToNBT(snapshot);
             savedShare = snapshot.getTagList("tasks", 10)
                 .getCompoundTagAt(0);
-            check(savedShare.hasKey("hnShares", 10), "CPU persisted the unfinished output quotas");
+            check(
+                savedShare.hasKey("hnShares", 10) || savedShare.hasKey("hnFirstPasses", 9),
+                "CPU persisted the unfinished output routing");
         }
         tasks.clear();
         workable.clear();

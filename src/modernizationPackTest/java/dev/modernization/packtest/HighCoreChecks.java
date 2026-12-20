@@ -16,8 +16,8 @@ import appeng.api.util.WorldCoord;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.tile.crafting.TileCraftingTile;
 import cpw.mods.fml.common.registry.GameRegistry;
-import dev.aeoptimizer.OrderOptimizer;
 import dev.aeoptimizer.crafting.BlockHighCoreUnit;
+import dev.structureterminal.StructureTerminal;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
@@ -33,7 +33,7 @@ final class HighCoreChecks {
     private static final Materials[] CIRCUIT = { Materials.UIV, Materials.UMV, Materials.UXV, Materials.MAX };
 
     static void place(World world, int x, int y, int z) {
-        Block block = GameRegistry.findBlock(OrderOptimizer.ID, "high_core_unit");
+        Block block = GameRegistry.findBlock(StructureTerminal.ID, "high_core_unit");
         ItemStack storage = AEApi.instance()
             .definitions()
             .blocks()
@@ -52,7 +52,7 @@ final class HighCoreChecks {
     }
 
     static void verify(World world, int x, int y, int z) throws Exception {
-        Block block = GameRegistry.findBlock(OrderOptimizer.ID, "high_core_unit");
+        Block block = GameRegistry.findBlock(StructureTerminal.ID, "high_core_unit");
         ItemStack base = AEApi.instance()
             .definitions()
             .blocks()

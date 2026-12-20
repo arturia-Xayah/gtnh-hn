@@ -370,7 +370,16 @@ public final class EmitterChecks {
                 for (int i = 0; i < 6; i++)
                     require(((EmitterTargets) copy).target(i) == EmitterTargets.EXACT, "legacy default");
                 tests.add("specific item, six independent persisted targets, legacy defaults");
-                ContainerAdvancedLevelEmitter menu = new ContainerAdvancedLevelEmitter(player.inventory, front);
+                // AE sends a sync packet when the menu is polled. Give this isolated fake player a connection.
+                FakePlayer viewer = new FakePlayer(world, player.getGameProfile());
+                net.minecraft.network.NetworkManager wire = new net.minecraft.network.NetworkManager(false);
+                new io.netty.channel.embedded.EmbeddedChannel(wire);
+                new net.minecraft.network.NetHandlerPlayServer(server, wire, viewer) {
+
+                    @Override
+                    public void sendPacket(net.minecraft.network.Packet packet) {}
+                };
+                ContainerAdvancedLevelEmitter menu = new ContainerAdvancedLevelEmitter(viewer.inventory, front);
                 menu.detectAndSendChanges();
                 for (int i = 0; i < 6; i++) require(((EmitterTargets) menu).target(i) == i % 3, "container mode " + i);
                 row(front, 1, EmitterTargets.EXACT, false, 500);
@@ -389,7 +398,7 @@ public final class EmitterChecks {
                     front.getStoredAmount(1) == 500 && front.isProvidingStrongPower() == 15,
                     "specific water threshold");
                 tests.add(
-                    "specific fluid ignores lava and reaches threshold at exactly 500 mB water; six container modes synchronized");
+                    "specific fluid ignores lava and reaches threshold at exactly 500 mB water; six server-side container modes match");
                 row(back, 2, EmitterTargets.ITEMS, false, 5);
                 removedCell = subDrive.getInternalInventory()
                     .getStackInSlot(0);

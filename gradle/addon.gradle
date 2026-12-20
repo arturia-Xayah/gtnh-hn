@@ -6,7 +6,8 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('compileJava', JavaCompile) { options.release = 8 }
 tasks.named('compileTestJava', JavaCompile) { options.release = 8 }
 tasks.named('compileInjectedTagsJava', JavaCompile) { options.release = 8 }
-version = '0.4.4-rc.2'
+version = providers.gradleProperty('modVersion').get()
+def packVersion = providers.gradleProperty('targetGtnh').get()
 
 
 ext.modVersion = version
@@ -101,7 +102,7 @@ tasks.register('verifyDistribution') {
                 if (!zip.getEntry(required)) throw new GradleException('Missing modernization module: ' + required)
             }
             def updateMetadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('modernization-update.json')))
-            if (updateMetadata.schema != 1 || updateMetadata.version != expectedModVersion || updateMetadata.gtnh != '2.9.1')
+            if (updateMetadata.schema != 1 || updateMetadata.version != expectedModVersion || updateMetadata.gtnh != packVersion)
                 throw new GradleException('Updater metadata does not match installation JAR')
             if (!zip.getEntry('dev/structureterminal/update/UpdateInstaller.class'))
                 throw new GradleException('Missing standalone update helper')
@@ -170,11 +171,12 @@ enable-rcon=false
 def updateMetadataDir = layout.buildDirectory.dir('generated/updateMetadata')
 tasks.register('generateUpdateMetadata') {
     inputs.property('modVersion', version.toString())
+    inputs.property('gtnh', packVersion)
     outputs.dir(updateMetadataDir)
     doLast {
         def target = updateMetadataDir.get().file('modernization-update.json').asFile
         target.parentFile.mkdirs()
-        target.text = groovy.json.JsonOutput.toJson([schema: 1, version: project.version.toString(), gtnh: '2.9.1']) + '\n'
+        target.text = groovy.json.JsonOutput.toJson([schema: 1, version: project.version.toString(), gtnh: packVersion]) + '\n'
     }
 }
 tasks.named('processResources') {
@@ -187,5 +189,5 @@ tasks.register('prepareUpdateAsset', Copy) {
     dependsOn('verifyDistribution')
     from(tasks.named('reobfJar').flatMap { it.archiveFile })
     into(layout.buildDirectory.dir('release'))
-    rename { "gtnh-hn-${project.version}-GTNH-2.9.1.jar" }
+    rename { "gtnh-hn-${project.version}-GTNH-${packVersion}.jar" }
 }

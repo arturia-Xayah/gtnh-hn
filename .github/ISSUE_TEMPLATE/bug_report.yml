@@ -13,14 +13,14 @@ body:
     attributes:
       label: HN 版本 / HN version
       description: 填写完整 JAR 文件名；预览版请附提交号（如有）。 / Full JAR filename; commit if using a preview build.
-      placeholder: gtnh-hn-0.4.4-beta-GTNH-2.9.1.jar
+      placeholder: gtnh-hn-0.4.4-rc.3-GTNH-2.9.3.jar
     validations:
       required: true
   - type: input
     id: pack_version
     attributes:
       label: GTNH 版本 / GTNH version
-      placeholder: 2.9.1
+      placeholder: 2.9.3
     validations:
       required: true
   - type: dropdown

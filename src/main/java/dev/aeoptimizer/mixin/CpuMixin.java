@@ -147,7 +147,7 @@ public abstract class CpuMixin implements CpuBatchStats {
         NBTTagList rows = nbt.getTagList("tasks", 10);
         for (int i = 0; i < rows.tagCount(); i++) {
             NBTTagCompound row = rows.getCompoundTagAt(i);
-            if (!row.hasKey("hnShares")) continue;
+            if (!row.hasKey("hnShares") && !row.hasKey("hnFirstPasses")) continue;
             hn$hadRoutes = true;
             appeng.api.storage.data.IAEItemStack stack = appeng.util.item.AEItemStack.loadItemStackFromNBT(row);
             if (stack == null || !(stack.getItem() instanceof appeng.api.implementations.ICraftingPatternItem))

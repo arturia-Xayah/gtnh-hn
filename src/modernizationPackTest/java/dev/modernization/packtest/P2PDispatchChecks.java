@@ -434,4 +434,17 @@ final class P2PDispatchChecks {
             .getUpgrades()
             .setInventorySlotContents(0, new ItemStack(ItemBatchLimitCard.INSTANCE));
     }
+
+    void prepareCappedPriorityExample() {
+        priorityLimits(dev.aeoptimizer.dispatch.TunnelPolicy.FIRST_AVAILABLE);
+        for (int i = 0; i < outputs.length; i++) {
+            DualityInterface port = outputs[i].getInterfaceDuality();
+            outputs[i].setPriority(i == 2 ? 1 : i == 1 ? 0 : -10);
+            ((BatchLimitSettings) port).setBatchLimits(i == 2 ? 20 : i == 1 ? 0 : 1, 0, i == 2 ? 5 : 0);
+            port.getConfigManager()
+                .putSetting(Settings.BLOCK, i == 2 ? YesNo.YES : YesNo.NO);
+            if (i == 1) port.getUpgrades()
+                .setInventorySlotContents(0, null);
+        }
+    }
 }

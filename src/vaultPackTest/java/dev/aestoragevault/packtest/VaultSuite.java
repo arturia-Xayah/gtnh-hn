@@ -727,10 +727,12 @@ public final class VaultSuite {
                 check(originalCapacity.equals(controller.capacity), "changing shell lost capacity");
             }
             check(
-                cpw.mods.fml.common.registry.GameRegistry.findBlock(VaultMod.ID, "casing") == null,
+                cpw.mods.fml.common.registry.GameRegistry
+                    .findBlock(dev.structureterminal.StructureTerminal.ID, "casing") == null,
                 "legacy casing block still registered");
             check(
-                cpw.mods.fml.common.registry.GameRegistry.findItem(VaultMod.ID, "casing") == null,
+                cpw.mods.fml.common.registry.GameRegistry.findItem(dev.structureterminal.StructureTerminal.ID, "casing")
+                    == null,
                 "legacy casing item still registered");
             world.setBlock(X + 1, Y + 1, Z + 2, VaultMod.RESONANCE_CASING, 0, 3);
             controller.checkStructure();

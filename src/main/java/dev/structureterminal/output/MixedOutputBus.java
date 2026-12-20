@@ -241,7 +241,8 @@ public final class MixedOutputBus extends MTEHatchOutputBusME {
                 + NumberFormatUtil.formatNumber(fluid.getLong("buffered"))
                 + " / "
                 + NumberFormatUtil.formatNumber(fluid.getLong("cacheCapacity"))
-                + " mB");
+                + " "
+                + NumberFormatUtil.getFluidUnit());
         hn$fluidLines(lines, fluid, "stacks");
         if (fluid.getInteger("cacheCount") > 0) {
             lines.add(tr("cellContents"));
@@ -254,16 +255,30 @@ public final class MixedOutputBus extends MTEHatchOutputBusME {
         NBTTagList list = data.getTagList(key, 10);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound row = list.getCompoundTagAt(i);
-            IAEFluidStack stack = AEFluidStack.loadFluidStackFromNBT(row);
-            if (stack != null)
-                lines.add(stack.getDisplayName() + "  " + NumberFormatUtil.formatNumber(row.getLong("Amount")) + " mB");
+            String name = fluidName(row);
+            if (name != null) lines.add(
+                name + "  "
+                    + NumberFormatUtil.formatNumber(row.getLong("Amount"))
+                    + " "
+                    + NumberFormatUtil.getFluidUnit());
         }
+    }
+
+    private static String fluidName(NBTTagCompound row) {
+        FluidStack stack = FluidStack.loadFluidStackFromNBT(row);
+        return stack == null ? null : stack.getLocalizedName();
     }
 
     @Override
     public String[] getInfoData() {
         List<String> lines = new ArrayList<>(java.util.Arrays.asList(super.getInfoData()));
-        lines.add(tr("fluids") + ": " + fluids.getCachedAmount() + " / " + fluids.getCacheCapacity() + " mB");
+        lines.add(
+            tr("fluids") + ": "
+                + fluids.getCachedAmount()
+                + " / "
+                + fluids.getCacheCapacity()
+                + " "
+                + NumberFormatUtil.getFluidUnit());
         return lines.toArray(new String[0]);
     }
 
@@ -352,6 +367,21 @@ public final class MixedOutputBus extends MTEHatchOutputBusME {
 
         public String getDisableKey() {
             return "GT5U.hatch.fluid.filter.disable";
+        }
+
+        @Override
+        public String getTypePrefix() {
+            return "fluid";
+        }
+
+        @Override
+        public String getUnitSuffix() {
+            return " " + NumberFormatUtil.getFluidUnit();
+        }
+
+        @Override
+        public String getLocalizedName(NBTTagCompound nbt) {
+            return fluidName(nbt);
         }
 
         public long getDefaultCapacity() {

@@ -23,7 +23,8 @@ final class VaultCasingChecks {
 
     static void recipe(World world) {
         check(
-            GameRegistry.findBlock(VaultMod.ID, "resonance_casing") == VaultMod.RESONANCE_CASING,
+            GameRegistry.findBlock(dev.structureterminal.StructureTerminal.ID, "resonance_casing")
+                == VaultMod.RESONANCE_CASING,
             "dedicated casing registry");
         check(!VaultMod.RESONANCE_CASING.hasTileEntity(0), "casing must remain a passive block");
         IRecipe recipe = null;

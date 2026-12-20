@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## 0.4.4-rc.3（RC3）— GTNH 2.9.3 · 2026-12-20
+
+- 适配 GTNH 2.9.3。跨整合包版本升级请同时更换客户端和服务器上的 HN。
+- 对接新版 GT 的 ME 输出接口，二合一输出总线按客户端语言显示流体名称，单位跟随 GT 设置。
+- Updated for GTNH 2.9.3. Replace HN on both client and server when changing pack versions.
+- Adapted the dual ME output bus to the new GT interface. Fluid names use the client language and units follow GT settings.
+
+- 修复 P2P「批次轮询（顺序优先）」在限制卡拆批后重复返回最高优先级出口的问题，同批余量继续尝试后续出口。
+- 修复无线输出错误拒绝 GT 导线，支持经原生导线向能源仓和调试负载供电，连接方向与覆盖板仍遵循 GT 规则。
+- 新增协处理器成型贴图在资源加载时合并 AE 底纹，避免透明像素；所有四档沿用原图案。
+- 高级终端主面板位置固定，材料侧栏向右展开；翻页正常关闭侧栏。
+- Fixed capped P2P first-available batches restarting at the first output; remaining crafts continue to later outputs.
+- Wireless outputs now recognize GT cables and retain native connection/cover checks.
+- Formed HN coprocessor inlays are flattened onto the AE base at resource load to eliminate transparent pixels.
+- Terminal sidebars open on the right without moving the main panel and close on page changes.
+
 ## 0.4.4-rc.2（RC2）— GTNH 2.9.1 · 2026-12-01
 
 ### 中文
