@@ -33,7 +33,7 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## Quick installation
 
-This branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.4-rc.3**. Match the pack version in the JAR filename to your installation.
+This branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.4**. Match the pack version in the JAR filename to your installation.
 
 1. Download the JAR for your GTNH version from [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) and place it in `mods`. Multiplayer clients and servers need the same version.
 2. Replace the previous merged mod JAR and remove duplicate standalone AE Order Optimizer, Plasma Forge Power and AE Storage Vault JARs.

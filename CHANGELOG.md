@@ -1,5 +1,31 @@
 # 更新日志 / Changelog
 
+## 0.4.4 — GTNH 2.9.3 · 2026-12-21
+
+### 中文
+
+本正式版汇总了 0.4.4 系列的预发布改动，包括接收端数量限制卡、批量发配限制、ME 接口 P2P 批次分配、电力调试负载和旧注册 ID 迁移。与 RC3 相比，本次修复了以下界面问题。
+
+- 无线频道在滚动列表或删除目标失效时取消确认，防止误删之前选中的频道。从详情返回时立即恢复列表按钮。
+- 退回存储元件时，缩放窗口保留已填数量和焦点。等待响应时不能重复提交。
+- 批量和数量限制卡使用不同图标。改善深色背景上的文字与错误提示，缩放后保留输入并重新定位按钮。关闭弹窗时拦截对应的鼠标松开动作。
+- 数量卡只校验启用的条件。关闭条件时，若输入无效，保留上次有效阈值。
+- 提高下单优化、元件聚合存储器和电力调试界面的文字对比度。结构终端为长状态消息留出空间，无线与电力面板适配小窗口。
+
+请在升级前备份世界，联机两端同时安装对应 GTNH 2.9.3 的版本。使用 0.2.x 聚合器的玩家请先阅读[迁移说明](docs/wiki/zh/installation.md)。
+
+### English
+
+This stable release includes the 0.4.4 previews' receiving network quantity limits, dispatch caps, ME interface P2P batch distribution, power debug load and legacy ID migration. Changes since RC3 include the following fixes.
+
+- Scrolling or losing the selected wireless channel cancels a pending deletion. Returning from details restores list controls immediately.
+- Resizing preserves the amount and focus in the storage cell return dialog. Duplicate submissions are blocked while a request is pending.
+- The batch and quantity editors now have distinct icons and readable labels and errors on dark backgrounds. Controls follow the resized window without losing input, and closing a dialog consumes the matching mouse release.
+- An invalid threshold on a disabled condition keeps its previous valid value. Enabled conditions still require valid input.
+- Improved text contrast in the order optimizer, storage vault and power debug screens. Long status messages have dedicated space in the structure terminal. Wireless and power controls fit smaller windows.
+
+Back up your world and install the same GTNH 2.9.3 build on both client and server. For 0.2.x vaults, read the [migration instructions](docs/wiki/en/installation.md) first.
+
 ## 0.4.4-rc.3（RC3）— GTNH 2.9.3 · 2026-12-20
 
 - 适配 GTNH 2.9.3。跨整合包版本升级请同时更换客户端和服务器上的 HN。
