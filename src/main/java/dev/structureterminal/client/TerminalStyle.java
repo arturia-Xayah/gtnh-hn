@@ -7,7 +7,7 @@ import org.lwjgl.opengl.GL11;
 /** Resolution-independent curves, with a half-pixel alpha fringe; no low-resolution UI atlas. */
 final class TerminalStyle {
 
-    static int INK = 0xDDE6F7, MUTED = 0x9CAEC7, BLUE = 0xFF507CB9;
+    static int INK = 0xDDE6F7, MUTED = 0xC4D2E6, BLUE = 0xFF3769A4;
 
     static boolean dark() {
         return dev.aestoragevault.client.VaultClientPreferences.terminalDark();
@@ -15,8 +15,8 @@ final class TerminalStyle {
 
     static void palette() {
         INK = dark() ? 0xDDE6F7 : 0x27364D;
-        MUTED = dark() ? 0x9CAEC7 : 0x526783;
-        BLUE = dark() ? 0xFF507CB9 : 0xFF668FC5;
+        MUTED = dark() ? 0xC4D2E6 : 0x344A65;
+        BLUE = dark() ? 0xFF3769A4 : 0xFF3868A1;
     }
 
     static int surface(int color) {

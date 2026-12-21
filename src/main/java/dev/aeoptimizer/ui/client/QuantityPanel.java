@@ -11,7 +11,6 @@ import org.lwjgl.opengl.GL11;
 import appeng.client.gui.ScreenColor;
 import appeng.client.gui.widgets.GuiAeButton;
 import appeng.client.texture.ExtraBlockTextures;
-import appeng.core.localization.ColorUtils;
 import dev.aeoptimizer.dispatch.BatchLimitMath;
 import dev.aeoptimizer.quantity.QuantityCard;
 import dev.aeoptimizer.quantity.QuantitySettings;
@@ -28,7 +27,7 @@ public final class QuantityPanel extends Gui implements LimitEditor {
     private final Minecraft mc = Minecraft.getMinecraft();
     private final GuiTextField items, fluids;
     private final GuiButton itemOn, fluidOn, itemMode, fluidMode, apply, cancel;
-    private final int x, y;
+    private int x, y;
     private int flags;
     private boolean open = true, invalid;
 
@@ -75,11 +74,36 @@ public final class QuantityPanel extends Gui implements LimitEditor {
         return open;
     }
 
+    @Override
+    public void resize(int width, int height) {
+        int dx = (width - 280) / 2 - x, dy = (height - 210) / 2 - y;
+        if (dx == 0 && dy == 0) return;
+        x += dx;
+        y += dy;
+        items.xPosition += dx;
+        items.yPosition += dy;
+        fluids.xPosition += dx;
+        fluids.yPosition += dy;
+        itemOn.xPosition += dx;
+        itemOn.yPosition += dy;
+        fluidOn.xPosition += dx;
+        fluidOn.yPosition += dy;
+        itemMode.xPosition += dx;
+        itemMode.yPosition += dy;
+        fluidMode.xPosition += dx;
+        fluidMode.yPosition += dy;
+        apply.xPosition += dx;
+        apply.yPosition += dy;
+        cancel.xPosition += dx;
+        cancel.yPosition += dy;
+    }
+
     public void draw(int mx, int my, int width, int height) {
         if (!settings.hasQuantityCard()) {
             open = false;
             return;
         }
+        resize(width, height);
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -92,22 +116,35 @@ public final class QuantityPanel extends Gui implements LimitEditor {
         for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++)
             func_152125_a(x + dx[c], y + dy[r], u[c], v[r], size[c], size[r], w[c], h[r], 256, 256);
         ScreenColor.resetGuiColor();
-        int color = ColorUtils.guiTextColorGray.getColor();
+        drawRect(x + 4, y + 4, x + 276, y + 206, BACKGROUND);
+        int color = LABEL;
         mc.fontRenderer.drawString(tr("title"), x + 12, y + 9, color);
         mc.fontRenderer.drawString(tr("andHint"), x + 12, y + 25, color);
         items.drawTextBox();
         fluids.drawTextBox();
         mc.fontRenderer
-            .drawSplitString(tr(invalid ? "invalid" : "hint"), x + 12, y + 150, 256, invalid ? 0x962C26 : color);
+            .drawSplitString(tr(invalid ? "invalid" : "hint"), x + 12, y + 150, 256, invalid ? WARNING : color);
         for (GuiButton b : new GuiButton[] { itemOn, itemMode, fluidOn, fluidMode, apply, cancel })
             b.drawButton(mc, mx, my);
         GL11.glPopAttrib();
     }
 
+    private long threshold(GuiTextField field, int bit, long saved) {
+        try {
+            long value = BatchLimitMath.parse(field.getText());
+            if (value > 0) return value;
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            if ((flags & bit) != 0) throw e;
+        }
+        if ((flags & bit) != 0) throw new IllegalArgumentException("Positive threshold required");
+        // An inactive condition must still send a valid value for the next time it is enabled.
+        return Math.max(1L, saved);
+    }
+
     private void apply() {
         try {
-            long i = BatchLimitMath.parse(items.getText()), f = BatchLimitMath.parse(fluids.getText());
-            if (i < 1 || f < 1) throw new IllegalArgumentException();
+            long i = threshold(items, QuantitySettings.ITEMS, settings.quantityItems());
+            long f = threshold(fluids, QuantitySettings.FLUIDS, settings.quantityFluids());
             settings.setQuantityLimits(flags, i, f);
             open = false;
         } catch (IllegalArgumentException | ArithmeticException e) {
@@ -119,6 +156,7 @@ public final class QuantityPanel extends Gui implements LimitEditor {
         items.mouseClicked(mx, my, button);
         fluids.mouseClicked(mx, my, button);
         if (button != 0) return;
+        invalid = false;
         if (itemOn.mousePressed(mc, mx, my)) flags ^= 1;
         if (fluidOn.mousePressed(mc, mx, my)) flags ^= 2;
         if (itemMode.mousePressed(mc, mx, my)) flags ^= 4;

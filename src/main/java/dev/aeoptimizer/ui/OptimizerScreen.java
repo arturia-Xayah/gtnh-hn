@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.util.StatCollector;
 
+import org.lwjgl.opengl.GL11;
+
 public class OptimizerScreen extends GuiContainer {
 
     private final OptimizerContainer state;
@@ -68,10 +70,17 @@ public class OptimizerScreen extends GuiContainer {
         drawRect(guiLeft, guiTop, guiLeft + xSize, guiTop + ySize, 0xff17374e);
         drawRect(guiLeft + 2, guiTop + 2, guiLeft + xSize - 2, guiTop + ySize - 2, 0xffe8f3fa);
         drawRect(guiLeft + 2, guiTop + 2, guiLeft + xSize - 2, guiTop + 32, 0xffc6e7f7);
+        // Our light surface has its own palette. Draw labels with it, before container-wide tinting.
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(guiLeft, guiTop, 0);
+            drawLabels();
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+    private void drawLabels() {
         fontRendererObj.drawString(tr("title"), 12, 12, 0x183d58);
         fontRendererObj.drawSplitString(
             tr(state.conflict ? "conflict" : "ready"),

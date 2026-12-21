@@ -22,6 +22,8 @@ public abstract class BatchLimitScreenMixin extends GuiContainer
 
     @Unique
     private dev.aeoptimizer.ui.client.LimitEditor modernization$panel;
+    @Unique
+    private int modernization$pressed;
 
     private BatchLimitScreenMixin(Container container) {
         super(container);
@@ -50,11 +52,14 @@ public abstract class BatchLimitScreenMixin extends GuiContainer
 
     @Inject(method = { "mouseClicked", "func_73864_a" }, at = @At("HEAD"), cancellable = true)
     private void modernization$click(int mx, int my, int button, CallbackInfo ci) {
-        if (modernization$open()) {
-            modernization$panel.click(mx, my, button);
-            ci.cancel();
+        if (!modernization$open()) {
+            modernization$pressed = 0;
             return;
         }
+        if (button >= 0 && button < 32) modernization$pressed |= 1 << button;
+        modernization$panel.resize(width, height);
+        modernization$panel.click(mx, my, button);
+        ci.cancel();
     }
 
     @Inject(method = { "keyTyped", "func_73869_a" }, at = @At("HEAD"), cancellable = true)
@@ -72,7 +77,10 @@ public abstract class BatchLimitScreenMixin extends GuiContainer
 
     @Inject(method = { "mouseMovedOrUp", "func_146286_b" }, at = @At("HEAD"), cancellable = true)
     private void modernization$release(int mx, int my, int button, CallbackInfo ci) {
-        if (modernization$open()) ci.cancel();
+        // Apply and Cancel close on press. Their matching release still belongs to the modal.
+        int mask = button >= 0 && button < 32 ? 1 << button : 0;
+        if (modernization$open() || (modernization$pressed & mask) != 0) ci.cancel();
+        modernization$pressed &= ~mask;
     }
 
     @Inject(method = { "handleMouseInput", "func_146274_d" }, at = @At("HEAD"), cancellable = true)

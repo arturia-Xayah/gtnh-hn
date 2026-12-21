@@ -31,11 +31,10 @@ public final class VaultButton extends GuiButton {
             xPosition + width - 1,
             yPosition + height - 1,
             enabled && field_146123_n ? 0xffeff9ff : fill);
-        drawCenteredString(
-            mc.fontRenderer,
+        mc.fontRenderer.drawString(
             displayString,
-            xPosition + width / 2,
+            xPosition + (width - mc.fontRenderer.getStringWidth(displayString)) / 2,
             yPosition + 5,
-            enabled ? 0xff254c6b : 0xff7a8b9c);
+            enabled ? 0xff254c6b : 0xff52657a);
     }
 }

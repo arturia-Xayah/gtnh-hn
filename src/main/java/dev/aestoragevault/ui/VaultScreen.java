@@ -117,18 +117,25 @@ public final class VaultScreen extends GuiContainer {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
+        // Our light surface has its own palette. Draw labels with it, before container-wide tinting.
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(guiLeft, guiTop, 0);
+            drawLabels();
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+    private void drawLabels() {
         if (frame == null) return;
         text(I18n.format("vault.title"), 12, 8, 0x244560);
-        text("STORAGE CONTROL", 12, 19, 0x6d91af);
+        text("STORAGE CONTROL", 12, 19, 0x405e79);
         text(
             tr(tile.status.startsWith("LOCKED:") ? "lockedShort" : tile.formed ? "formedShort" : "incompleteShort"),
             layout.width - 63,
             13,
-            0x56728b);
+            0x405e79);
         int capLabelY = layout.compact ? 39 : 47;
         text(I18n.format("vault.capacity"), layout.metricX, capLabelY, 0x9cbed6);
         largeText(capacityText, layout.metricX, capLabelY + 14, layout.compact ? 1.25f : 1.55f);
@@ -141,22 +148,22 @@ public final class VaultScreen extends GuiContainer {
         String percentage = frame.capacity.signum() == 0 ? "—" : (tenths / 10) + "." + (tenths % 10) + "%";
         center(percentage, layout.gaugeX, layout.gaugeY - 6, 0xe9f8ff);
         center(tr("utilization"), layout.gaugeX, layout.gaugeY + 9, 0x99bad3);
-        if (!layout.compact) text(tr("types"), 12, layout.typesY, 0x456681);
+        if (!layout.compact) text(tr("types"), 12, layout.typesY, 0x405e79);
         right(I18n.format("vault.dashboard.typeCount", frame.types), 174, layout.typesY, 0x244560);
-        text(I18n.format("container.inventory"), 12, layout.inventoryLabelY, 0x6c87a0);
+        text(I18n.format("container.inventory"), 12, layout.inventoryLabelY, 0x405e79);
         int sx = layout.statusX + 10, sy = layout.statusY;
-        text(tr("state"), sx, sy + (layout.compact ? 7 : 11), 0x52738f);
+        text(tr("state"), sx, sy + (layout.compact ? 7 : 11), 0x405e79);
         text(
             tile.status.startsWith("LOCKED:") ? tr("lockedShort")
                 : I18n.format(tile.formed ? "vault.formed" : "vault.incomplete"),
             sx,
             sy + (layout.compact ? 22 : 29),
-            tile.status.startsWith("LOCKED:") ? 0xa05f58 : tile.formed ? 0x345d7c : 0xa07647);
-        text(tr(tile.automatic ? "automatic" : "paused"), sx, sy + (layout.compact ? 36 : 44), 0x52738f);
+            tile.status.startsWith("LOCKED:") ? 0x833d35 : tile.formed ? 0x345d7c : 0x79522c);
+        text(tr(tile.automatic ? "automatic" : "paused"), sx, sy + (layout.compact ? 36 : 44), 0x405e79);
         if (!layout.compact) {
             String status = tile.status.startsWith("LOCKED:") ? tr("locked")
                 : !tile.formed ? I18n.format("vault.incomplete") : tr(tile.automatic ? "idle" : "paused");
-            text(fontRendererObj.trimStringToWidth(status, layout.width - 24), 12, 273, 0x68849b);
+            text(fontRendererObj.trimStringToWidth(status, layout.width - 24), 12, 273, 0x405e79);
         }
     }
 

@@ -19,6 +19,8 @@ public final class PowerDebugScreen extends GuiContainer {
     private final PowerDebugMenu menu;
     private NBTTagCompound state = new NBTTagCompound();
     private GuiButton power, face;
+    private boolean compact;
+    private int tableTop, rowHeight, totalY;
 
     public PowerDebugScreen(PowerDebugMenu menu) {
         super(menu);
@@ -33,13 +35,21 @@ public final class PowerDebugScreen extends GuiContainer {
 
     @Override
     public void initGui() {
+        compact = height < 306;
+        xSize = Math.min(380, width - 4);
+        ySize = compact ? 234 : 300;
+        tableTop = compact ? 40 : 57;
+        rowHeight = compact ? 20 : 27;
+        totalY = compact ? 178 : 244;
         super.initGui();
         buttonList.clear();
-        power = new LightButton(1, guiLeft + 12, guiTop + 29, 110, 20, tr("start"));
-        face = new LightButton(3, guiLeft + 128, guiTop + 29, 124, 20, tr("face"));
+        int edge = (xSize - 160) / 2, y = guiTop + (compact ? 18 : 29);
+        power = new LightButton(1, guiLeft + 12, y, edge, 20, tr("start"));
+        face = new LightButton(3, guiLeft + 18 + edge, y, 124, 20, tr("face"));
         buttonList.add(power);
         buttonList.add(face);
-        buttonList.add(new LightButton(2, guiLeft + 258, guiTop + 29, 110, 20, tr("reset")));
+        buttonList.add(new LightButton(2, guiLeft + xSize - edge - 12, y, edge, 20, tr("reset")));
+        refreshButtons();
         send(0);
     }
 
@@ -56,6 +66,10 @@ public final class PowerDebugScreen extends GuiContainer {
     public void receive(NBTTagCompound n) {
         if (n.getInteger("window") != menu.windowId) return;
         state = n;
+        refreshButtons();
+    }
+
+    private void refreshButtons() {
         if (power != null) {
             power.displayString = tr(state.getBoolean("enabled") ? "stop" : "start");
             face.displayString = tr("face") + ": " + tr("face." + state.getInteger("face"));
@@ -81,32 +95,44 @@ public final class PowerDebugScreen extends GuiContainer {
         rounded(guiLeft + 1, guiTop + 3, xSize, ySize, 0x44000000);
         rounded(guiLeft, guiTop, xSize, ySize, 0xFFAEBCCA);
         rounded(guiLeft + 1, guiTop + 1, xSize - 2, ySize - 2, 0xFFF0F3F6);
-        rounded(guiLeft + 10, guiTop + 57, xSize - 20, 182, 0xFFD1DBE4);
-        rounded(guiLeft + 11, guiTop + 58, xSize - 22, 180, 0xFFFFFFFF);
-        drawRect(guiLeft + 11, guiTop + 58, guiLeft + xSize - 11, guiTop + 77, 0xFFE4EBF2);
-        for (int i = 1; i < 6; i++)
-            drawRect(guiLeft + 16, guiTop + 77 + i * 27, guiLeft + xSize - 16, guiTop + 78 + i * 27, 0xFFE3E9EE);
-        rounded(guiLeft + 10, guiTop + 244, xSize - 20, 16, 0xFFE4EBF2);
+        int header = compact ? 14 : 20;
+        int bottom = tableTop + header + 6 * rowHeight;
+        rounded(guiLeft + 10, guiTop + tableTop, xSize - 20, bottom - tableTop + 1, 0xFFD1DBE4);
+        rounded(guiLeft + 11, guiTop + tableTop + 1, xSize - 22, bottom - tableTop - 1, 0xFFFFFFFF);
+        int first = tableTop + header;
+        drawRect(guiLeft + 11, guiTop + tableTop + 1, guiLeft + xSize - 11, guiTop + first, 0xFFE4EBF2);
+        for (int i = 1; i < 6; i++) {
+            int y = guiTop + first + i * rowHeight;
+            drawRect(guiLeft + 16, y, guiLeft + xSize - 16, y + 1, 0xFFE3E9EE);
+        }
+        rounded(guiLeft + 10, guiTop + totalY, xSize - 20, 16, 0xFFE4EBF2);
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(guiLeft, guiTop, 0);
+            drawLabels(first);
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mx, int my) {
+    private void drawLabels(int first) {
         int color = 0x304458;
-        fontRendererObj.drawString(tr("title"), 12, 10, color);
+        fontRendererObj.drawString(tr("title"), 12, compact ? 5 : 10, color);
         fontRendererObj.drawString(
             tr(state.getBoolean("enabled") ? "running" : "stopped"),
-            298,
-            10,
+            xSize - 82,
+            compact ? 5 : 10,
             state.getBoolean("enabled") ? 0x246B38 : color);
-        int[] x = { 16, 88, 181, 278 };
+        int[] x = { 14, 78, 78 + (xSize - 92) / 3, 78 + (xSize - 92) * 2 / 3, xSize - 12 };
         String[] heads = { "period", "amps", "voltage", "power" };
-        for (int i = 0; i < 4; i++) fontRendererObj.drawString(tr(heads[i]), x[i], 63, 0x586C7D);
+        for (int i = 0; i < 4; i++)
+            fontRendererObj.drawString(tr(heads[i]), x[i], tableTop + (compact ? 3 : 6), 0x41596D);
         NBTTagList rows = state.getTagList("rows", 10);
         String[] names = { "second", "five", "minute", "fiveMinutes", "hour", "day" };
         for (int i = 0; i < 6; i++) {
-            int y = 82 + i * 27;
+            int y = first + (compact ? 1 : 5) + i * rowHeight;
             NBTTagCompound row = rows.getCompoundTagAt(i);
-            fontRendererObj.drawString(tr(names[i]), x[0], y, 0x586C7D);
+            fontRendererObj.drawString(tr(names[i]), x[0], y, 0x41596D);
             String[] values = { row.getString("amps"), row.getString("voltage"), row.getString("power") };
             for (int j = 0; j < 3; j++)
                 fontRendererObj.drawString(values[j].isEmpty() ? "—" : values[j], x[j + 1], y, 0x263D56);
@@ -126,15 +152,15 @@ public final class PowerDebugScreen extends GuiContainer {
                             edge == 0 ? -.5f : edge == 1 ? .5f : 0,
                             edge == 2 ? -.5f : edge == 3 ? .5f : 0,
                             0);
-                        fontRendererObj.drawString(outline, x[2], y + 11, 0x555555);
+                        fontRendererObj.drawString(outline, x[2], y + (compact ? 9 : 11), 0x555555);
                         GL11.glPopMatrix();
                     }
                 }
-                fontRendererObj.drawString(label, x[2], y + 11, 0xFFFFFF);
+                fontRendererObj.drawString(label, x[2], y + (compact ? 9 : 11), 0xFFFFFF);
             }
         }
-        fontRendererObj.drawString(tr("total") + ": " + state.getString("total") + " EU", 12, 248, color);
-        fontRendererObj.drawSplitString(tr("note"), 12, 266, xSize - 24, color);
+        fontRendererObj.drawString(tr("total") + ": " + state.getString("total") + " EU", 12, totalY + 4, color);
+        fontRendererObj.drawSplitString(tr("note"), 12, totalY + 20, xSize - 24, color);
         GL11.glColor4f(1, 1, 1, 1);
     }
 
