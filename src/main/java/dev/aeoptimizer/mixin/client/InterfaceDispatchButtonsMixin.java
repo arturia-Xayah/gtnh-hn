@@ -38,7 +38,7 @@ public abstract class InterfaceDispatchButtonsMixin extends GuiContainer {
         hn$quantity = new GuiSimpleImgButton(
             guiLeft - 36,
             guiTop + 48,
-            65,
+            116,
             dev.aeoptimizer.quantity.QuantityCard.tr("title"));
         hn$updateButtons();
         buttonList.add(hn$quantity);

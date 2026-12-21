@@ -53,6 +53,8 @@ public final class ContributionScreen extends GuiContainer {
 
     @Override
     public void initGui() {
+        String draft = popup && quantity != null ? quantity.getText() : "1";
+        boolean focused = popup && quantity != null && quantity.isFocused();
         layout = ContributionLayout.fit(height);
         xSize = ContributionLayout.WIDTH;
         ySize = layout.height;
@@ -73,8 +75,10 @@ public final class ContributionScreen extends GuiContainer {
         quantity = new GuiTextField(fontRendererObj, guiLeft + 30, guiTop + 110, 132, 12);
         quantity.setEnableBackgroundDrawing(false);
         quantity.setMaxStringLength(AmountExpression.LENGTH);
-        quantity.setText("1");
+        quantity.setText(draft);
+        quantity.setFocused(focused);
         visibility();
+        if (popup) clampQuantity();
     }
 
     private void visibility() {
@@ -89,7 +93,7 @@ public final class ContributionScreen extends GuiContainer {
             BigInteger n = BigInteger.valueOf(AmountExpression.whole(quantity.getText()))
                 .min(maximum);
             quantity.setTextColor(0xff243e55);
-            confirm.enabled = !awaiting && n.signum() > 0 && tile.historyReturnBus;
+            confirm.enabled = ready() && !awaiting && n.signum() > 0 && tile.historyReturnBus;
         } catch (IllegalArgumentException e) {
             confirm.enabled = false;
             quantity.setTextColor(0xffa02324);
@@ -145,17 +149,24 @@ public final class ContributionScreen extends GuiContainer {
         }
         previous.enabled = ready() && tile.historyIndex > 0;
         next.enabled = ready() && tile.historyIndex + 1 < tile.historyPages;
+        // Our light surface has its own palette. Draw labels with it, before container-wide tinting.
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(guiLeft, guiTop, 0);
+            drawLabels();
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+    private void drawLabels() {
         text(tr("title"), 12, 10, 0xffe9f8ff);
         text(tr("total") + ": " + capacityLabel, 12, 26, 0xffb3d6f3);
         if (!ready()) {
-            text(tr("loading"), 12, 64, 0xff496883);
+            text(tr("loading"), 12, 64, 0xff36566f);
             return;
         }
-        if (tile.historyPage.isEmpty()) text(tr("empty"), 12, 64, 0xff496883);
+        if (tile.historyPage.isEmpty()) text(tr("empty"), 12, 64, 0xff36566f);
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             int y = layout.rowY(i) + 1;
@@ -173,10 +184,10 @@ public final class ContributionScreen extends GuiContainer {
             int availableName = Math.max(20, 291 - 36 - fontRendererObj.getStringWidth(row.count) - 8);
             text(fontRendererObj.trimStringToWidth(row.name, availableName), 36, y, 0xff244560);
             right(row.count, 291, y, 0xff244560);
-            text(row.bytes, 36, y + 10, 0xff496883);
-            right(row.percentage, 291, y + 10, 0xff496883);
+            text(row.bytes, 36, y + 10, 0xff36566f);
+            right(row.percentage, 291, y + 10, 0xff36566f);
         }
-        text((tile.historyIndex + 1) + " / " + tile.historyPages, 96, layout.controlsY + 6, 0xff496883);
+        text((tile.historyIndex + 1) + " / " + tile.historyPages, 96, layout.controlsY + 6, 0xff36566f);
     }
 
     /** A page is immutable until its replacement packet: format large numbers and resolve icons only on change. */
@@ -243,13 +254,13 @@ public final class ContributionScreen extends GuiContainer {
         drawRect(x, y, x + 280, y + 21, 0xff406c91);
         fontRendererObj.drawString(tr("ejectTitle"), x + 12, y + 6, 0xffe9f8ff);
         fontRendererObj.drawString(fontRendererObj.trimStringToWidth(selectedName, 250), x + 12, y + 28, 0xff244560);
-        fontRendererObj.drawString(tr("maximum") + ": " + maximumLabel, x + 12, y + 43, 0xff496883);
+        fontRendererObj.drawString(tr("maximum") + ": " + maximumLabel, x + 12, y + 43, 0xff36566f);
         drawRect(x + 14, y + 62, x + 154, y + 80, 0xff789ab4);
         drawRect(x + 15, y + 63, x + 153, y + 79, 0xfff8fcff);
         quantity.drawTextBox();
         fontRendererObj
-            .drawString(fontRendererObj.trimStringToWidth(tr("partialHint"), 252), x + 12, y + 82, 0xff496883);
-        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(feedback, 252), x + 12, y + 122, 0xff496883);
+            .drawString(fontRendererObj.trimStringToWidth(tr("partialHint"), 252), x + 12, y + 82, 0xff36566f);
+        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(feedback, 252), x + 12, y + 122, 0xff36566f);
         all.drawButton(mc, mouseX, mouseY);
         confirm.drawButton(mc, mouseX, mouseY);
         cancel.drawButton(mc, mouseX, mouseY);

@@ -27,6 +27,7 @@ import gregtech.api.enums.GTValues;
 public final class TerminalScreen extends GuiScreen {
 
     private static final int MAIN = 236, SIDE = 172, GAP = 8, HEIGHT = 332, ROWS = 9;
+    private static final int STATUS_HEIGHT = 30;
     private TerminalSettings settings;
     private GuiTextField repeats;
     private List<TerminalMaterials.Entry> coils, glasses;
@@ -77,10 +78,10 @@ public final class TerminalScreen extends GuiScreen {
     private void layout() {
         // Reserve the optional right panel from the start. Opening it never moves or rescales the main panel.
         int total = MAIN + GAP + SIDE;
-        scale = Math.min(1f, Math.min((width - 12f) / total, (height - 12f) / HEIGHT));
+        scale = Math.min(1f, Math.min((width - 12f) / total, (height - 12f) / (HEIGHT + STATUS_HEIGHT)));
         scale = Math.max(.25f, scale);
         left = Math.round(Math.min((width / scale - MAIN) / 2, width / scale - total - 6));
-        top = Math.round((height / scale - HEIGHT) / 2);
+        top = Math.round((height / scale - HEIGHT - STATUS_HEIGHT) / 2);
     }
 
     private int rowCount() {
@@ -371,7 +372,21 @@ public final class TerminalScreen extends GuiScreen {
                 if (i < 2) tooltip.add(tr("channels.key", channel(i)));
             }
         if (tooltip != null) tooltip(tooltip, mx, my);
-        if (!status.isEmpty()) fontRendererObj.drawString(status, left, top + HEIGHT + 4, TerminalStyle.INK);
+        if (!status.isEmpty()) {
+            int available = (int) (width / scale) - 16;
+            int box = Math.min(available, Math.max(MAIN, fontRendererObj.getStringWidth(status) + 16));
+            int sx = Math.max(8, Math.min(left, available + 8 - box));
+            int sy = top + HEIGHT + 3;
+            List<?> lines = fontRendererObj.listFormattedStringToWidth(status, box - 16);
+            TerminalStyle.round(sx, sy, box, STATUS_HEIGHT - 3, 6, 0xFF364862);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) {
+                String line = lines.get(i)
+                    .toString();
+                if (i == 1 && lines.size() > 2) line = fontRendererObj.trimStringToWidth(line, box - 28) + "…";
+                fontRendererObj.drawString(line, sx + 8, sy + 4 + i * 11, 0xFFFFFF);
+            }
+            if (lines.size() > 2 && hit(mx, my, sx, sy, box, STATUS_HEIGHT - 3)) tooltip(Arrays.asList(status), mx, my);
+        }
         GL11.glPopMatrix();
         if (hoveredItem != null) {
             // Same renderer, font choice and tooltip provider as NEI. Read every frame for Shift/Ctrl details.

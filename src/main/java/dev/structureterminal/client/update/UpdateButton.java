@@ -57,6 +57,6 @@ public final class UpdateButton extends GuiButton {
             label,
             xPosition + width / 2,
             yPosition + 6,
-            !enabled ? 0x77858C : hover ? 0xFFB83B : 0x40FFFF);
+            !enabled ? 0x92A1AA : hover ? 0xFFB83B : 0x40FFFF);
     }
 }

@@ -33,7 +33,7 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## 快速安装
 
-当前源码为 **0.4.4-rc.3**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
+当前源码为 **0.4.4**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
 
 1. 从 [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) 下载对应 GTNH 版本的 JAR，放入 `mods`；联机客户端和服务器使用相同版本。
 2. 替换旧版 GTNH-HN／GTNH现代化升级／结构终端 JAR，并移除重复安装的独立 AE Order Optimizer、Plasma Forge Power、AE Storage Vault。

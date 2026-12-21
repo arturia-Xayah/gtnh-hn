@@ -33,7 +33,8 @@ public final class PowerPanel {
 
     private final MTEMultiBlockBase multiblock;
 
-    private static final int WIDTH = 386, HEIGHT = 272;
+    // Leave a two-pixel margin even at the minimum vanilla logical resolution.
+    private static final int WIDTH = 316, HEIGHT = 236;
     private static final int TEXT = 0xff203b50, SUB = 0xff536d82, BLUE = 0xff176aab;
     private static final int BG = 0xffe8eef4, PANEL = 0xfff6f9fc, LINE = 0xffb6c8d8, ACTIVE = 0xffd2eafd;
     private static final int[] COLOR = { 0xff292c30, 0xffc5484a, 0xff538548, 0xff805432, 0xff3e59b2, 0xff8142ab,
@@ -74,10 +75,10 @@ public final class PowerPanel {
         panel.child(
             fill(PANEL).asWidget()
                 .pos(1, 1)
-                .size(WIDTH - 2, 35));
-        panel.child(text(() -> multiblock.getLocalName(), 14, 9, 330, 12).scale(1.1f));
+                .size(WIDTH - 2, 29));
+        panel.child(text(() -> multiblock.getLocalName(), 10, 5, 276, 12).scale(1f));
         panel.child(
-            text(() -> tr("title"), 14, 24, 330, 9).scale(.8f)
+            text(() -> tr("title"), 10, 19, 276, 9).scale(.8f)
                 .color(SUB));
         panel.child(
             new ButtonWidget<>().pos(WIDTH - 24, 8)
@@ -92,7 +93,7 @@ public final class PowerPanel {
                 }));
         panel.child(
             fill(LINE).asWidget()
-                .pos(0, 36)
+                .pos(0, 30)
                 .size(WIDTH, 1));
         panel.child(
             text(
@@ -100,9 +101,9 @@ public final class PowerPanel {
                     multiblock instanceof dev.plasmaforgepower.api.FusionPowerAccess ? "processing_supply" : "supply")
                     + "  "
                     + supplyText(editor),
-                12,
-                43,
-                285,
+                10,
+                35,
+                230,
                 10).scale(.8f)
                     .tooltip(
                         t -> t.addLine(
@@ -110,23 +111,23 @@ public final class PowerPanel {
                                 () -> editor.formed ? PowerEditor.format(editor.ratedPower) + " EU/t"
                                     : tr("waiting")))));
         panel.child(
-            text(() -> tr(editor.formed ? "formed" : "unformed"), 303, 43, 72, 10).scale(.8f)
+            text(() -> tr(editor.formed ? "formed" : "unformed"), 246, 35, 62, 10).scale(.8f)
                 .color(BLUE));
         panel.child(
             fill(LINE).asWidget()
-                .pos(0, 59)
+                .pos(0, 48)
                 .size(WIDTH, 1));
         panel.child(
             fill(LINE).asWidget()
-                .pos(134, 60)
-                .size(1, 178));
+                .pos(124, 49)
+                .size(1, 159));
         panel.child(
-            text(() -> tr("groups"), 12, 70, 114, 10).scale(.8f)
+            text(() -> tr("groups"), 8, 53, 110, 10).scale(.8f)
                 .color(SUB));
 
         for (int position = 0; position < 16; position++) {
             final int color = 15 - position;
-            int x = 10 + (position % 4) * 30, y = 87 + (position / 4) * 29;
+            int x = 8 + (position % 4) * 28, y = 66 + (position / 4) * 28;
             ButtonWidget<?> button = new ButtonWidget<>().pos(x, y)
                 .size(26, 26)
                 .background(
@@ -155,8 +156,8 @@ public final class PowerPanel {
             panel.child(button);
         }
         panel.child(
-            new ButtonWidget<>().pos(10, 207)
-                .size(116, 18)
+            new ButtonWidget<>().pos(8, 179)
+                .size(110, 17)
                 .background(
                     new DynamicDrawable(
                         () -> IDrawable.of(
@@ -170,34 +171,34 @@ public final class PowerPanel {
                     return true;
                 }));
         panel.child(
-            text(() -> tr("marker"), 10, 229, 118, 8).scale(.65f)
+            text(() -> tr("marker"), 8, 198, 110, 8).scale(.65f)
                 .color(SUB));
 
         panel.child(
             new DynamicDrawable(() -> fill(editor.selected < 0 ? LINE : COLOR[editor.selected])).asWidget()
-                .pos(148, 73)
+                .pos(132, 57)
                 .size(9));
-        panel.child(text(() -> colorName(editor.selected) + tr("input"), 164, 72, 150, 12));
+        panel.child(text(() -> colorName(editor.selected) + tr("input"), 145, 56, 110, 12));
         panel.child(
-            text(() -> tr(editor.isAutomatic() ? "auto" : "manual"), 316, 74, 58, 9).scale(.8f)
+            text(() -> tr(editor.isAutomatic() ? "auto" : "manual"), 256, 57, 54, 9).scale(.8f)
                 .color(BLUE));
         panel.child(
-            text(() -> tr("amps"), 148, 99, 100, 10).scale(.8f)
+            text(() -> tr("amps"), 132, 75, 91, 10).scale(.8f)
                 .color(SUB));
         panel.child(
-            text(() -> tr("voltage"), 267, 99, 104, 10).scale(.8f)
+            text(() -> tr("voltage"), 228, 75, 80, 10).scale(.8f)
                 .color(SUB));
         panel.child(
-            new TextFieldWidget().pos(148, 113)
-                .size(104, 22)
+            new TextFieldWidget().pos(132, 88)
+                .size(90, 20)
                 .setMaxLength(AmountExpression.LENGTH)
                 .autoUpdateOnChange(true)
                 .value(new StringValue.Dynamic(editor::amps, editor::setAmps))
                 .background(fill(PANEL), outline(LINE))
                 .setTextColor(TEXT));
         panel.child(
-            new PowerTierDropdown(editor).pos(267, 113)
-                .size(105, 22)
+            new PowerTierDropdown(editor).pos(228, 88)
+                .size(80, 20)
                 .background(fill(PANEL), outline(LINE))
                 .options(PowerLimit.displayOrder())
                 .value(new ObjectValue.Dynamic<Integer>(Integer.class, editor::tier, editor::setTier))
@@ -207,59 +208,59 @@ public final class PowerPanel {
                             () -> PowerLimit.TIERS[selected ? editor.tier() : tier] + (selected ? "  ▾" : ""),
                             0,
                             0,
-                            103,
-                            20).alignment(Alignment.Center)
+                            78,
+                            18).alignment(Alignment.Center)
                                 .color(() -> editor.isAutomatic() ? SUB : TEXT)));
         panel.child(
-            text(() -> tr("automatic_hint"), 148, 141, 224, 10).scale(.7f)
+            text(() -> tr("automatic_hint"), 132, 113, 176, 10).scale(.7f)
                 .color(SUB));
         panel.child(
             fill(0xffdce6ef).asWidget()
-                .pos(148, 160)
-                .size(224, 49));
+                .pos(132, 129)
+                .size(176, 48));
         panel.child(
-            text(() -> tr("preview"), 156, 167, 112, 9).scale(.75f)
+            text(() -> tr("preview"), 138, 135, 98, 9).scale(.75f)
                 .color(SUB));
         panel.child(text(() -> {
             long power = editor.previewPower();
             if (!editor.formed || power < 0 || editor.ratedPower <= 0) return "—";
             double percent = 100d * power / editor.ratedPower;
             return percent > 100 ? ">100%" : String.format(java.util.Locale.ROOT, "%.3f%%", percent);
-        }, 288, 167, 76, 9).scale(.75f)
+        }, 238, 135, 64, 9).scale(.75f)
             .alignment(Alignment.CenterRight)
             .color(SUB));
-        panel.child(text(editor::previewText, 156, 181, 208, 13).scale(1.05f));
+        panel.child(text(editor::previewText, 138, 149, 164, 13).scale(.95f));
         panel.child(
             fill(0xffc4d1dc).asWidget()
-                .pos(156, 201)
-                .size(208, 3));
+                .pos(138, 169)
+                .size(164, 3));
         panel.child(
             fill(BLUE).asWidget()
-                .pos(156, 201)
+                .pos(138, 169)
                 .size(0, 3)
                 .onUpdateListener(widget -> {
                     long power = editor.previewPower();
                     int width = !editor.formed || power < 0 || editor.ratedPower <= 0 ? 0
-                        : (int) Math.min(208, 208d * power / editor.ratedPower);
+                        : (int) Math.min(164, 164d * power / editor.ratedPower);
                     widget.width(width);
                 }, true));
         panel.child(
-            text(() -> status(editor), 148, 215, 224, 18).scale(.75f)
+            text(() -> status(editor), 132, 183, 176, 21).scale(.75f)
                 .color(() -> editor.overBudget() || !editor.valid() ? 0xff8c4c00 : SUB));
         panel.child(
             fill(LINE).asWidget()
-                .pos(0, 239)
+                .pos(0, 208)
                 .size(WIDTH, 1));
         panel.child(
             text(
                 () -> tr(editor.pending ? "saving" : editor.dirtyCount() > 0 ? "unsaved" : "next_recipe"),
-                12,
-                251,
-                276,
+                10,
+                217,
+                216,
                 10).scale(.75f)
                     .color(SUB));
         panel.child(
-            new ButtonWidget<>().pos(300, 246)
+            new ButtonWidget<>().pos(235, 213)
                 .size(73, 20)
                 .background(fill(0xff246b9e))
                 .hoverBackground(fill(BLUE))

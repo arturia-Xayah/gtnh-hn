@@ -12,7 +12,6 @@ import org.lwjgl.opengl.GL11;
 import appeng.client.gui.ScreenColor;
 import appeng.client.gui.widgets.GuiAeButton;
 import appeng.client.texture.ExtraBlockTextures;
-import appeng.core.localization.ColorUtils;
 import dev.aeoptimizer.dispatch.BatchLimitMath;
 import dev.aeoptimizer.dispatch.BatchLimitSettings;
 import dev.structureterminal.util.AmountExpression;
@@ -29,7 +28,7 @@ public final class BatchLimitPanel extends Gui implements LimitEditor {
     private final Minecraft mc = Minecraft.getMinecraft();
     private final GuiTextField items, fluids, crafts;
     private final GuiButton apply, cancel;
-    private final int x, y;
+    private int x, y;
     public boolean open = true;
     private boolean invalid;
 
@@ -60,17 +59,37 @@ public final class BatchLimitPanel extends Gui implements LimitEditor {
         return StatCollector.translateToLocal("aeoptimizer.batch." + key);
     }
 
+    @Override
+    public void resize(int width, int height) {
+        int dx = (width - 244) / 2 - x, dy = (height - 208) / 2 - y;
+        if (dx == 0 && dy == 0) return;
+        x += dx;
+        y += dy;
+        items.xPosition += dx;
+        items.yPosition += dy;
+        fluids.xPosition += dx;
+        fluids.yPosition += dy;
+        crafts.xPosition += dx;
+        crafts.yPosition += dy;
+        apply.xPosition += dx;
+        apply.yPosition += dy;
+        cancel.xPosition += dx;
+        cancel.yPosition += dy;
+    }
+
     public void draw(int mouseX, int mouseY, int width, int height) {
         if (!settings.hasBatchLimitCard()) {
             open = false;
             return;
         }
+        resize(width, height);
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_LIGHTING);
         drawRect(0, 0, width, height, 0xA0000000);
         drawPanelFrame();
-        int text = ColorUtils.guiTextColorGray.getColor();
+        drawRect(x + 4, y + 4, x + 240, y + 204, BACKGROUND);
+        int text = LABEL;
         mc.fontRenderer.drawString(tr("title"), x + 12, y + 8, text);
         mc.fontRenderer.drawString(tr("items"), x + 12, y + 24, text);
         mc.fontRenderer.drawString(tr("fluids"), x + 12, y + 58, text);
@@ -80,7 +99,7 @@ public final class BatchLimitPanel extends Gui implements LimitEditor {
         crafts.drawTextBox();
         mc.fontRenderer.drawSplitString(tr("hint"), x + 12, y + 127, 220, text);
         if (invalid || settings.batchLimitBlocked())
-            mc.fontRenderer.drawSplitString(tr(invalid ? "invalid" : "blocked"), x + 12, y + 154, 220, 0x962C26);
+            mc.fontRenderer.drawSplitString(tr(invalid ? "invalid" : "blocked"), x + 12, y + 154, 220, WARNING);
         apply.drawButton(mc, mouseX, mouseY);
         cancel.drawButton(mc, mouseX, mouseY);
         GL11.glPopAttrib();
