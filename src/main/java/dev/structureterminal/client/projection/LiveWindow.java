@@ -9,6 +9,7 @@ import org.lwjgl.opengl.GL11;
 import dev.structureterminal.TerminalConfig;
 import dev.structureterminal.projection.PortalLens;
 import dev.structureterminal.projection.Projection;
+import dev.structureterminal.projection.SceneQuality;
 
 /** Client render thread only. The mask lives in the private scene depth attachment, never the world's stencil. */
 final class LiveWindow {
@@ -19,7 +20,7 @@ final class LiveWindow {
     private final double[] clip = new double[16];
     private int textureLimit;
 
-    PortalLens read(Projection gate) {
+    PortalLens read(Projection gate, SceneQuality quality) {
         GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, projection);
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, model);
         GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
@@ -35,7 +36,8 @@ final class LiveWindow {
             viewport.get(3),
             gate.width,
             gate.height,
-            Math.min(textureLimit, TerminalConfig.portalPixelLimit));
+            Math.min(textureLimit, TerminalConfig.portalPixelLimit),
+            quality);
     }
 
     static int reuse(int allocated, int wanted) {

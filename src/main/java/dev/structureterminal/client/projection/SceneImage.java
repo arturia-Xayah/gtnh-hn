@@ -23,6 +23,7 @@ import com.mojang.authlib.GameProfile;
 
 import dev.structureterminal.projection.PortalLens;
 import dev.structureterminal.projection.Projection;
+import dev.structureterminal.projection.SceneQuality;
 import dev.structureterminal.projection.TerrainDelta;
 
 /** Single non-recursive off-screen view. Never swaps Minecraft's world, camera or chunk renderer. */
@@ -41,7 +42,7 @@ final class SceneImage {
     private LiveWindow window;
     private SceneSections sections;
     private Map<Integer, SceneMotion> motion;
-    private long lastFrame = Long.MIN_VALUE;
+    private SceneQuality.Clock clock;
     private PortalLens lens;
 
     boolean experimental() {
@@ -51,6 +52,7 @@ final class SceneImage {
     void accept(NBTTagCompound reply, boolean live, long tick) {
         if (live && window == null) {
             window = new LiveWindow();
+            clock = new SceneQuality.Clock();
             sections = new SceneSections();
             motion = new HashMap<>();
         }
@@ -149,7 +151,7 @@ final class SceneImage {
         sections = null;
         motion = null;
         lens = null;
-        lastFrame = Long.MIN_VALUE;
+        clock = null;
         actors.clear();
         view = null;
         terrain = null;
@@ -157,23 +159,25 @@ final class SceneImage {
         revision = 0;
     }
 
-    boolean live(Projection gate, Projection.Path path, int transparency, long frame, double now) {
+    boolean live(Projection gate, Projection.Path path, int transparency, long frame, double now,
+        SceneQuality quality) {
         if (window == null) return false;
-        if (lastFrame != frame) {
-            lens = window.read(gate);
-            if (lens == null) return false;
-            render(null, gate, path, now);
-            lastFrame = frame;
+        PortalLens current = window.read(gate, quality);
+        if (current == null) return false;
+        if (clock.redraw(frame, System.nanoTime(), current.back, quality.fps)) {
+            lens = current;
+            render(null, gate, path, now, 0);
         }
+        if (lens == null || lens.back != current.back) return false;
         draw(gate, path, lens.back, transparency);
         return rendered;
     }
 
-    void render(double[] direction, Projection gate) {
-        render(direction, gate, null, 0);
+    void render(double[] direction, Projection gate, int snapshotEdge) {
+        render(direction, gate, null, 0, snapshotEdge);
     }
 
-    private void render(double[] direction, Projection gate, Projection.Path path, double now) {
+    private void render(double[] direction, Projection gate, Projection.Path path, double now, int snapshotEdge) {
         if (terrain == null || !OpenGlHelper.isFramebufferEnabled()) return;
         Minecraft mc = Minecraft.getMinecraft();
         int previous = GL11.glGetInteger(0x8ca6), matrix = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
@@ -193,8 +197,9 @@ final class SceneImage {
         GL11.glPushMatrix();
         try {
             GL20.glUseProgram(0);
-            int edge = Math
-                .min(dev.structureterminal.TerminalConfig.sceneResolution, GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE));
+            int edge = snapshotEdge > 0 ? Math.min(snapshotEdge, dev.structureterminal.TerminalConfig.portalPixelLimit)
+                : dev.structureterminal.TerminalConfig.sceneResolution;
+            edge = Math.min(edge, GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE));
             int w = Math.max(1, edge * gate.width / Math.max(gate.width, gate.height));
             int h = Math.max(1, edge * gate.height / Math.max(gate.width, gate.height));
             if (lens != null) {

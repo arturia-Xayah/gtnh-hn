@@ -11,6 +11,7 @@ import dev.structureterminal.net.TerminalNetwork;
 import dev.structureterminal.projection.Projection;
 import dev.structureterminal.projection.ProjectorMenu;
 import dev.structureterminal.projection.ProjectorTile;
+import dev.structureterminal.projection.SceneQuality;
 
 public final class ProjectorScreen extends GuiContainer {
 
@@ -22,6 +23,7 @@ public final class ProjectorScreen extends GuiContainer {
     private boolean colors, editAccent, connection;
     private String channel, station;
     private boolean showDestination, sceneEnabled, snapshot, muteTravel;
+    private SceneQuality quality;
     int transparency;
     private net.minecraft.client.gui.GuiTextField stationField;
 
@@ -46,6 +48,7 @@ public final class ProjectorScreen extends GuiContainer {
         channel = menu.tile.frequency;
         sceneEnabled = menu.tile.sceneEnabled;
         snapshot = menu.tile.snapshot;
+        quality = menu.tile.quality;
         muteTravel = menu.tile.muteTravel;
         transparency = menu.tile.transparency;
         station = menu.tile.stationName;
@@ -72,10 +75,10 @@ public final class ProjectorScreen extends GuiContainer {
         super.initGui();
         hex = new net.minecraft.client.gui.GuiTextField(fontRendererObj, guiLeft + 193, guiTop + 103, 68, 16);
         hex.setMaxStringLength(7);
-        stationField = new net.minecraft.client.gui.GuiTextField(fontRendererObj, guiLeft + 15, guiTop + 39, 266, 17);
+        stationField = new net.minecraft.client.gui.GuiTextField(fontRendererObj, guiLeft + 15, guiTop + 34, 266, 16);
         stationField.setMaxStringLength(32);
         stationField.setText(station);
-        channelField = new net.minecraft.client.gui.GuiTextField(fontRendererObj, guiLeft + 15, guiTop + 75, 266, 17);
+        channelField = new net.minecraft.client.gui.GuiTextField(fontRendererObj, guiLeft + 15, guiTop + 66, 266, 16);
         channelField.setMaxStringLength(32);
         channelField.setText(channel);
         loadHex();
@@ -145,12 +148,26 @@ public final class ProjectorScreen extends GuiContainer {
             button(31, l + 232, t + 32, 53, tr("secondary"), !editAccent);
         }
         if (connection && !inWorld) {
-            button(26, l + 15, t + 111, 109, tr("facing" + facing), true);
-            button(28, l + 130, t + 111, 151, tr(showDestination ? "labelOn" : "labelOff"), true);
-            button(32, l + 15, t + 133, 130, tr(sceneEnabled ? "sceneOn" : "sceneOff"), true);
-            button(33, l + 150, t + 133, 131, tr(snapshot ? "snapshot" : "live"), sceneEnabled);
-            button(34, l + 15, t + 156, 130, tr(muteTravel ? "soundOff" : "soundOn"), true);
-            button(27, l + 150, t + 156, 131, tr(menu.tile.open ? "close" : "saveClosed"), true);
+            button(26, l + 15, t + 86, 130, tr("facePrefix") + " " + tr("facing" + facing), true);
+            button(28, l + 150, t + 86, 131, tr(showDestination ? "labelOn" : "labelOff"), true);
+            button(32, l + 15, t + 106, 130, tr(sceneEnabled ? "sceneOn" : "sceneOff"), true);
+            button(33, l + 150, t + 106, 131, tr(snapshot ? "snapshot" : "live"), sceneEnabled);
+            button(
+                37,
+                l + 15,
+                t + 126,
+                130,
+                "FPS  " + (quality.fps == 0 ? "Auto" : quality.fps),
+                sceneEnabled && !snapshot);
+            button(
+                38,
+                l + 150,
+                t + 126,
+                131,
+                tr("resolution") + "  " + (quality.edge == 0 ? "Auto" : quality.edge + " px"),
+                sceneEnabled);
+            button(34, l + 15, t + 146, 130, tr(muteTravel ? "soundOff" : "soundOn"), true);
+            button(27, l + 150, t + 146, 131, tr(menu.tile.open ? "close" : "saveClosed"), true);
         }
         boolean valid = !colors || parseColor(hex.getText()) >= 0;
         int y = inWorld ? height - 24 : t + 183;
@@ -186,6 +203,7 @@ public final class ProjectorScreen extends GuiContainer {
             cmd.setString("frequency", channel);
             cmd.setBoolean("sceneEnabled", sceneEnabled);
             cmd.setBoolean("snapshot", snapshot);
+            ProjectorTile.writeQuality(cmd, quality);
             cmd.setBoolean("muteTravel", muteTravel);
             cmd.setInteger("transparency", transparency);
             cmd.setString("stationName", station);
@@ -216,6 +234,8 @@ public final class ProjectorScreen extends GuiContainer {
         if (id == 35) transparency = Math.max(0, transparency - 10);
         if (id == 36) transparency = Math.min(100, transparency + 10);
         if (id == 33) snapshot = !snapshot;
+        if (id == 37) quality = quality.nextFps(isShiftKeyDown());
+        if (id == 38) quality = quality.nextEdge(isShiftKeyDown());
         if (id == 28) showDestination = !showDestination;
         if (id == 26) facing = (facing + 1) % 5;
         if (id == 30 || id == 31) {
@@ -276,13 +296,17 @@ public final class ProjectorScreen extends GuiContainer {
         drawRect(l, t, l + xSize, t + 2, 0xff91dff7);
         fontRendererObj.drawString(tr("title"), l + 8, t + 7, 0xe1f3ff);
         if (connection) {
-            fontRendererObj.drawString(tr("station"), l + 15, t + 27, 0xb7dfec);
+            fontRendererObj.drawString(tr("station"), l + 15, t + 22, 0xb7dfec);
             stationField.drawTextBox();
-            fontRendererObj.drawString(tr("frequency"), l + 15, t + 63, 0xb7dfec);
+            fontRendererObj.drawString(tr("frequency"), l + 15, t + 54, 0xb7dfec);
             channelField.drawTextBox();
-            fontRendererObj.drawString(tr("exitFacing"), l + 15, t + 99, 0xb7dfec);
-            if (channel.trim()
-                .isEmpty()) fontRendererObj.drawString(tr("sceneEmpty"), l + 15, t + 175, 0xffc577);
+            if (sceneEnabled && mx >= l + 15 && mx < l + 281 && my >= t + 126 && my < t + 144) {
+                String hint = mx < l + 148 ? (snapshot ? "snapshotHint" : "fpsHint")
+                    : (snapshot ? "snapshotEdgeHint" : "edgeHint");
+                if (!SceneClient.INSTANCE.qualityEnabled()) hint = "legacyHint";
+                fontRendererObj.drawString(tr(hint), l + 15, t + 169, 0xb7dfec);
+            } else if (channel.trim()
+                .isEmpty()) fontRendererObj.drawString(tr("sceneEmpty"), l + 15, t + 169, 0xffc577);
             return;
         }
         int right = colors ? l + 164 : l + 290;

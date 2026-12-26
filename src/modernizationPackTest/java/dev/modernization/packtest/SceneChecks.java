@@ -101,6 +101,8 @@ final class SceneChecks {
         q.setLong("token", 1234);
         try {
             p.setPosition(a.xCoord + .5, a.yCoord + 2, a.zCoord + .5);
+            a.configure(a.gate, channel, a.exitFacing, true, a.stationName, true, false, false);
+            a.started -= Projection.OPEN_TICKS;
             check(SceneService.read(p, q) == null, "disabled gates reject remote views");
             a.configure(a.gate, channel, a.exitFacing, true, a.stationName, true, true, true);
             a.started -= Projection.OPEN_TICKS;

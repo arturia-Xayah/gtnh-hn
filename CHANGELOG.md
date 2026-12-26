@@ -1,5 +1,10 @@
 # 更新日志 / Changelog
 
+## 0.4.5-alpha.2 — GTNH 2.9.3 · 本地实验 / Unreleased
+
+- 新渲染器与新门的实时画面默认开启。已有门和已保存的客户端开关不变。在[传送设置](docs/wiki/zh/portal-projector.md)中单独设置每扇门的 FPS 和分辨率，两项默认 Auto。GT 闪存可复制这两项。快照仍每 200 tick 刷新。
+- New installations enable the renderer and new gates start in Live mode. Existing preferences are preserved. [Connection](docs/wiki/en/portal-projector.md) now offers per-gate FPS and resolution, both set to Auto by default. GT Data Sticks copy both settings. Snapshots still update every 200 ticks.
+
 ## 0.4.5-alpha.1 — GTNH 2.9.3 · 本地实验 / Unreleased
 
 - 新增默认关闭的[传送门实时画面实验](docs/wiki/zh/portal-projector.md)。根据可见区域和屏幕像素调整清晰度，每帧按眼位计算视差，平滑显示远端实体。按门形遮罩画面，局部地形变化可增量同步。保留旧渲染器与快照模式。

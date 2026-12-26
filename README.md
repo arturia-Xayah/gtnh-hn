@@ -33,9 +33,9 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## 快速安装
 
-当前源码为 **0.4.5-alpha.1**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
+当前源码为 **0.4.5-alpha.2**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
 
-本地实验版，尚未发布。正式版为 0.4.4。[如何启用或回退传送门实验](docs/wiki/zh/portal-projector.md)
+本地实验版，尚未发布。正式版为 0.4.4。[传送门画质设置与回退](docs/wiki/zh/portal-projector.md)
 
 1. 从 [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) 下载对应 GTNH 版本的 JAR，放入 `mods`；联机客户端和服务器使用相同版本。
 2. 替换旧版 GTNH-HN／GTNH现代化升级／结构终端 JAR，并移除重复安装的独立 AE Order Optimizer、Plasma Forge Power、AE Storage Vault。

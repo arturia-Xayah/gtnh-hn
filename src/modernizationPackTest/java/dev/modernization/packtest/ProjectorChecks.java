@@ -411,6 +411,13 @@ final class ProjectorChecks {
                 "portal crafting result");
             tests.add("quantum_link_chamber_four_rings_four_IV_circuits_craft_projector");
             tests.add("dedicated_registration_and_placement");
+            expect(
+                dev.structureterminal.TerminalConfig.experimentalPortal && tile.sceneEnabled
+                    && !tile.snapshot
+                    && tile.quality.fps == 0
+                    && tile.quality.edge == 0,
+                "default live portal, auto FPS and resolution");
+            tests.add("new_projector_live_by_default_auto_fps_and_resolution");
             ProjectorMenu menu = (ProjectorMenu) dev.structureterminal.StructureTerminal.proxy
                 .getServerGuiElement(ProjectorMenu.ID, p, w, x, y, z);
             expect(menu != null && menu.canInteractWith(p), "editor");
@@ -430,10 +437,14 @@ final class ProjectorChecks {
             command.setBoolean("showDestination", false);
             command.setBoolean("muteTravel", true);
             command.setInteger("transparency", 40);
+            ProjectorTile.writeQuality(command, new dev.structureterminal.projection.SceneQuality(45, 1536));
             command.setInteger("window", menu.windowId + 1);
             ProjectorMenu.apply(p, command);
             expect(
-                tile.gate.shape == Projection.Shape.DISC && !tile.muteTravel && tile.transparency == 0,
+                tile.gate.shape == Projection.Shape.DISC && !tile.muteTravel
+                    && tile.transparency == 0
+                    && tile.quality.fps == 0
+                    && tile.quality.edge == 0,
                 "stale editor");
             command.setInteger("window", menu.windowId);
             ProjectorMenu.apply(p, command);
@@ -448,6 +459,15 @@ final class ProjectorChecks {
                 "single successful empty-frequency notice: " + chat);
             tests.add("blank_frequency_menu_feedback");
             tests.add("apply_uses_live_editor");
+            expect(tile.quality.fps == 45 && tile.quality.edge == 1536, "quality applied by valid editor");
+            NBTTagCompound invalid = (NBTTagCompound) command.copy();
+            invalid.setString("stationName", "bad§kname");
+            invalid.setInteger("sceneFps", 120);
+            invalid.setInteger("sceneEdge", 512);
+            p.openContainer = menu;
+            ProjectorMenu.apply(p, invalid);
+            expect(tile.quality.fps == 45 && tile.quality.edge == 1536, "invalid edit is atomic");
+            p.closeScreen();
             int copyX = x + 16;
             w.setBlock(copyX, y, z, block);
             ProjectorTile copy = (ProjectorTile) w.getTileEntity(copyX, y, z);
@@ -486,6 +506,8 @@ final class ProjectorChecks {
                     && copy.stationName.equals("主基地")
                     && copy.muteTravel
                     && copy.transparency == 40
+                    && copy.quality.fps == 45
+                    && copy.quality.edge == 1536
                     && !copy.showDestination,
                 "data stick applies source preset without retuning or opening target");
             w.setBlockToAir(copyX, y, z);
@@ -505,6 +527,8 @@ final class ProjectorChecks {
                     && loaded.stationName.equals("主基地")
                     && loaded.muteTravel
                     && loaded.transparency == 40
+                    && loaded.quality.fps == 45
+                    && loaded.quality.edge == 1536
                     && !loaded.showDestination,
                 "save/load");
             NBTTagCompound payload = sync(tile);
@@ -516,9 +540,24 @@ final class ProjectorChecks {
                     && payload.getLong("started") == tile.started
                     && payload.getBoolean("muteTravel")
                     && payload.getInteger("transparency") == 40
+                    && payload.getInteger("sceneFps") == 45
+                    && payload.getInteger("sceneEdge") == 1536
                     && !payload.getBoolean("showDestination")
                     && "主基地".equals(payload.getString("stationName")),
                 "sync payload");
+            tests.add("quality_editor_atomic_save_sync_and_data_stick");
+            saved.removeTag("sceneFps");
+            saved.removeTag("sceneEdge");
+            saved.setBoolean("sceneEnabled", false);
+            loaded.readFromNBT(saved);
+            expect(
+                !loaded.sceneEnabled && loaded.quality.fps == 0 && loaded.quality.edge == 0,
+                "legacy opt-out and auto");
+            saved.setInteger("sceneFps", -1);
+            saved.setInteger("sceneEdge", Integer.MAX_VALUE);
+            loaded.readFromNBT(saved);
+            expect(loaded.quality.fps == 0 && loaded.quality.edge == 0, "untrusted values never become sizes");
+            tests.add("quality_legacy_off_preserved_and_invalid_tiers_use_auto");
             saved.removeTag("transparency");
             saved.removeTag("muteTravel");
             loaded.readFromNBT(saved);

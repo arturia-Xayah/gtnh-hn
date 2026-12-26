@@ -15,7 +15,8 @@ public final class ProjectorTile extends TileEntity {
     public boolean open;
     public String frequency = "", stationName = "";
     public boolean showDestination = true;
-    public boolean sceneEnabled, snapshot, muteTravel;
+    public boolean sceneEnabled = true, snapshot, muteTravel;
+    public SceneQuality quality = SceneQuality.AUTO;
     public int transparency;
     public String scenePeer = "";
     // Derived from the server directory when sending a tile update. Never written to the world save.
@@ -56,6 +57,11 @@ public final class ProjectorTile extends TileEntity {
 
     public String configure(Projection draft, String channel, int facing, boolean enable, String name, boolean show,
         boolean view, boolean still, boolean mute, int transparentPercent) {
+        return configure(draft, channel, facing, enable, name, show, view, still, mute, transparentPercent, quality);
+    }
+
+    String configure(Projection draft, String channel, int facing, boolean enable, String name, boolean show,
+        boolean view, boolean still, boolean mute, int transparentPercent, SceneQuality settings) {
         String station = name.trim();
         if (station.length() > 32 || station.indexOf('§') >= 0
             || station.chars()
@@ -76,6 +82,7 @@ public final class ProjectorTile extends TileEntity {
         frequency = cleaned;
         sceneEnabled = view;
         snapshot = still;
+        quality = settings;
         muteTravel = mute;
         transparency = Math.max(0, Math.min(100, transparentPercent));
         stationName = station;
@@ -116,13 +123,25 @@ public final class ProjectorTile extends TileEntity {
             n.hasKey("secondary", 3) ? n.getInteger("secondary") : Projection.FROST);
     }
 
+    public static void writeQuality(NBTTagCompound n, SceneQuality settings) {
+        n.setInteger("sceneFps", settings.fps);
+        n.setInteger("sceneEdge", settings.edge);
+    }
+
+    static SceneQuality readQuality(NBTTagCompound n, SceneQuality defaults) {
+        return new SceneQuality(
+            n.hasKey("sceneFps", 3) ? n.getInteger("sceneFps") : defaults.fps,
+            n.hasKey("sceneEdge", 3) ? n.getInteger("sceneEdge") : defaults.edge);
+    }
+
     private void readProjection(NBTTagCompound n) {
         gate = decode(n);
         path = new Projection.Path(gate);
         started = n.getLong("started");
         open = n.getBoolean("open");
         frequency = n.getString("frequency");
-        sceneEnabled = n.getBoolean("sceneEnabled");
+        sceneEnabled = !n.hasKey("sceneEnabled") || n.getBoolean("sceneEnabled");
+        quality = readQuality(n, SceneQuality.AUTO);
         snapshot = n.getBoolean("snapshot");
         muteTravel = n.getBoolean("muteTravel");
         transparency = Math.max(0, Math.min(100, n.getInteger("transparency")));
@@ -142,14 +161,16 @@ public final class ProjectorTile extends TileEntity {
             open,
             n.getString("stationName"),
             n.getBoolean("showDestination"),
-            n.getBoolean("sceneEnabled"),
+            !n.hasKey("sceneEnabled") || n.getBoolean("sceneEnabled"),
             n.getBoolean("snapshot"),
             n.getBoolean("muteTravel"),
-            n.getInteger("transparency"));
+            n.getInteger("transparency"),
+            readQuality(n, SceneQuality.AUTO));
     }
 
     NBTTagCompound writePreset(NBTTagCompound n) {
         encode(gate, n);
+        writeQuality(n, quality);
         n.setBoolean("sceneEnabled", sceneEnabled);
         n.setBoolean("snapshot", snapshot);
         n.setBoolean("muteTravel", muteTravel);

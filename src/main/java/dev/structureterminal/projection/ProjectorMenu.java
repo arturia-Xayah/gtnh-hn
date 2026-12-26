@@ -48,7 +48,8 @@ public final class ProjectorMenu extends Container {
             n.hasKey("sceneEnabled") ? n.getBoolean("sceneEnabled") : t.sceneEnabled,
             n.hasKey("snapshot") ? n.getBoolean("snapshot") : t.snapshot,
             n.hasKey("muteTravel", 1) ? n.getBoolean("muteTravel") : t.muteTravel,
-            n.hasKey("transparency", 3) ? n.getInteger("transparency") : t.transparency);
+            n.hasKey("transparency", 3) ? n.getInteger("transparency") : t.transparency,
+            ProjectorTile.readQuality(n, t.quality));
         if (!problem.isEmpty()) {
             p.addChatMessage(new net.minecraft.util.ChatComponentTranslation("projector.error." + problem));
             if (!"overlap".equals(problem)) return;

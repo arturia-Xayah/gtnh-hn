@@ -4,9 +4,9 @@
 
 [Project home](../../README.en.md) · [简体中文](README.md)
 
-This guide covers **GTNH-HN 0.4.5-alpha.1 / GTNH 2.9.3**. Features have separate pages and language switches; the documentation is versioned with the repository. Start with [Installation and upgrading](en/installation.md).
+This guide covers **GTNH-HN 0.4.5-alpha.2 / GTNH 2.9.3**. Features have separate pages and language switches; the documentation is versioned with the repository. Start with [Installation and upgrading](en/installation.md).
 
-Unpublished local experiment. The stable release is 0.4.4. [Enable or roll back the portal experiment](en/portal-projector.md)
+Unpublished local experiment. The stable release is 0.4.4. [Portal quality settings and rollback](en/portal-projector.md)
 
 [Installation and updates](#installation-and-updates) · [Building and machine controls](#building-and-machine-controls) · [AE networks and automation](#ae-networks-and-automation) · [ME storage](#me-storage) · [Portals and scenes](#portals-and-scenes) · [Compatibility and configuration](#compatibility-and-configuration) · [Project resources](#project-resources)
 

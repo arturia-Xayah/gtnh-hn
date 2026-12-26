@@ -33,9 +33,9 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## Quick installation
 
-This branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.5-alpha.1**. Match the pack version in the JAR filename to your installation.
+This branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.5-alpha.2**. Match the pack version in the JAR filename to your installation.
 
-Unpublished local experiment. The stable release is 0.4.4. [Enable or roll back the portal experiment](docs/wiki/en/portal-projector.md)
+Unpublished local experiment. The stable release is 0.4.4. [Portal quality settings and rollback](docs/wiki/en/portal-projector.md)
 
 1. Download the JAR for your GTNH version from [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) and place it in `mods`. Multiplayer clients and servers need the same version.
 2. Replace the previous merged mod JAR and remove duplicate standalone AE Order Optimizer, Plasma Forge Power and AE Storage Vault JARs.

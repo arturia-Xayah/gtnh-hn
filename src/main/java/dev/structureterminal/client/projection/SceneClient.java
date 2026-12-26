@@ -16,6 +16,7 @@ import dev.structureterminal.TerminalConfig;
 import dev.structureterminal.net.TerminalNetwork;
 import dev.structureterminal.projection.PortalLens;
 import dev.structureterminal.projection.ProjectorTile;
+import dev.structureterminal.projection.SceneQuality;
 import dev.structureterminal.projection.SceneView;
 
 /** Each visible source owns its texture, request token and refresh clock. */
@@ -28,6 +29,10 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
     private int sentThisTick;
     private boolean experimentFailed;
     private boolean rendering;
+
+    boolean qualityEnabled() {
+        return TerminalConfig.experimentalPortal && !experimentFailed;
+    }
 
     private boolean experiment(View view) {
         return PortalLens.use(TerminalConfig.experimentalPortal, view.still, experimentFailed);
@@ -50,6 +55,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
         final String peer;
         final long started;
         final boolean still;
+        final SceneQuality quality;
         long seen, token, requestedAt, nextRequest, nextFrame;
         boolean failed;
 
@@ -58,6 +64,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             peer = gate.scenePeer;
             started = gate.started;
             still = gate.snapshot;
+            quality = gate.quality;
         }
 
         boolean matches() {
@@ -65,6 +72,8 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
                 && !gate.isInvalid()
                 && started == gate.started
                 && still == gate.snapshot
+                && quality.fps == gate.quality.fps
+                && quality.edge == gate.quality.edge
                 && peer.equals(gate.scenePeer);
         }
     }
@@ -108,8 +117,13 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             if (!view.image.ready()) return false;
             rendering = true;
             try {
-                return view.image
-                    .live(t.gate, t.path, t.transparency, frame, mc.theWorld.getTotalWorldTime() + (double) partial);
+                return view.image.live(
+                    t.gate,
+                    t.path,
+                    t.transparency,
+                    frame,
+                    mc.theWorld.getTotalWorldTime() + (double) partial,
+                    view.quality);
             } catch (RuntimeException ex) {
                 disableExperiment(view, ex);
                 return false;
@@ -166,7 +180,8 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
                     image.render(
                         SceneView
                             .direction(view.gate.getBlockMetadata() & 3, image.facing(), d[0], d[1], d[2], view.still),
-                        view.gate.gate);
+                        view.gate.gate,
+                        view.still && qualityEnabled() ? view.quality.edge : 0);
                 } catch (RuntimeException ex) {
                     fallback(view, ex);
                 }

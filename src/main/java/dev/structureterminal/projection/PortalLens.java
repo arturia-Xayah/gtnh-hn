@@ -45,6 +45,10 @@ public final class PortalLens {
 
     /** Column-major clip-from-gate matrix, with (0,0,0) at the bottom centre. */
     public static PortalLens plan(double[] m, int vw, int vh, int gw, int gh, int cap) {
+        return plan(m, vw, vh, gw, gh, cap, SceneQuality.AUTO);
+    }
+
+    public static PortalLens plan(double[] m, int vw, int vh, int gw, int gh, int cap, SceneQuality quality) {
         if (m == null || m.length != 16 || vw <= 0 || vh <= 0 || gw <= 0 || gh <= 0 || cap < 1) return null;
         for (double value : m) if (!Double.isFinite(value)) return null;
         // At the projective eye clip X, Y and W vanish, even for camera bob, FOV changes or third person.
@@ -102,11 +106,27 @@ public final class PortalLens {
             t = Math.max(t, v);
         }
         if (r - l < 1e-7 || t - b < 1e-7 || x1 <= x0 || y1 <= y0) return null;
-        int width = bucket((x1 - x0) * vw * .5, cap), height = bucket((y1 - y0) * vh * .5, cap);
+        double pixelsX = (x1 - x0) * vw * .5, pixelsY = (y1 - y0) * vh * .5;
+        if (quality.fps > 0) {
+            // A held frame must cover newly exposed edges during camera motion, without stretching a cropped image.
+            pixelsX *= gw / (r - l);
+            pixelsY *= gh / (t - b);
+            l = -gw * .5;
+            r = gw * .5;
+            b = 0;
+            t = gh;
+        }
+        if (quality.edge > 0) {
+            cap = Math.min(cap, quality.edge);
+            double scale = cap / Math.max(pixelsX, pixelsY);
+            pixelsX *= scale;
+            pixelsY *= scale;
+        }
+        int width = bucket(pixelsX, cap), height = bucket(pixelsY, cap);
         return new PortalLens(x, y - gh * .5, z, l, r, b - gh * .5, t - gh * .5, width, height);
     }
 
     private static int bucket(double pixels, int cap) {
-        return Math.min(cap, Math.max(64, (int) Math.ceil(pixels / 64) * 64));
+        return Math.min(cap, Math.max(64, (int) Math.ceil(Math.min(pixels, cap) / 64) * 64));
     }
 }
