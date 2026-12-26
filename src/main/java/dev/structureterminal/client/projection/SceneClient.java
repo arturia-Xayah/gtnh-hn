@@ -12,7 +12,9 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import dev.structureterminal.TerminalConfig;
 import dev.structureterminal.net.TerminalNetwork;
+import dev.structureterminal.projection.PortalLens;
 import dev.structureterminal.projection.ProjectorTile;
 import dev.structureterminal.projection.SceneView;
 
@@ -24,6 +26,22 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
     private final Map<Long, View> pending = new HashMap<>();
     private long frame, token, requestTick = Long.MIN_VALUE;
     private int sentThisTick;
+    private boolean experimentFailed;
+    private boolean rendering;
+
+    private boolean experiment(View view) {
+        return PortalLens.use(TerminalConfig.experimentalPortal, view.still, experimentFailed);
+    }
+
+    private void disableExperiment(View view, RuntimeException ex) {
+        experimentFailed = true;
+        release(view);
+        view.nextRequest = 0;
+        cpw.mods.fml.common.FMLLog.log(
+            org.apache.logging.log4j.Level.WARN,
+            ex,
+            "Experimental portal failed. Returning to legacy scenes until restart.");
+    }
 
     private static final class View {
 
@@ -72,7 +90,8 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
 
     boolean visit(ProjectorTile t, float partial, boolean back) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!OpenGlHelper.isFramebufferEnabled() || !t.sceneEnabled
+        if (rendering || !OpenGlHelper.isFramebufferEnabled()
+            || !t.sceneEnabled
             || t.scenePeer.isEmpty()
             || mc.thePlayer == null
             || mc.theWorld != t.getWorldObj()) return false;
@@ -85,6 +104,23 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             views.put(t, view);
         }
         view.seen = frame;
+        if (experiment(view)) {
+            if (!view.image.ready()) return false;
+            rendering = true;
+            try {
+                return view.image
+                    .live(t.gate, t.path, t.transparency, frame, mc.theWorld.getTotalWorldTime() + (double) partial);
+            } catch (RuntimeException ex) {
+                disableExperiment(view, ex);
+                return false;
+            } finally {
+                rendering = false;
+            }
+        }
+        if (view.image.experimental()) {
+            release(view);
+            view.nextRequest = 0;
+        }
         if (view.image.rendered) {
             view.image.draw(t.gate, t.path, back, t.transparency);
             return true;
@@ -115,8 +151,14 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
                 visible.remove();
                 continue;
             }
-            if (view.failed) continue;
+            if (view.failed || experiment(view)) continue;
             SceneImage image = view.image;
+            // Another portal may have failed later in this frame. Never feed a cropped scene to the old camera.
+            if (image.experimental()) {
+                release(view);
+                view.nextRequest = 0;
+                continue;
+            }
             if (image.ready()
                 && (!image.rendered || (view.still ? image.needsFrame : System.nanoTime() >= view.nextFrame))) {
                 double[] d = ray(view.gate, event.renderTickTime);
@@ -155,6 +197,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
         pending.put(token, view);
         NBTTagCompound n = new NBTTagCompound();
         n.setBoolean("sceneRequest", true);
+        if (experiment(view)) n.setBoolean("terrainDeltaV1", true);
         n.setInteger("dim", view.gate.getWorldObj().provider.dimensionId);
         n.setInteger("x", view.gate.xCoord);
         n.setInteger("y", view.gate.yCoord);
@@ -185,9 +228,15 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
         }
         if (reply.hasKey("view")) {
             try {
-                view.image.accept(reply);
+                if (!experiment(view) && (view.image.experimental() || reply.hasKey("terrainDeltaV1"))) {
+                    view.image.reset();
+                    view.nextRequest = 0;
+                    return;
+                }
+                view.image.accept(reply, experiment(view), mc.theWorld.getTotalWorldTime());
             } catch (RuntimeException ex) {
-                fallback(view, ex);
+                if (experiment(view)) disableExperiment(view, ex);
+                else fallback(view, ex);
                 return;
             }
             view.nextRequest = view.requestedAt + Math.max(SceneView.LIVE_TICKS, reply.getInteger("refreshIn"));

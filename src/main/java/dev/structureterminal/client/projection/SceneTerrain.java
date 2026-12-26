@@ -96,29 +96,35 @@ final class SceneTerrain implements IBlockAccess {
     }
 
     void mesh(int pass) {
+        mesh(pass, 0, 0, 0, 33);
+    }
+
+    void mesh(int pass, int firstX, int firstY, int firstZ, int size) {
         RenderBlocks rb = new RenderBlocks(this);
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
         try {
-            for (int i = 0; i < blocks.length; i++) {
-                if ((blocks[i] >>> 8) == 0) continue;
-                int x = i % 33 - 16, z = i / 33 % 33 - 16, y = i / 1089 - 16;
-                Block b = getBlock(x, y, z);
-                if ((b.getRenderBlockPass() > 0 ? 1 : 0) != pass) continue;
-                if (getBlock(x + 1, y, z).isOpaqueCube() && getBlock(x - 1, y, z).isOpaqueCube()
-                    && getBlock(x, y + 1, z).isOpaqueCube()
-                    && getBlock(x, y - 1, z).isOpaqueCube()
-                    && getBlock(x, y, z + 1).isOpaqueCube()
-                    && getBlock(x, y, z - 1).isOpaqueCube()) continue;
-                int type = b.getRenderType();
-                if (type >= 0 && (type <= 41 || tiles.containsKey(i))) {
-                    try {
-                        if (rb.renderBlockByRenderType(b, x, y, z)) continue;
-                    } catch (RuntimeException ignored) {/* Mod models may require client-world services. */}
+            for (int iy = firstY; iy < firstY + size; iy++)
+                for (int iz = firstZ; iz < firstZ + size; iz++) for (int ix = firstX; ix < firstX + size; ix++) {
+                    int i = (iy * 33 + iz) * 33 + ix;
+                    if ((blocks[i] >>> 8) == 0) continue;
+                    int x = i % 33 - 16, z = i / 33 % 33 - 16, y = i / 1089 - 16;
+                    Block b = getBlock(x, y, z);
+                    if ((b.getRenderBlockPass() > 0 ? 1 : 0) != pass) continue;
+                    if (getBlock(x + 1, y, z).isOpaqueCube() && getBlock(x - 1, y, z).isOpaqueCube()
+                        && getBlock(x, y + 1, z).isOpaqueCube()
+                        && getBlock(x, y - 1, z).isOpaqueCube()
+                        && getBlock(x, y, z + 1).isOpaqueCube()
+                        && getBlock(x, y, z - 1).isOpaqueCube()) continue;
+                    int type = b.getRenderType();
+                    if (type >= 0 && (type <= 41 || tiles.containsKey(i))) {
+                        try {
+                            if (rb.renderBlockByRenderType(b, x, y, z)) continue;
+                        } catch (RuntimeException ignored) {/* Mod models may require client-world services. */}
+                    }
+                    rb.setRenderBounds(0, 0, 0, 1, 1, 1);
+                    rb.renderStandardBlock(b, x, y, z);
                 }
-                rb.setRenderBounds(0, 0, 0, 1, 1, 1);
-                rb.renderStandardBlock(b, x, y, z);
-            }
         } finally {
             t.draw();
         }

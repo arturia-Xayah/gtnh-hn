@@ -13,6 +13,7 @@ import dev.structureterminal.projection.Projection;
 import dev.structureterminal.projection.ProjectorTile;
 import dev.structureterminal.projection.SceneService;
 import dev.structureterminal.projection.SceneView;
+import dev.structureterminal.projection.TerrainDelta;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
@@ -166,14 +167,54 @@ final class SceneChecks {
             dest.setBlock(b.xCoord + 3, y, b.zCoord, Blocks.emerald_block);
             w.getWorldInfo()
                 .incrementTotalWorldTime(time + 210);
+            q.setLong("revision", live.getLong("revision"));
+            NBTTagCompound baseline = SceneService.read(p, q);
             check(
-                SceneService.read(p, q)
-                    .getIntArray("terrain")[SceneView.index(3, 0, 0)] >>> 8
-                    == Block.getIdFromBlock(Blocks.emerald_block),
-                "live block update");
-            b.configure(b.gate, channel, b.exitFacing, false);
+                baseline.getIntArray("terrain")[SceneView.index(3, 0, 0)] >>> 8
+                    == Block.getIdFromBlock(Blocks.emerald_block) && !baseline.hasKey("terrainDeltaV1"),
+                "legacy live block update");
+            q.setLong("revision", baseline.getLong("revision"));
+            q.setBoolean("terrainDeltaV1", true);
+            dest.setBlock(b.xCoord + 3, y, b.zCoord, Blocks.gold_block);
             w.getWorldInfo()
                 .incrementTotalWorldTime(time + 215);
+            NBTTagCompound delta = SceneService.read(p, q);
+            ByteBuf patchBytes = Unpooled.buffer();
+            try {
+                new TerminalNetwork.SceneReply(delta).toBytes(patchBytes);
+                TerminalNetwork.SceneReply decoded = new TerminalNetwork.SceneReply();
+                decoded.fromBytes(patchBytes);
+                check(
+                    decoded.tag.equals(delta) && !decoded.tag.hasKey("terrain") && decoded.tag.hasKey("terrainDeltaV1"),
+                    "delta wire");
+                int[] rebuilt = TerrainDelta.apply(
+                    baseline.getIntArray("terrain"),
+                    baseline.getLong("revision"),
+                    decoded.tag.getLong("baseRevision"),
+                    decoded.tag.getIntArray("terrainDeltaV1"));
+                check(
+                    rebuilt != null
+                        && rebuilt[SceneView.index(3, 0, 0)] >>> 8 == Block.getIdFromBlock(Blocks.gold_block),
+                    "delta landmark");
+                w.getWorldInfo()
+                    .incrementTotalWorldTime(time + 220);
+                q.setLong("revision", live.getLong("revision"));
+                NBTTagCompound missed = SceneService.read(p, q);
+                check(
+                    !missed.hasKey("terrainDeltaV1") && java.util.Arrays.equals(rebuilt, missed.getIntArray("terrain")),
+                    "stale client resync");
+                w.getWorldInfo()
+                    .incrementTotalWorldTime(time + 225);
+                q.setLong("revision", missed.getLong("revision"));
+                NBTTagCompound unchanged = SceneService.read(p, q);
+                check(!unchanged.hasKey("terrainDeltaV1") && !unchanged.hasKey("terrain"), "unchanged terrain");
+            } finally {
+                patchBytes.release();
+            }
+            cases.add("legacy_full_and_live_patch_wire_stale_recovery_unchanged");
+            b.configure(b.gate, channel, b.exitFacing, false);
+            w.getWorldInfo()
+                .incrementTotalWorldTime(time + 230);
             check(
                 !SceneService.read(p, q)
                     .hasKey("view"),

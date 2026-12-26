@@ -21,7 +21,9 @@ import org.lwjgl.opengl.GL20;
 
 import com.mojang.authlib.GameProfile;
 
+import dev.structureterminal.projection.PortalLens;
 import dev.structureterminal.projection.Projection;
+import dev.structureterminal.projection.TerrainDelta;
 
 /** Single non-recursive off-screen view. Never swaps Minecraft's world, camera or chunk renderer. */
 final class SceneImage {
@@ -36,15 +38,39 @@ final class SceneImage {
     long revision;
     boolean rendered, needsFrame;
 
-    void accept(NBTTagCompound reply) {
+    private LiveWindow window;
+    private SceneSections sections;
+    private Map<Integer, SceneMotion> motion;
+    private long lastFrame = Long.MIN_VALUE;
+    private PortalLens lens;
+
+    boolean experimental() {
+        return window != null;
+    }
+
+    void accept(NBTTagCompound reply, boolean live, long tick) {
+        if (live && window == null) {
+            window = new LiveWindow();
+            sections = new SceneSections();
+            motion = new HashMap<>();
+        }
         NBTTagCompound next = reply.getCompoundTag("view");
         long id = reply.getLong("revision");
-        if (id != revision || view == null
-            || !next.getTag("machines")
-                .equals(view.getTag("machines"))
-            || next.getInteger("biome") != view.getInteger("biome")) {
-            int[] cells = reply.hasKey("terrain") ? reply.getIntArray("terrain")
-                : terrain == null ? null : terrain.blocks;
+        boolean metadata = view == null || !next.getTag("machines")
+            .equals(view.getTag("machines")) || next.getInteger("biome") != view.getInteger("biome");
+        if (id != revision || metadata) {
+            int[] cells = terrain == null ? null : terrain.blocks;
+            int[] delta = null;
+            if (live && reply.hasKey("terrainDeltaV1")) {
+                delta = reply.getIntArray("terrainDeltaV1");
+                cells = TerrainDelta.apply(cells, revision, reply.getLong("baseRevision"), delta);
+                if (cells == null) {
+                    reset();
+                    return;
+                }
+            } else if (reply.hasKey("terrain")) cells = reply.getIntArray("terrain");
+            else if (live && id != revision) cells = null;
+            if (live) sections.invalidate(metadata ? null : delta);
             if (cells == null || cells.length != dev.structureterminal.projection.SceneView.VOLUME) {
                 reset();
                 return;
@@ -62,7 +88,14 @@ final class SceneImage {
             Minecraft mc = Minecraft.getMinecraft();
             int entityId = n.getInteger("id");
             EntityLivingBase actor = actors.get(entityId);
+            if (live && actor != null) {
+                boolean same = "@player".equals(kind) ? actor instanceof EntityOtherPlayerMP && actor.getUniqueID()
+                    .toString()
+                    .equals(n.getString("uuid")) : kind.equals(EntityList.getEntityString(actor));
+                if (!same) actor = null;
+            }
             if (actor == null) {
+                if (live) motion.remove(entityId);
                 Entity e;
                 if ("@player".equals(kind)) e = new EntityOtherPlayerMP(
                     mc.theWorld,
@@ -71,6 +104,8 @@ final class SceneImage {
                 if (!(e instanceof EntityLivingBase)) continue;
                 actor = (EntityLivingBase) e;
             }
+            if (live) motion.computeIfAbsent(entityId, ignored -> new SceneMotion())
+                .sample(n, tick);
             actor.setPosition(n.getFloat("x"), n.getFloat("y"), n.getFloat("z"));
             actor.prevRenderYawOffset = actor.renderYawOffset = actor.prevRotationYaw = actor.rotationYaw = n
                 .getFloat("yaw");
@@ -80,6 +115,8 @@ final class SceneImage {
             nextActors.put(entityId, actor);
         }
         actors = nextActors;
+        if (live) motion.keySet()
+            .retainAll(actors.keySet());
         needsFrame = true;
     }
 
@@ -107,6 +144,12 @@ final class SceneImage {
             }
             image = null;
         }
+        if (sections != null) sections.dispose();
+        window = null;
+        sections = null;
+        motion = null;
+        lens = null;
+        lastFrame = Long.MIN_VALUE;
         actors.clear();
         view = null;
         terrain = null;
@@ -114,7 +157,23 @@ final class SceneImage {
         revision = 0;
     }
 
+    boolean live(Projection gate, Projection.Path path, int transparency, long frame, double now) {
+        if (window == null) return false;
+        if (lastFrame != frame) {
+            lens = window.read(gate);
+            if (lens == null) return false;
+            render(null, gate, path, now);
+            lastFrame = frame;
+        }
+        draw(gate, path, lens.back, transparency);
+        return rendered;
+    }
+
     void render(double[] direction, Projection gate) {
+        render(direction, gate, null, 0);
+    }
+
+    private void render(double[] direction, Projection gate, Projection.Path path, double now) {
         if (terrain == null || !OpenGlHelper.isFramebufferEnabled()) return;
         Minecraft mc = Minecraft.getMinecraft();
         int previous = GL11.glGetInteger(0x8ca6), matrix = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
@@ -138,10 +197,26 @@ final class SceneImage {
                 .min(dev.structureterminal.TerminalConfig.sceneResolution, GL11.glGetInteger(GL11.GL_MAX_TEXTURE_SIZE));
             int w = Math.max(1, edge * gate.width / Math.max(gate.width, gate.height));
             int h = Math.max(1, edge * gate.height / Math.max(gate.width, gate.height));
+            if (lens != null) {
+                w = LiveWindow.reuse(image == null ? 0 : image.framebufferWidth, lens.width);
+                h = LiveWindow.reuse(image == null ? 0 : image.framebufferHeight, lens.height);
+            }
             if (image == null || image.framebufferWidth != w || image.framebufferHeight != h) {
                 if (image != null) image.deleteFramebuffer();
                 image = new Framebuffer(w, h, true);
                 image.setFramebufferFilter(GL11.GL_LINEAR);
+                if (lens != null) {
+                    image.bindFramebufferTexture();
+                    GL11.glTexParameteri(
+                        GL11.GL_TEXTURE_2D,
+                        GL11.GL_TEXTURE_WRAP_S,
+                        org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE);
+                    GL11.glTexParameteri(
+                        GL11.GL_TEXTURE_2D,
+                        GL11.GL_TEXTURE_WRAP_T,
+                        org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE);
+                    image.unbindFramebufferTexture();
+                }
             }
             image.bindFramebuffer(true);
             GL11.glDrawBuffer(0x8ce0);
@@ -152,14 +227,15 @@ final class SceneImage {
             float day = 1 - view.getInteger("skyLoss") / 15f;
             if (view.getBoolean("noSky")) GL11.glClearColor(.12f, .08f, .09f, 1);
             else GL11.glClearColor(.12f + .34f * day, .15f + .48f * day, .22f + .63f * day, 1);
-            GL11.glClearDepth(1);
+            GL11.glClearDepth(lens == null ? 1 : 0);
             GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
-            optics.camera(direction, gate);
+            if (lens == null) optics.camera(direction, gate);
             GL11.glDisable(GL11.GL_FOG);
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glEnable(GL11.GL_DEPTH_TEST);
             GL11.glDepthFunc(GL11.GL_LEQUAL);
             GL11.glDisable(GL11.GL_CULL_FACE);
+            if (lens != null) LiveWindow.setup(lens, gate, path, facing());
             optics.clip(facing());
             OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -169,7 +245,8 @@ final class SceneImage {
             GL11.glAlphaFunc(GL11.GL_GREATER, .05f);
             mc.getTextureManager()
                 .bindTexture(TextureMap.locationBlocksTexture);
-            if (dirty) {
+            if (lens != null) sections.compile(terrain);
+            else if (dirty) {
                 if (mesh == 0) mesh = GL11.glGenLists(2);
                 for (int i = 0; i < 2; i++) {
                     GL11.glNewList(mesh + i, GL11.GL_COMPILE);
@@ -184,9 +261,16 @@ final class SceneImage {
             GL11.glPushMatrix();
             GL11.glTranslated(-.5, -view.getDouble("cy"), -.5);
             GL11.glDisable(GL11.GL_BLEND);
-            GL11.glCallList(mesh);
-            GL11.glPopMatrix();
-            for (EntityLivingBase actor : actors.values()) {
+            try {
+                if (lens != null) sections.draw(0);
+                else GL11.glCallList(mesh);
+            } finally {
+                GL11.glPopMatrix();
+            }
+            for (Map.Entry<Integer, EntityLivingBase> entry : actors.entrySet()) {
+                EntityLivingBase actor = entry.getValue();
+                if (lens != null) motion.get(entry.getKey())
+                    .pose(actor, now);
                 net.minecraft.client.renderer.entity.Render r = RenderManager.instance.getEntityRenderObject(actor);
                 if (r != null) {
                     GL11.glPushMatrix();
@@ -202,7 +286,8 @@ final class SceneImage {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glTranslated(-.5, -view.getDouble("cy"), -.5);
-            GL11.glCallList(mesh + 1);
+            if (lens != null) sections.draw(1);
+            else GL11.glCallList(mesh + 1);
             rendered = true;
             needsFrame = false;
         } finally {
@@ -234,7 +319,8 @@ final class SceneImage {
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             image.bindFramebufferTexture();
             GL11.glDisable(GL11.GL_LIGHTING);
-            SceneOptics.drawDestination(g, path, back, transparency);
+            if (lens != null) LiveWindow.composite(lens, g, path, transparency);
+            else SceneOptics.drawDestination(g, path, back, transparency);
         } finally {
             GL11.glPopAttrib();
         }

@@ -38,6 +38,8 @@ public final class SceneService {
     private static final class Sample {
 
         long time, revision, opened;
+        long base;
+        int[] patch;
         int facing;
         int[] terrain;
         NBTTagCompound content;
@@ -108,6 +110,7 @@ public final class SceneService {
         Sample[] modes = destination.modes;
         int slot = a.snapshot ? 1 : 0, interval = a.snapshot ? SceneView.SNAPSHOT_TICKS : SceneView.LIVE_TICKS;
         int facing = b.exitFacing == 0 ? b.getBlockMetadata() & 3 : b.exitFacing - 1;
+        boolean patches = !a.snapshot && request.getBoolean("terrainDeltaV1");
         Sample sample = modes[slot];
         if (sample == null || clock < sample.time
             || clock - sample.time >= interval
@@ -117,14 +120,29 @@ public final class SceneService {
             next.time = clock;
             next.opened = b.started;
             next.facing = facing;
-            next.revision = sample != null && Arrays.equals(sample.terrain, next.terrain) ? sample.revision
-                : ++revision;
+            if (sample != null && Arrays.equals(sample.terrain, next.terrain)) {
+                next.revision = sample.revision;
+                next.base = sample.base;
+                next.patch = sample.patch;
+            } else {
+                next.revision = ++revision;
+                if (patches && sample != null && sample.facing == facing && sample.opened == b.started) {
+                    next.base = sample.revision;
+                    next.patch = TerrainDelta.encode(sample.terrain, next.terrain);
+                }
+            }
             sample = modes[slot] = next;
         }
         out.setInteger("refreshIn", (int) (interval - (clock - sample.time)));
         out.setTag("view", sample.content);
         out.setLong("revision", sample.revision);
-        if (request.getLong("revision") != sample.revision) out.setIntArray("terrain", sample.terrain);
+        long known = request.getLong("revision");
+        if (known != sample.revision) {
+            if (patches && sample.patch != null && known == sample.base && known != 0) {
+                out.setLong("baseRevision", known);
+                out.setIntArray("terrainDeltaV1", sample.patch);
+            } else out.setIntArray("terrain", sample.terrain);
+        }
         return out;
     }
 

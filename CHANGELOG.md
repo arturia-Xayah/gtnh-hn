@@ -1,5 +1,10 @@
 # 更新日志 / Changelog
 
+## 0.4.5-alpha.1 — GTNH 2.9.3 · 本地实验 / Unreleased
+
+- 新增默认关闭的[传送门实时画面实验](docs/wiki/zh/portal-projector.md)。根据可见区域和屏幕像素调整清晰度，每帧按眼位计算视差，平滑显示远端实体。按门形遮罩画面，局部地形变化可增量同步。保留旧渲染器与快照模式。
+- Added an opt-in [live portal experiment](docs/wiki/en/portal-projector.md) with screen-aware resolution, per-frame parallax, smoother actors, aperture masking and incremental terrain updates. The original renderer remains the default and snapshots are unchanged.
+
 ## 0.4.4 — GTNH 2.9.3 · 2026-12-21
 
 ### 中文

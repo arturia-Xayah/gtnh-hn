@@ -37,6 +37,20 @@
 
 目的地画面按门的宽高比生成，默认最长边 1024 像素、实时最高 30 FPS。可在 `config/structureterminal.cfg` 的 `client.portalSceneResolution`（256–2048）与 `client.portalSceneFps`（5–60）调整；同时显示多扇门时，较高设置会增加显卡负担。
 
+## 实验版实时画面与回退
+
+仅限本地 0.4.5-alpha.1。先备份存档和配置，联机时让客户端和服务端使用相同的实验版。退出客户端，在 `config/structureterminal.cfg` 的 `client` 区段调整以下两行，再启动客户端。
+
+```text
+B:experimentalPortal=true
+I:experimentalPortalMaxEdge=2048
+```
+
+在主机打开「目的地画面」并选「实时」。左右移动时，近处物体会相对远景移动。画面按屏幕可见范围分配像素，跟随游戏帧刷新，远端实体在采样间平滑移动。多扇门会分别绘制。显卡压力大时可将上限从 2048 调至 1024，允许范围为 256–4096。快照仍每 200 tick 更新。
+
+- 默认关闭。改回 `B:experimentalPortal=false` 并重启客户端即可恢复旧画面。实验渲染抛出可捕获的运行时异常时，本次会话会停用实验。若出现黑屏、闪烁或掉帧，请手动关闭开关。
+- 要完全回到正式版，退出游戏并关闭服务器，移除两端实验 JAR，各自换回 `gtnh-hn-0.4.4-GTNH-2.9.3.jar`。每端只保留一个 HN。实验没有新增存档字段。如需完全恢复测试前的世界进度和配置，可还原备份。
+
 ---
 
 相关指南：[兼容性与配置](compatibility.md)

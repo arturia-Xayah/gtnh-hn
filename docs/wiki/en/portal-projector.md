@@ -37,6 +37,20 @@ Under **Colors**, adjust **Portal transparency** in 10% steps. At 0% the gate ke
 
 Destination images follow the gate's aspect ratio, with a default longest edge of 1024 pixels and a live limit of 30 FPS. Adjust `client.portalSceneResolution` (256–2048) and `client.portalSceneFps` (5–60) in `config/structureterminal.cfg`. Higher settings cost more GPU time, especially with several visible gates.
 
+## Experimental live view and rollback
+
+For the local 0.4.5-alpha.1 build, back up your world and settings first. Install matching builds on both sides in multiplayer. Close the client, edit these lines in the `client` section of `config/structureterminal.cfg`, then restart the client.
+
+```text
+B:experimentalPortal=true
+I:experimentalPortalMaxEdge=2048
+```
+
+Enable the destination image and choose **Live**. Move sideways to see nearby objects shift against the background. Each visible portal sizes its image to the visible screen area and updates with the game frame. Remote actors move smoothly between samples. Lower the edge limit from 2048 to 1024 to reduce GPU load. The range is 256–4096. Snapshots still refresh every 200 ticks.
+
+- The experiment defaults to off. Set `B:experimentalPortal=false` and restart the client to restore the old rendering path. A caught runtime exception disables the experiment for the session. Turn it off manually if you see flickering, blank images or poor performance.
+- For a full rollback, stop the client and server. Replace the experimental JAR on both sides with `gtnh-hn-0.4.4-GTNH-2.9.3.jar`. Keep only one HN JAR per installation. The experiment adds no world save fields. Restore your backups if you also want to undo gameplay and configuration changes.
+
 ---
 
 Related guides: [Compatibility and configuration](compatibility.md)

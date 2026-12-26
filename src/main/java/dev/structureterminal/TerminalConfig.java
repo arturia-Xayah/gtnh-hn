@@ -16,6 +16,8 @@ public final class TerminalConfig {
     public static boolean demolishTiles;
     public static int sceneResolution = 1024;
     public static int sceneFps = 30;
+    public static boolean experimentalPortal;
+    public static int portalPixelLimit = 2048;
     public static int mixedInputId = 31990, mixedAdvancedInputId = 31991, mixedOutputId = 31992;
 
     public static boolean shapelessDualMEInputs;
@@ -66,6 +68,18 @@ public final class TerminalConfig {
             "features",
             false,
             "Opt-in: remove inspectably empty tile entities. Disabled until pack-specific inventory/cover behavior is verified.");
+        experimentalPortal = c.getBoolean(
+            "experimentalPortal",
+            "client",
+            false,
+            "Opt in to experimental live portals. Restart with false to restore the original renderer.");
+        portalPixelLimit = c.getInt(
+            "experimentalPortalMaxEdge",
+            "client",
+            2048,
+            256,
+            4096,
+            "Per-axis pixel ceiling per experimental live portal. Higher values increase GPU memory use.");
         sceneResolution = c.getInt(
             "portalSceneResolution",
             "client",
