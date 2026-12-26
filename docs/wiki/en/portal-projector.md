@@ -10,6 +10,7 @@
 - [Live and snapshot views](#live-and-snapshot-views)
 - [Arrival direction and closing](#arrival-direction-and-closing)
 - [Effects and image quality](#effects-and-image-quality)
+- [Background terrain preparation](#background-terrain-preparation) · [Rollback](#rollback)
 
 ## Getting and pairing projectors
 
@@ -45,6 +46,12 @@ Turn off **Travel sound** under **Connection** to mute both sounds on trips star
 Under **Colors**, adjust **Portal transparency** in 10% steps. At 0% the gate keeps its original appearance. At 100% the surface, rim and destination image are invisible. Travel and the separately configured destination label still work.
 
 The new renderer is enabled by default. In the `client` section of `config/structureterminal.cfg`, `experimentalPortalMaxEdge` limits the live view and manual presets on this client. It defaults to 2048 and supports 256–4096, subject to the GPU limit. If the previous experiment saved `B:experimentalPortal=false`, change it to `true` and restart to enable the new renderer.
+
+## Background terrain preparation
+
+Live portals prepare terrain in the background by default. The current complete terrain stays visible during updates. A new gate briefly shows its surface while its first terrain is prepared. A short cache helps when you glance away and back. Gates share a worker and a submission budget. Snapshots are unchanged.
+
+If blocks look wrong, first set `B:asyncPortalMeshes=false` under `client` in `config/structureterminal.cfg` and restart. This restores the alpha.2 synchronous path while keeping the new camera, FPS and resolution controls. A caught runtime exception during preparation or upload triggers a synchronous retry for that view.
 
 ## Rollback
 

@@ -17,6 +17,7 @@ public final class TerminalConfig {
     public static int sceneResolution = 1024;
     public static int sceneFps = 30;
     public static boolean experimentalPortal = true;
+    public static boolean asyncPortalMeshes = true;
     public static int portalPixelLimit = 2048;
     public static int mixedInputId = 31990, mixedAdvancedInputId = 31991, mixedOutputId = 31992;
 
@@ -73,6 +74,11 @@ public final class TerminalConfig {
             "client",
             true,
             "Use the new live portal renderer. Restart with false to restore the original renderer.");
+        asyncPortalMeshes = c.getBoolean(
+            "asyncPortalMeshes",
+            "client",
+            true,
+            "Prepare live portal meshes in the background. Set false and restart for the alpha.2 synchronous path.");
         portalPixelLimit = c.getInt(
             "experimentalPortalMaxEdge",
             "client",

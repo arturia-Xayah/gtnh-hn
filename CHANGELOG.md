@@ -1,5 +1,10 @@
 # 更新日志 / Changelog
 
+## 0.4.5-alpha.3 — GTNH 2.9.3 · 本地实验 / Unreleased
+
+- 实时传送门默认在后台准备普通方块的可见面，局部更新 GT 机器状态。多门轮流提交分区，完成后一起切换同一批的网格。保留[同步渲染回退开关](docs/wiki/zh/portal-projector.md#后台准备地形)。
+- Live portals prepare simple cube faces in the background and rebuild local sections for GT machine changes. Gates take turns submitting work and swap completed batches together. [Synchronous rollback](docs/wiki/en/portal-projector.md#background-terrain-preparation) is available.
+
 ## 0.4.5-alpha.2 — GTNH 2.9.3 · 本地实验 / Unreleased
 
 - 新渲染器与新门的实时画面默认开启。已有门和已保存的客户端开关不变。在[传送设置](docs/wiki/zh/portal-projector.md)中单独设置每扇门的 FPS 和分辨率，两项默认 Auto。GT 闪存可复制这两项。快照仍每 200 tick 刷新。

@@ -4,7 +4,7 @@
 
 [Project home](../../README.en.md) · [简体中文](README.md)
 
-This guide covers **GTNH-HN 0.4.5-alpha.2 / GTNH 2.9.3**. Features have separate pages and language switches; the documentation is versioned with the repository. Start with [Installation and upgrading](en/installation.md).
+This guide covers **GTNH-HN 0.4.5-alpha.3 / GTNH 2.9.3**. Features have separate pages and language switches; the documentation is versioned with the repository. Start with [Installation and upgrading](en/installation.md).
 
 Unpublished local experiment. The stable release is 0.4.4. [Portal quality settings and rollback](en/portal-projector.md)
 

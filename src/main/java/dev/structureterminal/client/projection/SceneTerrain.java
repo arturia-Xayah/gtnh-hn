@@ -10,10 +10,12 @@ import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import dev.structureterminal.projection.PortalMesh;
 import dev.structureterminal.projection.SceneView;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 
@@ -24,7 +26,9 @@ final class SceneTerrain implements IBlockAccess {
     final BiomeGenBase biome;
     private final Map<Integer, TileEntity> tiles = new HashMap<>();
 
-    SceneTerrain(int[] blocks, NBTTagCompound view) {
+    private final Map<Integer, NBTTagCompound> machineTags = new HashMap<>();
+
+    SceneTerrain(int[] blocks, NBTTagCompound view, SceneTerrain previous) {
         this.blocks = blocks;
         BiomeGenBase found = BiomeGenBase.getBiome(view.getInteger("biome"));
         biome = found == null ? BiomeGenBase.plains : found;
@@ -33,6 +37,13 @@ final class SceneTerrain implements IBlockAccess {
             NBTTagCompound info = machines.getCompoundTagAt(j);
             int i = info.getInteger("i");
             if (i < 0 || i >= blocks.length) continue;
+            machineTags.put(i, info);
+            if (previous != null && previous.blocks[i] >>> 4 == blocks[i] >>> 4
+                && info.equals(previous.machineTags.get(i))
+                && previous.tiles.containsKey(i)) {
+                tiles.put(i, previous.tiles.get(i));
+                continue;
+            }
             // Only the public machine type, colour, facing and running state are copied.
             BaseMetaTileEntity tile = new BaseMetaTileEntity();
             tile.xCoord = i % 33 - 16;
@@ -108,23 +119,86 @@ final class SceneTerrain implements IBlockAccess {
                 for (int iz = firstZ; iz < firstZ + size; iz++) for (int ix = firstX; ix < firstX + size; ix++) {
                     int i = (iy * 33 + iz) * 33 + ix;
                     if ((blocks[i] >>> 8) == 0) continue;
-                    int x = i % 33 - 16, z = i / 33 % 33 - 16, y = i / 1089 - 16;
-                    Block b = getBlock(x, y, z);
-                    if ((b.getRenderBlockPass() > 0 ? 1 : 0) != pass) continue;
-                    if (getBlock(x + 1, y, z).isOpaqueCube() && getBlock(x - 1, y, z).isOpaqueCube()
-                        && getBlock(x, y + 1, z).isOpaqueCube()
-                        && getBlock(x, y - 1, z).isOpaqueCube()
-                        && getBlock(x, y, z + 1).isOpaqueCube()
-                        && getBlock(x, y, z - 1).isOpaqueCube()) continue;
-                    int type = b.getRenderType();
-                    if (type >= 0 && (type <= 41 || tiles.containsKey(i))) {
-                        try {
-                            if (rb.renderBlockByRenderType(b, x, y, z)) continue;
-                        } catch (RuntimeException ignored) {/* Mod models may require client-world services. */}
-                    }
-                    rb.setRenderBounds(0, 0, 0, 1, 1, 1);
-                    rb.renderStandardBlock(b, x, y, z);
+                    nativeBlock(i, pass, rb);
                 }
+        } finally {
+            t.draw();
+        }
+    }
+
+    int changed(SceneTerrain previous, int[] delta) {
+        if (previous == null || biome != previous.biome) return PortalMesh.ALL;
+        int mask = PortalMesh.machineChanges(previous.machineTags, machineTags);
+        if (blocks != previous.blocks) {
+            if (delta == null) return PortalMesh.ALL;
+            for (int i = 0; i < delta.length; i += 2) mask |= PortalMesh.affected(delta[i]);
+        }
+        return mask;
+    }
+
+    private void nativeBlock(int i, int pass, RenderBlocks rb) {
+        int x = i % 33 - 16, z = i / 33 % 33 - 16, y = i / 1089 - 16;
+        Block b = getBlock(x, y, z);
+        if ((b.getRenderBlockPass() > 0 ? 1 : 0) != pass) return;
+        if (getBlock(x + 1, y, z).isOpaqueCube() && getBlock(x - 1, y, z).isOpaqueCube()
+            && getBlock(x, y + 1, z).isOpaqueCube()
+            && getBlock(x, y - 1, z).isOpaqueCube()
+            && getBlock(x, y, z + 1).isOpaqueCube()
+            && getBlock(x, y, z - 1).isOpaqueCube()) return;
+        int type = b.getRenderType();
+        if (type >= 0 && (type <= 41 || tiles.containsKey(i))) {
+            try {
+                if (rb.renderBlockByRenderType(b, x, y, z)) return;
+            } catch (RuntimeException ignored) {/* Mod models may require client-world services. */}
+        }
+        rb.setRenderBounds(0, 0, 0, 1, 1, 1);
+        rb.renderStandardBlock(b, x, y, z);
+    }
+
+    private static final float[] SHADE = { .5f, 1, .8f, .8f, .6f, .6f };
+
+    /** Decode compact quad instances on the render thread so texture overrides still use the current atlas. */
+    void submit(PortalMesh.Part part, int pass) {
+        if (part.fallback.length == 0 && (pass == 1 || part.quads.length == 0)) return;
+        RenderBlocks rb = new RenderBlocks(this);
+        Tessellator t = Tessellator.instance;
+        t.startDrawingQuads();
+        try {
+            if (pass == 0 && part.quads.length != 0) {
+                rb.setRenderBounds(0, 0, 0, 1, 1, 1);
+                for (int quad : part.quads) {
+                    int i = quad >>> 3 & 65535, face = quad & 7, light = quad >>> 19;
+                    int x = i % 33 - 16, z = i / 33 % 33 - 16, y = i / 1089 - 16;
+                    Block block = getBlock(x, y, z);
+                    IIcon icon = rb.getBlockIcon(block, this, x, y, z, face);
+                    float shade = SHADE[face];
+                    t.setColorOpaque_F(shade, shade, shade);
+                    t.setBrightness(light << 20 | light << 4);
+                    switch (face) {
+                        case 0:
+                            rb.renderFaceYNeg(block, x, y, z, icon);
+                            break;
+                        case 1:
+                            rb.renderFaceYPos(block, x, y, z, icon);
+                            break;
+                        case 2:
+                            rb.renderFaceZNeg(block, x, y, z, icon);
+                            break;
+                        case 3:
+                            rb.renderFaceZPos(block, x, y, z, icon);
+                            break;
+                        case 4:
+                            rb.renderFaceXNeg(block, x, y, z, icon);
+                            break;
+                        case 5:
+                            rb.renderFaceXPos(block, x, y, z, icon);
+                            break;
+                        default:
+                            throw new IllegalArgumentException("invalid portal face");
+                    }
+                }
+            }
+            for (int i : part.fallback) nativeBlock(i, pass, rb);
         } finally {
             t.draw();
         }

@@ -56,7 +56,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
         final long started;
         final boolean still;
         final SceneQuality quality;
-        long seen, token, requestedAt, nextRequest, nextFrame;
+        long seen, lastVisible, token, requestedAt, nextRequest, nextFrame;
         boolean failed;
 
         View(ProjectorTile gate) {
@@ -113,6 +113,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             views.put(t, view);
         }
         view.seen = frame;
+        view.lastVisible = System.nanoTime();
         if (experiment(view)) {
             if (!view.image.ready()) return false;
             rendering = true;
@@ -158,9 +159,18 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             .iterator();
         while (visible.hasNext()) {
             View view = visible.next();
-            if (view.seen != frame || mc.thePlayer == null
-                || mc.theWorld != view.gate.getWorldObj()
-                || !view.matches()) {
+            if (mc.thePlayer == null || mc.theWorld != view.gate.getWorldObj() || !view.matches()) {
+                release(view);
+                visible.remove();
+                continue;
+            }
+            if (view.seen != frame) {
+                // Keep an already prepared view warm through brief frustum misses, without polling hidden gates.
+                if (experiment(view) && TerminalConfig.asyncPortalMeshes
+                    && System.nanoTime() - view.lastVisible < 350_000_000L) {
+                    double[] d = ray(view.gate, event.renderTickTime);
+                    if (SceneView.inRange(d[0], d[1], d[2])) continue;
+                }
                 release(view);
                 visible.remove();
                 continue;
@@ -189,6 +199,7 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
             }
         }
         if (views.isEmpty()) return;
+        if (qualityEnabled() && TerminalConfig.asyncPortalMeshes) AsyncScene.pump();
         long tick = mc.theWorld.getTotalWorldTime();
         if (requestTick != tick) {
             requestTick = tick;
@@ -197,9 +208,9 @@ public final class SceneClient implements net.minecraft.client.resources.IResour
         // Oldest deadline first. Frames already received remain visible while other gates obtain their data.
         while (sentThisTick < 2) {
             View due = null;
-            for (View view : views.values())
-                if (!view.failed && view.nextRequest <= tick && (due == null || view.nextRequest < due.nextRequest))
-                    due = view;
+            for (View view : views.values()) if (view.seen == frame && !view.failed
+                && view.nextRequest <= tick
+                && (due == null || view.nextRequest < due.nextRequest)) due = view;
             if (due == null) break;
             request(due, tick);
             sentThisTick++;

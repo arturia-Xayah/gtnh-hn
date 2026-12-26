@@ -41,6 +41,7 @@ final class SceneImage {
 
     private LiveWindow window;
     private SceneSections sections;
+    private AsyncScene async;
     private Map<Integer, SceneMotion> motion;
     private SceneQuality.Clock clock;
     private PortalLens lens;
@@ -53,7 +54,8 @@ final class SceneImage {
         if (live && window == null) {
             window = new LiveWindow();
             clock = new SceneQuality.Clock();
-            sections = new SceneSections();
+            if (dev.structureterminal.TerminalConfig.asyncPortalMeshes) async = new AsyncScene();
+            else sections = new SceneSections();
             motion = new HashMap<>();
         }
         NBTTagCompound next = reply.getCompoundTag("view");
@@ -72,12 +74,14 @@ final class SceneImage {
                 }
             } else if (reply.hasKey("terrain")) cells = reply.getIntArray("terrain");
             else if (live && id != revision) cells = null;
-            if (live) sections.invalidate(metadata ? null : delta);
+            if (live && async == null) sections.invalidate(metadata ? null : delta);
             if (cells == null || cells.length != dev.structureterminal.projection.SceneView.VOLUME) {
                 reset();
                 return;
             }
-            terrain = new SceneTerrain(cells, next);
+            SceneTerrain previous = terrain;
+            terrain = new SceneTerrain(cells, next, async == null ? null : previous);
+            if (async != null) async.update(terrain, previous, delta);
             dirty = true;
         }
         revision = id;
@@ -146,6 +150,8 @@ final class SceneImage {
             }
             image = null;
         }
+        if (async != null) async.dispose();
+        async = null;
         if (sections != null) sections.dispose();
         window = null;
         sections = null;
@@ -162,6 +168,12 @@ final class SceneImage {
     boolean live(Projection gate, Projection.Path path, int transparency, long frame, double now,
         SceneQuality quality) {
         if (window == null) return false;
+        if (async != null && async.failed) {
+            async = null;
+            sections = new SceneSections();
+            clock = new SceneQuality.Clock();
+        }
+        if (async != null && !async.lists.ready()) return false;
         PortalLens current = window.read(gate, quality);
         if (current == null) return false;
         if (clock.redraw(frame, System.nanoTime(), current.back, quality.fps)) {
@@ -250,8 +262,9 @@ final class SceneImage {
             GL11.glAlphaFunc(GL11.GL_GREATER, .05f);
             mc.getTextureManager()
                 .bindTexture(TextureMap.locationBlocksTexture);
-            if (lens != null) sections.compile(terrain);
-            else if (dirty) {
+            // Asynchronous lists are committed at frame end. Never wait for a worker here.
+            if (lens != null && async == null) sections.compile(terrain);
+            else if (lens == null && dirty) {
                 if (mesh == 0) mesh = GL11.glGenLists(2);
                 for (int i = 0; i < 2; i++) {
                     GL11.glNewList(mesh + i, GL11.GL_COMPILE);
@@ -267,7 +280,8 @@ final class SceneImage {
             GL11.glTranslated(-.5, -view.getDouble("cy"), -.5);
             GL11.glDisable(GL11.GL_BLEND);
             try {
-                if (lens != null) sections.draw(0);
+                if (async != null) async.lists.draw(0, lens, facing(), view.getDouble("cy"));
+                else if (lens != null) sections.draw(0);
                 else GL11.glCallList(mesh);
             } finally {
                 GL11.glPopMatrix();
@@ -291,7 +305,8 @@ final class SceneImage {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glTranslated(-.5, -view.getDouble("cy"), -.5);
-            if (lens != null) sections.draw(1);
+            if (async != null) async.lists.draw(1, lens, facing(), view.getDouble("cy"));
+            else if (lens != null) sections.draw(1);
             else GL11.glCallList(mesh + 1);
             rendered = true;
             needsFrame = false;
