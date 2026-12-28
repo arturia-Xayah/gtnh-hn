@@ -22,6 +22,12 @@ When moving from GTNH 2.9.1 to 2.9.3, replace HN manually. The in-game updater o
 
 Dependencies are supplied by the target pack: GregTech, StructureLib, GTNHLib, AE2, ModularUI2 and UniMixins. The former standalone mods are not required.
 
+## Quest book
+
+Open **GTNH-HN · 少点几下** at the end of the quest book. This chapter is written in Chinese. The arrows show prerequisites. Existing GTNH progress counts automatically. Item checks leave items in your inventory. Tick the box on reading pages when you finish.
+
+There is no need to import quests or reload defaults. If a custom book lacks a required GTNH quest, HN skips the chapter and logs the missing prerequisite. Check the client and server versions and the server log before changing your book.
+
 ---
 
 Related guides: [Client updates](updates.md) · [Compatibility and configuration](compatibility.md)

@@ -37,6 +37,8 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 本地实验版，尚未发布。正式版为 0.4.4。[传送门画质设置与回退](docs/wiki/zh/portal-projector.md)
 
+打开任务书，翻到末尾的 **GTNH-HN · 少点几下**。本地版会自动为新世界和旧存档添加这一章。联机时请同步更新服务端。
+
 1. 从 [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) 下载对应 GTNH 版本的 JAR，放入 `mods`；联机客户端和服务器使用相同版本。
 2. 替换旧版 GTNH-HN／GTNH现代化升级／结构终端 JAR，并移除重复安装的独立 AE Order Optimizer、Plasma Forge Power、AE Storage Vault。
 3. 升级前备份整个世界。**使用 0.2.x 聚合器的存档需先导出库存**，按[升级说明](docs/wiki/zh/installation.md)迁移。

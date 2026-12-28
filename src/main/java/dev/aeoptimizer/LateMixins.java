@@ -62,6 +62,7 @@ public final class LateMixins implements ILateMixinLoader {
                 "SessionCountMixin",
                 "DualityMixin",
                 "CpuDiagnosticsMixin"));
+        if (mods.contains("betterquesting")) mixins.add("BetterQuestingChapterMixin");
         if (mods.contains("neenergistics")) {
             mixins.add("NEIPatternPacketAccessor");
             mixins.add("NEIPatternRenameMixin");

@@ -1,0 +1,991 @@
+{
+  "references": {
+    "R01": {
+      "uuid": "00000000-0000-0000-0000-000000000530",
+      "name": "Pattern Terminal"
+    },
+    "R02": {
+      "uuid": "00000000-0000-0000-0000-000000000519",
+      "name": "For Fluid Recipes"
+    },
+    "R03": {
+      "uuid": "00000000-0000-0000-0000-000000000ac3",
+      "name": "Short Guide - Autocrafting"
+    },
+    "R04": {
+      "uuid": "00000000-0000-0000-0000-00000000052e",
+      "name": "Co-Processing"
+    },
+    "R05": {
+      "uuid": "00000000-0000-0000-0000-000000000533",
+      "name": "To Link P2P Buses"
+    },
+    "R06": {
+      "uuid": "00000000-0000-0000-0000-000000000517",
+      "name": "Interfacing with Inventories"
+    },
+    "R07": {
+      "uuid": "00000000-0000-0000-0000-000000000584",
+      "name": "Assembly Line"
+    },
+    "R08": {
+      "uuid": "00000000-0000-0000-0000-00000000050c",
+      "name": "Storing Your ME Data",
+      "x": 620,
+      "y": 270
+    },
+    "R09": {
+      "uuid": "00000000-0000-0000-0000-0000000005d5",
+      "name": "Tier 6 (LuV)",
+      "x": 806,
+      "y": 270
+    },
+    "R10": {
+      "uuid": "00000000-0000-0000-0000-000000000859",
+      "name": "ME Controller"
+    },
+    "R11": {
+      "uuid": "00000000-0000-0000-0000-000000000514",
+      "name": "Wireless Applied Energistics Terminal"
+    },
+    "R12": {
+      "uuid": "00000000-0000-0000-0000-0000000004bc",
+      "name": "Starting Fusion",
+      "x": 438,
+      "y": 615
+    },
+    "R13": {
+      "uuid": "00000000-0000-0000-0000-000000000516",
+      "name": "Interfacing with Machines",
+      "x": 345,
+      "y": 266
+    },
+    "R14": {
+      "uuid": "00000000-0000-0000-0000-000000000518",
+      "name": "Interfacing with Tanks"
+    },
+    "R15": {
+      "uuid": "7fa22281-252a-4db0-a87d-36895cb9cb46",
+      "name": "Advanced Level Emitter",
+      "x": 482,
+      "y": 446
+    }
+  },
+  "quests": [
+    {
+      "key": "00",
+      "title": "少点几下",
+      "description": "搭一座高炉，最费手的往往是第二座。\n\n想把机器搭起来，先拿高级结构终端。想让一排机器分着干活，从「AE 自动合成」里的接口 P2P 开始。只想把一柜子元件收起来？右边的「仓储与物流」里有一座空心仓库。\n\n§1从主机沿箭头往外看。几条箭头分开时，可以任选一篇先读。物品只检查背包，读完说明打勾就好。§r",
+      "icon": {
+        "id": "minecraft:book"
+      },
+      "x": 58,
+      "y": 222,
+      "requires": []
+    },
+    {
+      "key": "A01",
+      "title": "高级结构终端",
+      "description": "投影仪、末影珍珠和书放在一起，无序合成。\n\n潜行右键空气，先选「建造」。右键主机查看投影，确认朝向后再潜行右键主机。缺料的位置会空着，带齐材料再点一次即可。\n\n§1想从 ME 网络拿材料，随身带上已绑定、有电的无线终端，并确认自己有提取权限。§r",
+      "icon": {
+        "id": "gtnh-hn:structure_terminal"
+      },
+      "x": 69,
+      "y": 556,
+      "requires": [],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:structure_terminal"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "minecraft:ender_pearl",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "key": "A02",
+      "title": "这半圈线圈留着吧",
+      "description": "线圈已经放了一半？把线圈等级留在「自动」，终端会先沿用这一圈的等级。\n\n想指定材料，点右侧三角，悬停看线圈热容。玻璃先选电压，再从同一档里挑具体型号。保留该档的「自动」，终端会优先找已经装过的玻璃。\n\n§1有些机器只认固定型号。投影里仍是原来的玻璃时，先看这台机器是否支持 glass 通道。§r",
+      "icon": {
+        "id": "minecraft:blaze_powder"
+      },
+      "x": 153,
+      "y": 556,
+      "requires": [
+        "A01"
+      ]
+    },
+    {
+      "key": "A03",
+      "title": "再加一段",
+      "description": "按 Page Up 或 Page Down 翻页，鼠标移到选项上就能看到投影仪的通道名。\n\n蒸馏塔想再高一段，先改重复次数再看投影。填 0 会回到机器允许的最小结构。长度和锅炉宽度各有自己的设置。\n\n§1勾选「无仓室」后，能用外壳填的位置就不放仓室。机器指定的专用仓位仍要自己留出来。§r",
+      "icon": {
+        "id": "minecraft:iron_bars"
+      },
+      "x": 69,
+      "y": 620,
+      "requires": [
+        "A01"
+      ]
+    },
+    {
+      "key": "A04",
+      "title": "只换线圈",
+      "description": "停机后选「替换」，勾上「仅替换线圈」，再潜行右键主机。装入的新线圈会换回旧线圈，仓室留在原处。\n\n「拆除」默认保留仓室。去掉勾选就只留主机。拆之前先把仓里的物品和流体取走，掉落规则和正常拆机一样。\n\n§4AE 模式下拆回的材料只送进网络。发现有方块留在原地，先查剩余空间、无线范围和存入权限。§r",
+      "icon": {
+        "id": "minecraft:iron_pickaxe"
+      },
+      "x": 153,
+      "y": 620,
+      "requires": [
+        "A01"
+      ]
+    },
+    {
+      "key": "A05",
+      "title": "填充机往左铺三格",
+      "description": "打开填充机或建筑师工作台的「范围设置」。站在机器后面朝前看，正前方第一格已经算在范围里。\n\n宽填 −3、高填 2、深填 4。点「预览范围」，绕到侧面看一眼，两层合计 24 格。线框会保留 60 秒。\n\n§1重进界面时草稿还在。点「应用范围」才会改动工区，点「重置」可找回当前范围。深度只收正数。§r",
+      "icon": {
+        "id": "minecraft:brick_block"
+      },
+      "x": 237,
+      "y": 556,
+      "requires": []
+    },
+    {
+      "key": "A06",
+      "title": "转个弯，工区也跟着转",
+      "description": "正常挖下填充机或建筑师工作台，已经应用的尺寸会跟着机器走。重新放置后从新正面起算。\n\n用物质操纵者复制，先把预览旋转 90°。每台机器前面的蓝框就是落地后的工作范围。\n\n§1只预览过的草稿不会变成新机器的实际工区。§r",
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "x": 237,
+      "y": 620,
+      "requires": [
+        "A05"
+      ]
+    },
+    {
+      "key": "B01",
+      "title": "原料上的小加号",
+      "description": "在样板终端写配方时，看看原料右上角。带「＋」的物品或流体，在当前网络里已经有合成样板。\n\n铁板有加号，下单却还缺料？点回铁板的配方，看看铁锭和上游原料够不够。\n\n§1不用装下单优化元件。改过名字的原料可能需要另一张样板。§r",
+      "icon": {
+        "id": "appliedenergistics2:item.ItemMultiPart",
+        "damage": 340
+      },
+      "x": 65,
+      "y": 266,
+      "requires": [
+        "R01"
+      ]
+    },
+    {
+      "key": "B02",
+      "title": "一个槽，三十六张样板",
+      "description": "手持集成样板右键，打开 4 行 9 列。把同一台机器的加工样板放进去，再将整包塞进接口的一个样板槽。\n\n接口终端可以按包里的原料和产物搜索。要改其中一张，先把整包取出来。\n\n§1含流体的样板仍要放在二合一接口里。整包不能再套一包，机器并行也不会跟着增加。§r",
+      "icon": {
+        "id": "gtnh-hn:integrated_pattern"
+      },
+      "x": 121,
+      "y": 266,
+      "requires": [
+        "R01",
+        "R02"
+      ],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:integrated_pattern"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 52,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "key": "B03",
+      "title": "给接口打个包",
+      "description": "等手上的订单跑完，拿 ME 打包胶带潜行右键接口，捡起包装物，到新位置右键放下。\n\n线缆上有好几片接口也没关系，胶带只取下瞄准的那一片。驱动器搬家时，里面的存储元件也会一起带走。\n\n§1样板、升级卡、缓存和优先级都会保留。设备暂时离网，进行中的合成可能中断。§r",
+      "icon": {
+        "id": "gtnh-hn:me_packing_tape"
+      },
+      "x": 547,
+      "y": 266,
+      "requires": [
+        "R08"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:me_packing_tape",
+          "damage": 32767
+        }
+      ],
+      "rewards": [
+        {
+          "id": "dreamcraft:CoinTechnicianII"
+        }
+      ]
+    },
+    {
+      "key": "B04",
+      "title": "箱子留下，东西带走",
+      "description": "随身带一台已配对的无线终端，手持 ME 库存转存器潜行右键容器。第一次使用会记住网络。\n\n要换绑，潜行右键目标网络的安全终端。转存 ME 箱子时只取出库存，元件留在箱内。GT 总线、仓、超级箱和超级缸也能用。\n\n§1网络装不下时，剩余物资先留在原处。工具提示有暂存物资时，腾出空间再用一次。§r",
+      "icon": {
+        "id": "gtnh-hn:me_transfer"
+      },
+      "x": 482,
+      "y": 266,
+      "requires": [
+        "R11"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:me_transfer"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "dreamcraft:CoinTechnicianII"
+        }
+      ]
+    },
+    {
+      "key": "B05",
+      "title": "三份镓箔，各走各的",
+      "description": "装配线连续三片都要镓箔，分配网却把它们全送进了第一片。要让网络分得清，给后两份起个名字。\n\n打开下单优化元件，启用「装配线自动重命名」，再从 NEI 导入配方。第一份仍叫镓箔，后两份依次叫「重命名1」「重命名2」。\n\n§1每份的数量和位置不变。已经写好的样板要重新导入，流体和有自定义名称的原料保持原样。§r",
+      "icon": {
+        "id": "minecraft:gold_ingot"
+      },
+      "x": 235,
+      "y": 326,
+      "requires": [
+        "R07",
+        "R01",
+        "C01"
+      ]
+    },
+    {
+      "key": "B06",
+      "title": "谁来做「重命名2」？",
+      "description": "再打开「导入时生成改名样板」。手边多备两张空白样板，给背包留两个空位，然后重新导入那张装配线配方。\n\n缺少的辅助加工样板会放进背包。把它们分别装到成型机接口上，名称模具写成「重命名1」和「重命名2」，常驻机内。\n\n§1名称里的数字前面没有空格。主样板还要在终端里点一次编码。§r",
+      "icon": {
+        "id": "minecraft:name_tag"
+      },
+      "x": 317,
+      "y": 326,
+      "requires": [
+        "B05"
+      ]
+    },
+    {
+      "key": "C01",
+      "title": "ME 下单优化元件",
+      "description": "把元件接在发起订单的那张网上。主网提供样板、子网下单时，看的是子网有没有这个元件。\n\n右键打开设置。详细报告能帮你找样板，装配线改名默认关闭，ME 输出临时超限默认开启。\n\n§1同一张网只留一个有效元件。并网后若出现冲突，先取下多余的那一个。§r",
+      "icon": {
+        "id": "gtnh-hn:core"
+      },
+      "x": 153,
+      "y": 386,
+      "requires": [
+        "R03"
+      ],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:core"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 52,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "key": "C02",
+      "title": "配方绕回来了",
+      "description": "做 A 要 B，做 B 又要 A。沿着聊天里带下划线的产物往回找，给其中一项换条有独立原料的路线。\n\n另一种会中止计算的情况是同一张样板声明了多个输出。重新编码时只列主产物，机器实际产出的副产物仍要有地方放。\n\n§1优化器检查本次选中的合成路径。别的机器上有一张无关的循环样板，不必先把全厂拆开检查。§r",
+      "icon": {
+        "id": "minecraft:redstone"
+      },
+      "x": 71,
+      "y": 326,
+      "requires": [
+        "C01"
+      ]
+    },
+    {
+      "key": "C03",
+      "title": "同一个头盔，两张样板",
+      "description": "假设你写了两张测试样板，一张用铁锭，一张用金锭，两张都产出同一个头盔。详细报告会提示这个头盔有两个配方，计算仍能继续。\n\n点聊天里带下划线的产物名。同维度已加载的接口会高亮 30 秒，跨维度则给出维度和坐标。\n\n§1定位链接保留 10 分钟。接口搬家后，重新下单计算就能取得新位置。§r",
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "x": 153,
+      "y": 326,
+      "requires": [
+        "C01"
+      ]
+    },
+    {
+      "key": "C04",
+      "title": "把并行装进 CPU",
+      "description": "把高并行合成协处理器装入合成 CPU，原来的协处理器也可以留下。16,384 核配上 4,096 核，共贡献 20,480 并行。\n\n四档依次需要 UIV、UMV、UXV、MAX 电路。组装机电压各低一档，放入 1 个合成单元、2 个对应电路，加工 5 秒。\n\n§1CPU 可以多投几套料。机器自己一次能做几套，仍看它的并行和供电。§r",
+      "icon": {
+        "id": "gtnh-hn:high_core_unit"
+      },
+      "x": 177,
+      "y": 266,
+      "requires": [
+        "R04"
+      ],
+      "any": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:high_core_unit"
+        },
+        {
+          "id": "gtnh-hn:high_core_unit",
+          "damage": 1
+        },
+        {
+          "id": "gtnh-hn:high_core_unit",
+          "damage": 2
+        },
+        {
+          "id": "gtnh-hn:high_core_unit",
+          "damage": 3
+        }
+      ],
+      "rewards": [
+        {
+          "id": "dreamcraft:CoinTechnicianIV"
+        }
+      ]
+    },
+    {
+      "key": "C05",
+      "title": "一万套要发几次？",
+      "description": "如果 CPU 有 4,096 并行，库存、电力和接收空间都够，一万套加工配方可以分三批送出。\n\n第一批 4,096 套，第二批 4,096 套，最后 1,808 套。样板本身保持一套的用量就行。\n\n§1严格阻挡且没有批量卡时仍逐套发送。无协处理器或接收端不支持批量时，也别指望一批全送完。§r",
+      "icon": {
+        "id": "appliedenergistics2:tile.BlockCraftingUnit",
+        "damage": 1
+      },
+      "x": 71,
+      "y": 446,
+      "requires": [
+        "C01",
+        "R04"
+      ]
+    },
+    {
+      "key": "C06",
+      "title": "三张卡，三个位置",
+      "description": "发料口限制一批能发多少，接收口检查子网什么时候能再进料。想让一片只收一种材料，去找通往那一片的存储总线。\n\n限制批量发配卡装在发送接口。数量限制卡和高级阻挡卡一起装在接收接口。种类限制卡装在分配网的存储总线上。\n\n[img height=83]gtnh-hn:textures/quests/cards.png[/img]\n§1用接口 P2P 时，批量卡插在各自给机器发料的输出端。§r",
+      "icon": {
+        "id": "appliedenergistics2:item.ItemMultiMaterial",
+        "damage": 26
+      },
+      "x": 233,
+      "y": 266,
+      "requires": []
+    },
+    {
+      "key": "D01",
+      "title": "一批最多发六套",
+      "description": "把限制批量发配卡装进发送接口，点左侧数量按钮。物品按每种的件数算，流体按每种的 mB 算，最后再看样板套数。\n\n每套用 4 个铁锭和 250 mB 水。填 32 件、2,500 mB、6 套，分别能发 8、10、6 套。取最小值，一次最多发 6 套。\n\n§1填 0 取消该项限制。单套就超过上限时会暂停，悬停数量按钮可看原因。支持 2^10、(2+3)*64 等表达式。§r",
+      "icon": {
+        "id": "gtnh-hn:batch_dispatch_limit_card"
+      },
+      "x": 235,
+      "y": 386,
+      "requires": [
+        "C01"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:batch_dispatch_limit_card"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "minecraft:comparator",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "D02",
+      "title": "什么时候才检查子网？",
+      "description": "让发料接口开启阻挡，再把高级阻挡卡装到接收子网的接口上。\n\n严格阻挡每次发料前都检查。发送端装批量卡且下单网有优化器时，可以整批进入，下一批再检查。\n\n§1智能阻挡连续发送同一配方时可能跳过检查。换配方才重新检查，批量卡依旧限制每批套数。§r",
+      "icon": {
+        "id": "appliedenergistics2:item.ItemMultiMaterial",
+        "damage": 63
+      },
+      "x": 289,
+      "y": 266,
+      "requires": [
+        "R13"
+      ]
+    },
+    {
+      "key": "D03",
+      "title": "上限写了 100，怎么进了 154？",
+      "description": "数量限制卡和高级阻挡卡要装在同一个接收接口。物品与流体可分别启用，所有已启用的条件都得满足。\n\n阈值 100、库存 90，检查时可以放行。再进 64 件就有 154 件，下次检查才会拦住。铁和铜各 60 件时，求和会拦，按种类单算就能过。\n\n§1智能阻挡续发同配方可能跳过检查。建议用在 64 种以内的小子网，供货槽留空才能检查整个子网。§r",
+      "icon": {
+        "id": "gtnh-hn:subnet_quantity_limit_card"
+      },
+      "x": 401,
+      "y": 266,
+      "requires": [
+        "R13"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:subnet_quantity_limit_card"
+        },
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 63
+        }
+      ],
+      "rewards": [
+        {
+          "id": "dreamcraft:CoinTechnicianII"
+        }
+      ]
+    },
+    {
+      "key": "D04",
+      "title": "一根总线，一个名额",
+      "description": "把种类限制卡装在通往独立子网的存储总线上。第一种成功存入的原料占住名额，取空后就能换料。\n\n二合一存储总线只有一个名额。先放铁就不能再进水，铁取完后水才能进。各种编号的 GT 编程电路都不占名额。\n\n§1从别处混进了两种材料？先取到只剩一种，才会重新接收同类材料。§r",
+      "icon": {
+        "id": "gtnh-hn:kind_limit_card"
+      },
+      "x": 391,
+      "y": 341,
+      "requires": [
+        "R06"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:kind_limit_card"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "minecraft:chest",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "key": "D05",
+      "title": "接口 P2P 的样板放哪儿？",
+      "description": "打开接口 P2P 输入端，把加工样板放进隧道自己的样板槽。旁边另放的 ME 接口有自己的槽，两者不共用。\n\n要发流体就用二合一接口 P2P。输出端正面对准各自的子网接收接口，用记忆卡绑定到同一个输入端。\n\n§1在输入端选分批模式，在每个输出端设批量限制。普通 ME 频道隧道只延伸网络。§r",
+      "icon": {
+        "id": "ae2fc:part_fluid_p2p_interface"
+      },
+      "x": 235,
+      "y": 446,
+      "requires": [
+        "R05",
+        "C01"
+      ]
+    },
+    {
+      "key": "D06",
+      "title": "十套分给四台",
+      "description": "四个出口都能收料时，批次均分可以把十套分成 3、3、2、2。下一批多出来的两套会轮给其他出口。\n\n每一份都按完整配方拆，物品和流体按原比例一起走。某一口忙时，那份先等，其他出口照常收料。\n\n§1换回「默认」就沿用原有的发配顺序。§r",
+      "icon": {
+        "id": "minecraft:comparator"
+      },
+      "x": 153,
+      "y": 446,
+      "requires": [
+        "D05"
+      ]
+    },
+    {
+      "key": "D07",
+      "title": "从头来，还是接着走？",
+      "description": "三个出口按优先级从高到低排成 A、B、C。假设每次一口能接完整批，而且三口一直有空。\n\n「接续上次」前三批依次给 A、B、C。走完一轮后等 10 tick，再从头开始。「顺序优先」每批都从 A 开始，A 能全收，三批就都给 A。\n\n§1忙碌的出口会跳过。同优先级的出口按固定位置排序。§r",
+      "icon": {
+        "id": "appliedenergistics2:item.ToolMemoryCard"
+      },
+      "x": 317,
+      "y": 446,
+      "requires": [
+        "D05"
+      ]
+    },
+    {
+      "key": "D08",
+      "title": "限了五套，最后却收了二十套",
+      "description": "顺序优先，A 的优先级高，批量卡限 5 套，B 不限。两边一直有空。\n\nCPU 一次发 20 套，A 收 5 套，余下 15 套给 B。要是 CPU 分四次各发 5 套，每次都从 A 开始，最后 A 就可能收到全部 20 套。\n\n[img height=83]gtnh-hn:textures/quests/split.png[/img]\n§1批量卡管的是单批。想让下一批换个出口，从「接续上次」试起。§r",
+      "icon": {
+        "id": "minecraft:paper"
+      },
+      "x": 317,
+      "y": 386,
+      "requires": [
+        "D01",
+        "D07"
+      ]
+    },
+    {
+      "key": "E01",
+      "title": "一根总线，看两边库存",
+      "description": "把 ME 二合一存储总线装在 A 网线缆上，正面对准 B 网的二合一接口。一个频道就能让 A 网访问 B 网开放的物品和流体。\n\n筛选表留空，两类都能通过。只标水，铁锭也会被挡住。想让两者都能进出，把铁锭也拖进去。\n\n§1反相卡作用于整张表，模糊卡只影响物品。默认有 18 格，每张容量卡加 9 格，最多 63 格。§r",
+      "icon": {
+        "id": "gtnh-hn:dual_storage_bus"
+      },
+      "x": 482,
+      "y": 326,
+      "requires": [
+        "R14"
+      ],
+      "detect": [
+        {
+          "id": "gtnh-hn:dual_storage_bus"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 27,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "E02",
+      "title": "物品和流体一起标",
+      "description": "二合一 ME 输入总线有 16 个共用标记槽。标两种物品和一种流体后，还能再标 13 种。右边显示网络中的可用数量。\n\n默认组装机配方用的是还没装进外壳的存储组件。把总线单独放进合成栏再取出，就能清掉标记、染色和连接设置。\n\n§1它占的是输入总线位置。有专用流体仓位要求的机器仍要照原结构安装。§r",
+      "icon": {
+        "id": "$input"
+      },
+      "x": 482,
+      "y": 386,
+      "requires": [
+        "R02"
+      ],
+      "main": true,
+      "any": true,
+      "detect": [
+        {
+          "id": "$input"
+        },
+        {
+          "id": "$advancedInput"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 37,
+          "count": 2
+        },
+        {
+          "id": "ae2fc:fluid_part",
+          "damage": 2,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "E03",
+      "title": "让进阶总线自己认料",
+      "description": "把进阶二合一 ME 输入总线接到投料子网，打开自动拉取。先只给这个子网送铁锭和水，等一次刷新，看两种标记是否都出现。\n\n物品和流体交替填入同一组 16 格。原料总是不出现，先检查最低库存和刷新间隔。\n\n§1子网能看见的无关材料也可能占槽。把日常仓库和投料子网分开，用起来会省心很多。§r",
+      "icon": {
+        "id": "$advancedInput"
+      },
+      "x": 547,
+      "y": 386,
+      "requires": [
+        "E02"
+      ],
+      "detect": [
+        {
+          "id": "$advancedInput"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemMultiMaterial",
+          "damage": 38
+        },
+        {
+          "id": "ae2fc:fluid_part",
+          "damage": 3
+        }
+      ]
+    },
+    {
+      "key": "E04",
+      "title": "物品是零，盐酸去哪了？",
+      "description": "大化反刚做完一批盐酸，盯着物品数量看当然是零。把准星移到二合一 ME 输出总线上，找 WAILA 的流体栏和元件缓存。\n\n左槽放物品元件，右槽放流体元件。空槽也有基础缓存，可以放 1,600 件物品和 128,000 mB 流体。\n\n§1安装位置必须同时允许输出总线和输出仓。机器另一面能装输出仓，并不代表这里也能装。§r",
+      "icon": {
+        "id": "$output"
+      },
+      "x": 547,
+      "y": 326,
+      "requires": [
+        "R02"
+      ],
+      "detect": [
+        {
+          "id": "$output"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemBasicStorageCell.16k"
+        },
+        {
+          "id": "ae2fc:fluid_storage16"
+        }
+      ]
+    },
+    {
+      "key": "E05",
+      "title": "四台机器，一个 16k 出口",
+      "description": "四台机器都已经开工，各自产出 10k。要是出口还没来得及往外送，最后两台做完时怎么办？\n\n在出口所在网络的优化元件上开启「ME 输出临时超限」。四批成品可暂存到 40k，后续开工仍按 16k 检查。\n\n§1普通 ME 输出仓、输出总线和二合一版本都支持。保护只接住已开工的产物，长期堆积仍要给下游腾地方。§r",
+      "icon": {
+        "id": "minecraft:chest"
+      },
+      "x": 71,
+      "y": 386,
+      "requires": [
+        "C01"
+      ]
+    },
+    {
+      "key": "E06",
+      "title": "只剩一个电路，也算空",
+      "description": "在 ME 进阶发信器上选两行，第一行设「全部物品 < 2」，第二行设「全部流体 < 1」，两行用 AND 连接。\n\n子网常驻一枚编程电路时，只剩电路就亮灯。加水后熄灭，排空水又会亮。没有常驻物品就把第一行改成小于 1。\n\n§1物品按件，流体按 mB。读数有刷新间隔，不能拿它拦同一 tick 的第二次写入。§r",
+      "icon": {
+        "id": "minecraft:redstone_torch"
+      },
+      "x": 547,
+      "y": 446,
+      "requires": [
+        "R15"
+      ]
+    },
+    {
+      "key": "E07",
+      "title": "装配线，一片一张网",
+      "description": "从分配网向三片各接一根存储总线。每根装种类限制卡，优先级依次设为 3、2、1。三个接收接口后面各用一张独立子网。\n\n先用铁、铜、锡看分配顺序。换成三份镓箔时，给后两份改名，否则第一片仍会接收后续镓箔。\n\n§1每片都要能放下自己的整批材料。第一片装不下，余下的铁就可能抢走第二片的位置。§r",
+      "icon": {
+        "id": "appliedenergistics2:tile.BlockInterface"
+      },
+      "x": 391,
+      "y": 426,
+      "requires": [
+        "R07",
+        "D04"
+      ]
+    },
+    {
+      "key": "F00",
+      "title": "四个方块，做一个外壳",
+      "description": "备好 4 个 LuV 机器方块。已经做成 ME 谐振外壳的话，背包里放 1 个成品也行。\n\n四角各放一个 ME 驱动器，四边各放一个 LuV 机器方块，正中放超导线圈。一次做一个外壳。\n\n§1普通结构要 23 个外壳，合计 92 个驱动器、92 个机器方块和 23 个线圈。加装退件总线就少做一个外壳。§r",
+      "icon": {
+        "id": "gtnh-hn:resonance_casing"
+      },
+      "x": 713,
+      "y": 270,
+      "requires": [
+        "R09",
+        "R08"
+      ],
+      "any": true,
+      "detect": [
+        {
+          "id": "gregtech:gt.blockcasings",
+          "damage": 6,
+          "count": 4
+        },
+        {
+          "id": "gtnh-hn:resonance_casing"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:tile.BlockDrive",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "F01",
+      "title": "ME 元件聚合存储器",
+      "description": "把一柜子存储元件交给一台主机，物品和流体就能共用这些容量。\n\n§1搭一个 3×3×3 的空心立方体§r\n主机放在任意一面的正中央，朝外。中央那一格留空。\n[img height=83]gtnh-hn:textures/quests/vault.png[/img]\n§1备料§r　23 个 ME 谐振外壳、1 个普通 GT 输入总线、1 个 ME 端口。\n\n要退回空元件，用普通 GT 物品输出总线换掉一个外壳。",
+      "icon": {
+        "id": "gtnh-hn:controller"
+      },
+      "x": 713,
+      "y": 383,
+      "requires": [
+        "F00"
+      ],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:controller"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "appliedenergistics2:item.ItemAdvancedStorageCell.4096k",
+          "count": 2
+        },
+        {
+          "id": "ae2fc:fluid_storage4096",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "F02",
+      "title": "挂到 ME 上，还是往外搬？",
+      "description": "平时想在 ME 终端里存取库存，装「ME 存储链接仓」。右键就能调优先级，也可以用网络的存储整理功能。\n\n要把库存转进另一套存储，换成「ME 元件聚合存储器输出总线」。终端里只能看到已经搬过去的部分。\n\n§1两种 ME 端口选一个，接到有电且有空闲频道的线缆上。普通 GT 退件总线可以另外装。§r",
+      "icon": {
+        "id": "gtnh-hn:access"
+      },
+      "x": 620,
+      "y": 325,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "F03",
+      "title": "元件里的东西会去哪儿？",
+      "description": "普通元件里还有东西也能放。把它放进普通 GT 输入总线，打开主机的自动吸收。仓库会先收下物品、流体和升级卡，再把元件容量加进去。\n\n打开主机的「元件明细」，就能看到每种元件收了多少枚，给仓库添了多少容量。原来的分区设置不会带进仓库。\n\n[img height=83]gtnh-hn:textures/quests/cells.png[/img]\n§1数字奇点和人造宇宙元件要先清空。数字奇点按原容量加 1 再除以 32,768，人造宇宙按原容量计入。§r",
+      "icon": {
+        "id": "appliedenergistics2:item.ItemAdvancedStorageCell.4096k"
+      },
+      "x": 620,
+      "y": 383,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "F04",
+      "title": "一个字节能装多少？",
+      "description": "1 字节能装 8 件物品，或者 2,048 mB 流体。两种可以混放，每放 1 件物品就少 256 mB 流体空间。\n\n只剩 1 字节，放进 1 个铁锭，还能倒进 1,792 mB 水。换一种物品不会另收类型开销。\n\n§1网络工具的物品页和流体页都算进了同一块空闲空间，两页的数字别相加。§r",
+      "icon": {
+        "id": "ae2fc:fluid_storage4096"
+      },
+      "x": 806,
+      "y": 383,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "F05",
+      "title": "把空元件退出来",
+      "description": "额外装一个普通 GT 物品输出总线。打开主机的「元件明细」，选型号、填数量，或者点「全部」再退回。\n\n有 8 枚，空闲容量只够退 3 枚，出口只能放 2 枚，这次就退 2 枚。腾出空间后还能继续。\n\n§1退回来的是空元件，原有库存留在仓库里。这个型号全部退完，数量窗口会自动关闭。§r",
+      "icon": {
+        "id": "minecraft:hopper"
+      },
+      "x": 620,
+      "y": 441,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "F06",
+      "title": "先把水送出去",
+      "description": "接网前先设好筛选。打开聚合器专用输出总线，从 NEI 拖一份水到 4×9 标记区，再连接目标网络。\n\n再标一个铁锭。如果对面暂时不收铁，能接收的水还会继续送。想排除少数材料，可以加反相卡。\n\n§1没有标记也没有矿词条件时会尝试输出全部库存。关掉主机的自动吸收，并不会停掉输出。§r",
+      "icon": {
+        "id": "ae2fc:part_fluid_export"
+      },
+      "x": 806,
+      "y": 325,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "F07",
+      "title": "搬走主机之前",
+      "description": "先完整备份世界，记下总容量和几种库存的数量。正常采掘主机，带着掉落物去新址搭好结构，再对照原来的数字。\n\n主机保存仓库的身份，物品和流体另存在世界数据里。复制主机不会多出一份库存。\n\n§4别用创造模式直接删掉唯一的主机。恢复备份时要一起恢复完整世界，不能只换回主机或单个库存文件。§r",
+      "icon": {
+        "id": "gtnh-hn:me_packing_tape"
+      },
+      "x": 806,
+      "y": 441,
+      "requires": [
+        "F01"
+      ]
+    },
+    {
+      "key": "G01",
+      "title": "无线线缆，一对起步",
+      "description": "一个 ME 控制器、四个普通 P2P 和四个致密能量单元，正好做一对。蓝箭头朝内的一端接电源，金箭头朝外的一端接负载。\n\n两端都选私人频道，创建「工厂_A」，再分别加入。队伍频道和私人频道即使同名也不互通。\n\n§1只认正面。两端和相邻设备都得加载。它不会自动变压，也不能给激光仓供电。§r",
+      "icon": {
+        "id": "gtnh-hn:wireless_cable"
+      },
+      "x": 349,
+      "y": 551,
+      "requires": [
+        "R10"
+      ],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:wireless_cable",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "id": "dreamcraft:CoinTechnicianII",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "key": "G02",
+      "title": "红叹号是谁占了输入？",
+      "description": "一个频道只能有一个有效输入。后来加入的输入会排队，老输入所在区块卸载也不会让位。\n\n点「查看端点详情」，能查到每一端的维度、坐标和传输记录。点同维度的端点可以高亮定位。\n\n§1多个输出按加入顺序接电。前面的负载吃完了，后面的就没电。转动输出端后还要检查导线是否仍然接通。§r",
+      "icon": {
+        "id": "gtnh-hn:wireless_cable"
+      },
+      "x": 438,
+      "y": 551,
+      "requires": [
+        "G01"
+      ]
+    },
+    {
+      "key": "G03",
+      "title": "电送到了吗？",
+      "description": "创造模式下，把电力调试负载的输入面对准导线，再点「启动」。最短看最近 1 秒，最长能看 24 小时。\n\n均压下面写着 1.00 A UHV，表示每个电流包相当于这一档。总共接到了几安培，要看电流栏。\n\n§4它会一直消耗收到的 EU，测完记得关。没有生存配方，也不会把电存起来。§r",
+      "icon": {
+        "id": "gtnh-hn:power_debug"
+      },
+      "x": 527,
+      "y": 551,
+      "requires": []
+    },
+    {
+      "key": "G04",
+      "title": "蓝色 P 按钮",
+      "description": "打开超维度等离子锻炉、聚变或压缩聚变的主机，点蓝色 P。选择输入仓、总线或输入总成的颜色，再填电流和电压。\n\n红色组设 1 A UEV，绿色组设 16 A UMV，无色填 0 或 −1 保持自动。设置从下一轮配方开始生效。\n\n§1能源仓不必染色。换小仓后重新成型，过高的上限会自动下调。换回大仓时记得手动调回来。§r",
+      "icon": {
+        "id": "minecraft:dye",
+        "damage": 1
+      },
+      "x": 349,
+      "y": 615,
+      "requires": []
+    },
+    {
+      "key": "G05",
+      "title": "开机那笔电还得交",
+      "description": "聚变启动看的是 EU，运行时看的是 EU/t。把运行上限调低，开机需要的能量还是那么多。\n\n无色组可以留给低功率常驻配方。需要处理订单时，用 AE 暂停常驻料供应，让原机有机会选到另一份配方。\n\n§1限功不会改变选配方的顺序。预算低于配方的基础耗电时，机器也跑不起来。§r",
+      "icon": {
+        "id": "minecraft:nether_star"
+      },
+      "x": 527,
+      "y": 615,
+      "requires": [
+        "R12"
+      ]
+    },
+    {
+      "key": "H01",
+      "title": "工厂到月面，往返一趟",
+      "description": "做两台投影主机。每台用 1 个 ME 量子链接仓、4 个 ME 量子环和 4 个 IV 电路。\n\n两站分别取名，填入相同频率，各点一次「应用并展开」。出口朝向在到达的那台主机上设置，主机上方留出落脚的地方。\n\n§1同频只能同时开两扇门。频率留空就只展示门面，正好用来试配色。§r",
+      "icon": {
+        "id": "gtnh-hn:portal_projector"
+      },
+      "x": 723,
+      "y": 582,
+      "requires": [],
+      "main": true,
+      "detect": [
+        {
+          "id": "gtnh-hn:portal_projector",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "id": "minecraft:ender_pearl",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "key": "H02",
+      "title": "把门开成一个圆",
+      "description": "方门调宽高，圆面调半径，环带和光环还有内外圈可选。主色和副色定好后，点「世界预览」看看大小。\n\n门面太亮可以调透明度。关掉出发门的声音，这趟传送的两端都会安静，接触门面的涟漪仍会出现。\n\n§1新门和旁边的门重叠时，设置会保存，门会关上。缩小一点再开即可。§r",
+      "icon": {
+        "id": "minecraft:dye",
+        "damage": 12
+      },
+      "x": 634,
+      "y": 551,
+      "requires": [
+        "H01"
+      ]
+    },
+    {
+      "key": "H03",
+      "title": "外观带走，频率留下",
+      "description": "拿 GT 闪存左键源主机，再右键目标主机。门形、颜色、出口朝向、声音和画质都会跟着过去。\n\n工厂站是 01，矿场站是 02。粘贴之后矿场仍然是 02，不过站名也复制过去了，记得改回来。\n\n§1原本关闭的门不会自己打开。GT 数据宝珠用于复制机器功率设置，别和闪存拿混了。§r",
+      "icon": {
+        "id": "minecraft:book"
+      },
+      "x": 634,
+      "y": 615,
+      "requires": [
+        "H01"
+      ]
+    },
+    {
+      "key": "H04",
+      "title": "隔着门看另一边",
+      "description": "站到离门心 16 格以内，打开「目的地画面」。门里能看到出口前方 16 格内已经加载的地形。\n\n在出口放一近一远两根柱子。实时模式下左右移动，画面会跟着变。快照固定朝出口正前方，每 200 tick 更新一次。\n\n§1只有波纹时，先看两端是否都已经展开、频率是否相同，再检查距离和出口区块。§r",
+      "icon": {
+        "id": "appliedenergistics2:tile.BlockQuantumLinkChamber"
+      },
+      "x": 812,
+      "y": 551,
+      "requires": [
+        "H01"
+      ]
+    },
+    {
+      "key": "H05",
+      "title": "门里有点糊",
+      "description": "在「传送设置」里点分辨率调节清晰度，按住 Shift 点击可反向选择。实时模式还能单独调门内画面的 FPS。\n\n多扇门同屏时，先试 30 FPS 和 1,024 像素。一次只改一项，比较画质和流畅度。快照模式只调分辨率。\n\n§4同一扇门的观察者共用设置。实验渲染异常时，可关闭客户端 experimentalPortal 并重启，恢复旧渲染。§r",
+      "icon": {
+        "id": "minecraft:painting"
+      },
+      "x": 812,
+      "y": 615,
+      "requires": [
+        "H01"
+      ]
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 
 ## 0.4.5-alpha.3 — GTNH 2.9.3 · 本地实验 / Unreleased
 
+- 新增任务书章节「GTNH-HN · 少点几下」。52 个任务沿用原版前置进度。实物任务保留材料，说明页读完打勾即可。
+- Added a Chinese quest chapter with 52 tasks, shared GTNH prerequisites, non-consuming item checks and reading checkboxes.
+
 - 修复服务端在开门时短暂卡顿，导致门内只显示波纹、目的地画面延迟约 4 秒的问题。
 - Fixed a roughly four-second delay in showing the destination when the server briefly stalled as a portal opened.
 - 实时传送门默认在后台准备普通方块的可见面，局部更新 GT 机器状态。多门轮流提交分区，完成后一起切换同一批的网格。保留[同步渲染回退开关](docs/wiki/zh/portal-projector.md#后台准备地形)。
