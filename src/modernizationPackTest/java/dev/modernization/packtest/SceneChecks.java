@@ -105,7 +105,18 @@ final class SceneChecks {
             a.started -= Projection.OPEN_TICKS;
             check(SceneService.read(p, q) == null, "disabled gates reject remote views");
             a.configure(a.gate, channel, a.exitFacing, true, a.stationName, true, true, true);
-            a.started -= Projection.OPEN_TICKS;
+            for (int remaining : new int[] { Projection.OPEN_TICKS, 4, 1 }) {
+                a.started = time - Projection.OPEN_TICKS + remaining;
+                NBTTagCompound waiting = SceneService.read(p, q);
+                check(
+                    waiting != null && waiting.getBoolean("sceneReply")
+                        && waiting.getLong("token") == q.getLong("token")
+                        && waiting.getBoolean("busy")
+                        && waiting.getInteger("refreshIn") == remaining
+                        && !waiting.hasKey("view")
+                        && !waiting.hasKey("terrain"),
+                    "opening retry without scene data, ticks remaining: " + remaining);
+            }
             NBTTagCompound save = new NBTTagCompound();
             a.writeToNBT(save);
             ProjectorTile loaded = new ProjectorTile();
@@ -120,6 +131,8 @@ final class SceneChecks {
                 a.xCoord + .5 + 16.001,
                 SceneView.centerY(a.yCoord, a.gate.height) - p.getEyeHeight(),
                 a.zCoord + .5);
+            check(SceneService.read(p, q) == null, "out-of-range player gets no opening reply");
+            a.started = time - Projection.OPEN_TICKS;
             check(SceneService.read(p, q) == null, "16 block request radius");
             p.setPosition(
                 a.xCoord + .5 + 16,
@@ -129,6 +142,11 @@ final class SceneChecks {
             check(
                 first != null && first.hasKey("terrain") && first.getInteger("refreshIn") == 200,
                 "first snapshot at boundary");
+            NBTTagCompound repeat = SceneService.read(p, q);
+            check(
+                repeat.getBoolean("busy") && repeat.getInteger("refreshIn") == SceneView.LIVE_TICKS,
+                "only the first actual scene starts the normal request cooldown");
+            cases.add("opening_retry_token_countdown_range_and_first_scene_throttle");
             int[] terrain = first.getIntArray("terrain");
             check(
                 terrain[SceneView.index(3, 0, 0)] >>> 8 == Block.getIdFromBlock(Blocks.gold_block),

@@ -75,7 +75,6 @@ public final class SceneService {
         ProjectorTile a = (ProjectorTile) te;
         long now = p.worldObj.getTotalWorldTime();
         if (!a.open || !a.sceneEnabled
-            || now - a.started < Projection.OPEN_TICKS
             || !SceneView.inRange(
                 p.posX - x - .5,
                 p.posY + p.getEyeHeight() - SceneView.centerY(y, a.gate.height),
@@ -87,6 +86,14 @@ public final class SceneService {
         NBTTagCompound out = new NBTTagCompound();
         out.setBoolean("sceneReply", true);
         out.setLong("token", request.getLong("token"));
+        // The client's animation can finish before the server has simulated all opening ticks.
+        // A silent drop here would make the client wait for its 80-tick network timeout.
+        long age = now - a.started;
+        if (age < Projection.OPEN_TICKS) {
+            out.setBoolean("busy", true);
+            out.setInteger("refreshIn", Projection.OPEN_TICKS - (int) Math.max(0L, age));
+            return out;
+        }
         Map<ProjectorTile, Long> gates = requested.computeIfAbsent(p, ignored -> new WeakHashMap<>());
         Long last = gates.get(a);
         if (last != null && clock >= last && clock - last < SceneView.LIVE_TICKS) {

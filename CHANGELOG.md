@@ -2,6 +2,8 @@
 
 ## 0.4.5-alpha.3 — GTNH 2.9.3 · 本地实验 / Unreleased
 
+- 修复服务端在开门时短暂卡顿，导致门内只显示波纹、目的地画面延迟约 4 秒的问题。
+- Fixed a roughly four-second delay in showing the destination when the server briefly stalled as a portal opened.
 - 实时传送门默认在后台准备普通方块的可见面，局部更新 GT 机器状态。多门轮流提交分区，完成后一起切换同一批的网格。保留[同步渲染回退开关](docs/wiki/zh/portal-projector.md#后台准备地形)。
 - Live portals prepare simple cube faces in the background and rebuild local sections for GT machine changes. Gates take turns submitting work and swap completed batches together. [Synchronous rollback](docs/wiki/en/portal-projector.md#background-terrain-preparation) is available.
 
