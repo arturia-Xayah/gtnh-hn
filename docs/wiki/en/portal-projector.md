@@ -51,12 +51,12 @@ The new renderer is enabled by default. In the `client` section of `config/struc
 
 Live portals prepare terrain in the background by default. The current complete terrain stays visible during updates. A new gate briefly shows its surface while its first terrain is prepared. A short cache helps when you glance away and back. Gates share a worker and a submission budget. Snapshots are unchanged.
 
-If blocks look wrong, first set `B:asyncPortalMeshes=false` under `client` in `config/structureterminal.cfg` and restart. This restores the alpha.2 synchronous path while keeping the new camera, FPS and resolution controls. A caught runtime exception during preparation or upload triggers a synchronous retry for that view.
+If blocks look wrong, first set `B:asyncPortalMeshes=false` under `client` in `config/structureterminal.cfg` and restart. This restores synchronous terrain preparation while keeping the new camera, FPS and resolution controls. A caught runtime exception during preparation or upload triggers a synchronous retry for that view.
 
 ## Rollback
 
 - Back up your world and settings first. For legacy rendering, set `B:experimentalPortal=false` and restart the client. Legacy mode uses the local `portalSceneResolution` and `portalSceneFps`. A caught runtime exception disables experimental rendering for the session. Disable it manually for blank images, flicker or poor performance.
-- For full rollback, stop both sides and replace the experimental JAR with `gtnh-hn-0.4.4-GTNH-2.9.3.jar`. Keep only one HN JAR per installation. The old version ignores the two new quality settings and may discard them when saving. Restore backups to undo gameplay or configuration changes.
+- For full rollback, stop both sides and replace the experimental JAR with `gtnh-hn-0.4.4-GTNH-2.9.3.jar`. Keep only one HN JAR per installation. The old version ignores the two new quality settings and may discard them when saving. The quest chapter may persist in the world. Restore your backups for a full rollback.
 
 ---
 

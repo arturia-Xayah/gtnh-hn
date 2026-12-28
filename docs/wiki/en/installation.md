@@ -8,7 +8,9 @@
 
 Source version: **0.4.5-alpha.3**, for **GTNH 2.9.3**. [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) · [Changelog](../../../CHANGELOG.md).
 
-This is a local experiment. The public release is still 0.4.4. Back up your world and settings before testing. See [activation and rollback](portal-projector.md).
+[Pre-release 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [Stable 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [Portal settings and rollback](portal-projector.md)
+
+Back up your world and settings before updating. Replace local builds manually even if the filename matches. The chapter can persist in a saved world after a downgrade. Restore your backup for a full rollback.
 
 ## Installation and upgrades
 

@@ -35,9 +35,9 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 This branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.5-alpha.3**. Match the pack version in the JAR filename to your installation.
 
-Unpublished local experiment. The stable release is 0.4.4. [Portal quality settings and rollback](docs/wiki/en/portal-projector.md)
+[Pre-release 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [Stable 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [Portal quality settings and rollback](docs/wiki/en/portal-projector.md)
 
-Look for **GTNH-HN · 少点几下** at the end of the quest book. This local build adds the Chinese chapter to new and existing worlds. Update the server too when playing online.
+Look for **GTNH-HN · 少点几下** at the end of the quest book. The pre-release adds the Chinese chapter to new and existing worlds. Update the server too when playing online.
 
 1. Download the JAR for your GTNH version from [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) and place it in `mods`. Multiplayer clients and servers need the same version.
 2. Replace the previous merged mod JAR and remove duplicate standalone AE Order Optimizer, Plasma Forge Power and AE Storage Vault JARs.

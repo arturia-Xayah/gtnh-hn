@@ -1,24 +1,39 @@
 # 更新日志 / Changelog
 
-## 0.4.5-alpha.3 — GTNH 2.9.3 · 本地实验 / Unreleased
+## 0.4.5-alpha.3 — GTNH 2.9.3 · 预发布 / Pre-release · 2026-12-28
 
-- 新增任务书章节「GTNH-HN · 少点几下」。52 个任务沿用原版前置进度。实物任务保留材料，说明页读完打勾即可。
-- Added a Chinese quest chapter with 52 tasks, shared GTNH prerequisites, non-consuming item checks and reading checkboxes.
+### 传送门实时画面
 
-- 修复服务端在开门时短暂卡顿，导致门内只显示波纹、目的地画面延迟约 4 秒的问题。
-- Fixed a roughly four-second delay in showing the destination when the server briefly stalled as a portal opened.
-- 实时传送门默认在后台准备普通方块的可见面，局部更新 GT 机器状态。多门轮流提交分区，完成后一起切换同一批的网格。保留[同步渲染回退开关](docs/wiki/zh/portal-projector.md#后台准备地形)。
-- Live portals prepare simple cube faces in the background and rebuild local sections for GT machine changes. Gates take turns submitting work and swap completed batches together. [Synchronous rollback](docs/wiki/en/portal-projector.md#background-terrain-preparation) is available.
+- 新放置的投影主机默认开启实时画面，已有门保留原设置。站在门前左右移动时，出口附近的方块会随视角移动。门内画面按门形裁切，远端生物移动更平滑。
+- 在「传送设置」里为每扇门单独调整 **FPS 和分辨率**，两项默认 Auto。实时画面会根据门在屏幕上的大小调整清晰度。GT 闪存可以复制这两项设置。
+- 客户端在后台准备地形，只重建受变化影响的区域。多扇门同时可见时会轮流处理更新，准备好再切换画面。快照仍每 200 tick 更新一次。
+- 修复开门时服务端短暂卡顿，导致门内只剩波纹、目的地画面要多等约 4 秒才出现的问题。
 
-## 0.4.5-alpha.2 — GTNH 2.9.3 · 本地实验 / Unreleased
+### 任务书新增「GTNH-HN · 少点几下」
 
-- 新渲染器与新门的实时画面默认开启。已有门和已保存的客户端开关不变。在[传送设置](docs/wiki/zh/portal-projector.md)中单独设置每扇门的 FPS 和分辨率，两项默认 Auto。GT 闪存可复制这两项。快照仍每 200 tick 刷新。
-- New installations enable the renderer and new gates start in Live mode. Existing preferences are preserved. [Connection](docs/wiki/en/portal-projector.md) now offers per-gate FPS and resolution, both set to Auto by default. GT Data Sticks copy both settings. Snapshots still update every 200 ticks.
+新世界和旧存档都会在原版任务书末尾加入这一章，无需手动导入或重载任务库。**52 个新任务**沿用 15 个原版任务的前置进度。17 个任务只检查背包里的物品，另外 35 个说明任务读完打勾即可。
 
-## 0.4.5-alpha.1 — GTNH 2.9.3 · 本地实验 / Unreleased
+完成 ME 元件聚合存储器主机任务后，可领取 **4096k 物品元件和流体元件各 2 个**，同时解锁六篇说明，包括吸收元件、共享容量和退回空元件。
 
-- 新增默认关闭的[传送门实时画面实验](docs/wiki/zh/portal-projector.md)。根据可见区域和屏幕像素调整清晰度，每帧按眼位计算视差，平滑显示远端实体。按门形遮罩画面，局部地形变化可增量同步。保留旧渲染器与快照模式。
-- Added an opt-in [live portal experiment](docs/wiki/en/portal-projector.md) with screen-aware resolution, per-frame parallax, smoother actors, aperture masking and incremental terrain updates. The original renderer remains the default and snapshots are unchanged.
+### 安装与回退
+
+适用于 **GTNH 2.9.3**。请先备份世界和配置，客户端与服务端都替换为本次的 JAR，每端只保留一个 HN。使用过同名本地测试包的玩家也请手动替换。
+
+如果门内画面异常，在客户端 `config/structureterminal.cfg` 的 `client` 区段设置 `B:asyncPortalMeshes=false` 并重启，可保留新视角和画质设置。设置 `B:experimentalPortal=false` 并重启可恢复旧渲染。任务书章节会随世界保存，换回旧版不保证移除该章。完整回退请还原备份。
+
+[传送门画质与回退](docs/wiki/zh/portal-projector.md) · [任务书与升级](docs/wiki/zh/installation.md#任务书)
+
+---
+
+### English
+
+**Live portals.** New projectors start in Live mode. Existing gates keep their settings. The view follows your eye position, clips to the gate shape and smooths entity movement. Set FPS and resolution per gate or leave both on Auto. GT Data Sticks copy both settings. The client prepares terrain in the background and shares updates across visible gates. Snapshots still refresh every 200 ticks. A brief server stall during opening no longer leaves only ripples visible for roughly four extra seconds.
+
+**Quest book.** New and existing worlds get the Chinese chapter **GTNH-HN · 少点几下** automatically. Its 17 non-consuming item checks and 35 reading tasks reuse progress from 15 GTNH quests. The vault controller quest awards two 4096k item cells and two 4096k fluid cells and unlocks six guides.
+
+**Upgrade.** Back up your world and settings. Replace HN on both client and server, including local builds with the same filename. No quest import or reset is needed. You can switch off background terrain preparation or restore the previous renderer. The chapter can persist in a saved world after a downgrade. Restore your backup for a full rollback.
+
+[Portal settings and rollback](docs/wiki/en/portal-projector.md) · [Installation and quest book](docs/wiki/en/installation.md#quest-book)
 
 ## 0.4.4 — GTNH 2.9.3 · 2026-12-21
 

@@ -8,7 +8,9 @@
 
 当前源码版本为 **0.4.5-alpha.3**，适配 **GTNH 2.9.3**。[Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) · [查看更新日志](../../../CHANGELOG.md)。
 
-本地实验版尚未发布。正式版仍为 0.4.4。测试前备份存档和配置，参阅[实验开关和回退方法](portal-projector.md)。
+[预发布版 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门设置与回退](portal-projector.md)
+
+升级前请备份存档和配置。用过同名本地测试包时，请手动替换 JAR。任务书章节会随世界保存，换回旧版不保证移除该章。完整回退请还原备份。
 
 从 2.9.1 更换到 2.9.3 时，请手动更换对应版本的 HN。游戏内更新只会查找与当前整合包版本一致的发行包。
 
