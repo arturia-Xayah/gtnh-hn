@@ -4,9 +4,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +35,10 @@ public final class HandyChapter {
     private static final String RESOURCE = "/assets/gtnh-hn/quests/chapter.json";
     private static final UUID LINE = stableId("chapter");
 
+    private static final UUID AE = new UUID(0L, 35L);
+    private static final String NAME = "GTNH-HN · 自动化与建造";
+    private static final String INTRO = "搭建多方块、分配 AE 原料、扩充存储、接线和设置传送门。";
+
     private HandyChapter() {}
 
     static UUID stableId(String key) {
@@ -51,16 +58,19 @@ public final class HandyChapter {
             NBTTagList lines = incoming.getTagList("questLines", 10);
             NBTTagList quests = incoming.getTagList("questDatabase", 10);
             if (lines.tagCount() == 0 || quests.tagCount() == 0) return;
-            int order = -1;
+            NBTTagCompound installed = null;
             for (int i = 0; i < lines.tagCount(); i++) {
                 NBTTagCompound line = lines.getCompoundTagAt(i);
-                if (LINE.equals(id(line, "questLineID"))) return;
-                order = Math.max(order, line.getInteger("order"));
+                if (LINE.equals(id(line, "questLineID"))) installed = line;
+            }
+            Book book = read();
+            if (installed != null) {
+                updateText(book, installed, quests);
+                placeAfterAE(lines, installed, false);
+                return;
             }
             Set<UUID> existing = new HashSet<>();
             for (int i = 0; i < quests.tagCount(); i++) existing.add(id(quests.getCompoundTagAt(i), "questID"));
-
-            Book book = read();
             Map<String, UUID> ids = book.resolve(existing);
             // Stage the entire chapter before appending anything. A missing mod, bad resource
             // or conflicting UUID must not leave half of a chapter in a player's world.
@@ -76,22 +86,69 @@ public final class HandyChapter {
                 additions.put(key, quest.definition(ids));
             }
             NBTTagCompound chapter = identified("questLineID", LINE);
-            chapter.setInteger("order", Math.addExact(order, 1));
             chapter.setTag("quests", positions);
             NBTTagCompound props = properties(chapter);
-            props.setString("name", "GTNH-HN · 少点几下");
-            props.setString("desc", "建机器、写样板、搬库存。");
+            props.setString("name", NAME);
+            props.setString("desc", INTRO);
             props.setString("visibility", "UNLOCKED");
             props.setString("bg_image", "gtnh-hn:textures/quests/chapter.png");
             props.setInteger("bg_size", 880);
             props.setTag("icon", Stack.tag("gtnh-hn:structure_terminal", 0, 1));
 
+            placeAfterAE(lines, chapter, true);
             for (NBTTagCompound quest : additions.values()) quests.appendTag(quest);
             lines.appendTag(chapter);
             LOG.info("Added {} HN quests to the loaded BetterQuesting book", additions.size());
         } catch (IOException | RuntimeException error) {
             LOG.warn("Skipping HN chapter. Keeping the incoming BetterQuesting book unchanged.", error);
         }
+    }
+
+    // BQ reads chapters through a sorted map keyed by order. Duplicate order values hide chapters.
+    // First establish a complete order, then move only HN, keeping all other chapters in sequence.
+    static void placeAfterAE(NBTTagList lines, NBTTagCompound chapter, boolean firstInstall) {
+        List<NBTTagCompound> ordered = new ArrayList<>();
+        NBTTagCompound ae = null;
+        for (int i = 0; i < lines.tagCount(); i++) {
+            NBTTagCompound line = lines.getCompoundTagAt(i);
+            if (line == chapter) continue;
+            if (AE.equals(id(line, "questLineID"))) ae = line;
+            ordered.add(line);
+        }
+        if (ae == null && !firstInstall) return;
+        ordered.sort(
+            Comparator.comparingInt(
+                line -> line.hasKey("order", 99) && line.getInteger("order") >= 0 ? line.getInteger("order")
+                    : Integer.MAX_VALUE));
+        ordered.add(ae == null ? ordered.size() : ordered.indexOf(ae) + 1, chapter);
+        for (int i = 0; i < ordered.size(); i++) ordered.get(i)
+            .setInteger("order", i);
+    }
+
+    private static NBTTagCompound textOf(NBTTagCompound entry) {
+        return entry.getCompoundTag("properties")
+            .getCompoundTag("betterquesting");
+    }
+
+    // Only upgrade the exact text shipped in alpha.3. Editors may have changed either field
+    // independently. Never recreate deleted tasks or replace a definition to update its prose.
+    static void updateText(Book book, NBTTagCompound chapter, NBTTagList quests) {
+        Map<UUID, Quest> byId = new HashMap<>();
+        for (Quest q : book.quests) byId.put(stableId(q.key), q);
+        for (int i = 0; i < quests.tagCount(); i++) {
+            NBTTagCompound entry = quests.getCompoundTagAt(i);
+            Quest q = byId.get(id(entry, "questID"));
+            if (q == null) continue;
+            NBTTagCompound text = textOf(entry);
+            if (text.getString("name")
+                .equals(q.previousTitle)) text.setString("name", q.title);
+            String desc = text.getString("desc");
+            if (!q.description.equals(desc) && UUID.nameUUIDFromBytes(desc.getBytes(StandardCharsets.UTF_8))
+                .equals(q.previousDescriptionId)) text.setString("desc", q.description);
+        }
+        NBTTagCompound text = textOf(chapter);
+        if ("GTNH-HN · 少点几下".equals(text.getString("name"))) text.setString("name", NAME);
+        if ("建机器、写样板、搬库存。".equals(text.getString("desc"))) text.setString("desc", INTRO);
     }
 
     private static UUID id(NBTTagCompound tag, String prefix) {
@@ -154,7 +211,8 @@ public final class HandyChapter {
 
     static final class Quest {
 
-        String key, title, description;
+        String key, title, description, previousTitle;
+        UUID previousDescriptionId;
         Stack icon;
         int x, y;
         boolean main, any;

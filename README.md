@@ -33,11 +33,11 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## 快速安装
 
-当前源码为 **0.4.5-alpha.3**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
+当前开发版为 **0.4.5-alpha.4**，适配 **GTNH 2.9.3 / Minecraft 1.7.10**。下载时请核对文件名中的整合包版本。
 
 [下载预发布版 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门画质设置与回退](docs/wiki/zh/portal-projector.md)
 
-打开任务书，翻到末尾的 **GTNH-HN · 少点几下**。预发布版会自动为新世界和旧存档添加这一章。联机时请同步更新服务端。
+开发版 **0.4.5-alpha.4** 的任务书里，**GTNH-HN · 自动化与建造** 紧跟在 AE 章节下方。已发布的 **alpha.3** 仍在任务书末尾，名为「GTNH-HN · 少点几下」。联机时请同步更新服务端。
 
 1. 从 [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) 下载对应 GTNH 版本的 JAR，放入 `mods`；联机客户端和服务器使用相同版本。
 2. 替换旧版 GTNH-HN／GTNH现代化升级／结构终端 JAR，并移除重复安装的独立 AE Order Optimizer、Plasma Forge Power、AE Storage Vault。

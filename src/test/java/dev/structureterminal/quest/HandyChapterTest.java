@@ -7,12 +7,15 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -132,9 +135,98 @@ public class HandyChapterTest {
     }
 
     @Test
-    public void picturesArePackaged() {
-        for (String art : Arrays.asList("chapter", "cards", "cells", "vault", "split")) {
-            assertNotNull(HandyChapter.class.getResource("/assets/gtnh-hn/textures/quests/" + art + ".png"));
+    public void schematicLinksResolveAndTextUsesThemeColors() {
+        Pattern tag = Pattern.compile("\\[img height=([0-9]+)\\]gtnh-hn:(textures/quests/[a-z]+\\.png)\\[/img\\]");
+        Set<String> pictures = new HashSet<>();
+        for (Quest quest : book.quests) {
+            assertNotNull(quest.previousTitle);
+            assertNotNull(quest.previousDescriptionId);
+            assertFalse(quest.description.contains("§"));
+            Matcher links = tag.matcher(quest.description);
+            while (links.find()) {
+                assertTrue(Integer.parseInt(links.group(1)) > 0);
+                assertNotNull(quest.key, HandyChapter.class.getResource("/assets/gtnh-hn/" + links.group(2)));
+                pictures.add(links.group(2));
+            }
+            assertFalse(
+                quest.key,
+                links.replaceAll("")
+                    .contains("[img"));
+        }
+        assertTrue(pictures.size() >= 50);
+        assertNotNull(HandyChapter.class.getResource("/assets/gtnh-hn/textures/quests/chapter.png"));
+    }
+
+    @Test
+    public void reorderUsesStoredIdsAndKeepsOtherChaptersInOrder() {
+        for (int start : new int[] { 0, 2, 3, -1 }) {
+            NBTTagList lines = new NBTTagList();
+            NBTTagCompound chapter = entry("questLineID", HandyChapter.stableId("chapter"));
+            int order = 0;
+            for (int n : new int[] { 14, 35, 20 }) {
+                if (order == start) chapter.setInteger("order", order++);
+                NBTTagCompound line = entry("questLineID", new UUID(0, n));
+                line.setInteger("order", order++);
+                lines.appendTag(line);
+            }
+            if (start == 3) chapter.setInteger("order", start);
+            if (start != -1) lines.appendTag(chapter);
+            HandyChapter.placeAfterAE(lines, chapter, start == -1);
+            if (start == -1) lines.appendTag(chapter);
+            assertEquals(2, chapter.getInteger("order"));
+            assertEquals(
+                0,
+                lines.getCompoundTagAt(0)
+                    .getInteger("order"));
+            assertEquals(
+                1,
+                lines.getCompoundTagAt(1)
+                    .getInteger("order"));
+            assertEquals(
+                3,
+                lines.getCompoundTagAt(2)
+                    .getInteger("order"));
+            NBTTagList saved = (NBTTagList) lines.copy();
+            HandyChapter.placeAfterAE(lines, chapter, false);
+            assertEquals(saved, lines);
+        }
+    }
+
+    @Test
+    public void customBookWithoutAEKeepsItsOrdering() {
+        NBTTagList lines = new NBTTagList();
+        NBTTagCompound chapter = entry("questLineID", HandyChapter.stableId("chapter"));
+        lines.appendTag(entry("questLineID", new UUID(5, 35)));
+        HandyChapter.placeAfterAE(lines, chapter, true);
+        assertEquals(1, chapter.getInteger("order"));
+        chapter.setInteger("order", 19);
+        lines.appendTag(chapter);
+        HandyChapter.placeAfterAE(lines, chapter, false);
+        assertEquals(19, chapter.getInteger("order"));
+    }
+
+    @Test
+    public void migrateOnlyOriginalFieldsAndKeepEditedTextAndTasks() {
+        Quest q = book.quests[0];
+        q.previousDescriptionId = UUID.nameUUIDFromBytes("old".getBytes(StandardCharsets.UTF_8));
+        for (boolean editTitle : new boolean[] { true, false }) {
+            NBTTagCompound saved = entry("questID", HandyChapter.stableId(q.key));
+            NBTTagCompound properties = new NBTTagCompound();
+            NBTTagCompound text = new NBTTagCompound();
+            text.setString("name", editTitle ? "custom" : q.previousTitle);
+            text.setString("desc", editTitle ? "old" : "edited");
+            properties.setTag("betterquesting", text);
+            saved.setTag("properties", properties);
+            saved.setString("tasks", "unchanged");
+            NBTTagList quests = new NBTTagList();
+            quests.appendTag(saved);
+            for (int i = 0; i < 2; i++) {
+                HandyChapter.updateText(book, new NBTTagCompound(), quests);
+                assertEquals(editTitle ? "custom" : q.title, text.getString("name"));
+                assertEquals(editTitle ? q.description : "edited", text.getString("desc"));
+                assertEquals("unchanged", saved.getString("tasks"));
+                assertEquals(1, quests.tagCount());
+            }
         }
     }
 }

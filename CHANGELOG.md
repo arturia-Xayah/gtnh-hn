@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## 0.4.5-alpha.4 — GTNH 2.9.3 · 本地测试 / Unreleased
+
+- 任务书的「GTNH-HN · 自动化与建造」现在紧跟在 AE 章节下方。重写了 52 个任务的标题和说明，放大了总览文字，正文颜色随任务书主题切换。
+- 50 个任务配有图示，包括聚合器分层搭建、装配线子网接线、三种限制卡的安装位置和 P2P 分料示例。
+- 从 alpha.3 升级时保留任务进度、前置、奖励与领取记录。管理员自行修改过的标题或正文按字段保留。无需重载任务库。
+
+The Chinese HN chapter now follows AE. All 52 quests have clearer names and instructions. The map has larger labels, the prose follows the quest book theme, and 50 pages include illustrations. Existing alpha.3 worlds retain prerequisites, progress, rewards, claims and individually edited titles or descriptions. No manual reload is needed.
+
 ## 0.4.5-alpha.3 — GTNH 2.9.3 · 预发布 / Pre-release · 2026-12-28
 
 ### 传送门实时画面
