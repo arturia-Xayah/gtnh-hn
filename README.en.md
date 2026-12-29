@@ -33,11 +33,11 @@ Minecraft **1.7.10** · GTNH **2.9.3**
 
 ## Quick installation
 
-The development branch targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.5-alpha.4**. Match the pack version in the JAR filename to your installation.
+This pre-release targets **GTNH 2.9.3 / Minecraft 1.7.10** with **0.4.5-alpha.4**. Match the pack version in the JAR filename to your installation.
 
-[Pre-release 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [Stable 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [Portal quality settings and rollback](docs/wiki/en/portal-projector.md)
+[Pre-release 0.4.5-alpha.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.4-GTNH-2.9.3) · [Stable 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [Portal quality settings and rollback](docs/wiki/en/portal-projector.md)
 
-In **0.4.5-alpha.4**, look for the Chinese chapter **GTNH-HN · 自动化与建造** just below AE. In the published **alpha.3** build, look for **GTNH-HN · 少点几下** at the end of the quest book. Update the server too when playing online.
+In **0.4.5-alpha.4**, look for the Chinese chapter **GTNH-HN · 自动化与建造** just below AE. Upgrading from alpha.3 moves the existing chapter here and renames it automatically. Update the server too when playing online.
 
 1. Download the JAR for your GTNH version from [Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) and place it in `mods`. Multiplayer clients and servers need the same version.
 2. Replace the previous merged mod JAR and remove duplicate standalone AE Order Optimizer, Plasma Forge Power and AE Storage Vault JARs.

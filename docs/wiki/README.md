@@ -6,7 +6,7 @@
 
 本手册对应 **GTNH-HN 0.4.5-alpha.4 / GTNH 2.9.3**，按功能分类阅读。每项功能独立成页，可切换中英文；说明随仓库版本保存。首次使用请从[安装与旧版升级](zh/installation.md)开始。
 
-[下载预发布版 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门画质设置与回退](zh/portal-projector.md)
+[下载预发布版 0.4.5-alpha.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.4-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门画质设置与回退](zh/portal-projector.md)
 
 [安装与更新](#安装与更新) · [建造与机器控制](#建造与机器控制) · [AE 网络与自动化](#ae-网络与自动化) · [ME 存储](#me-存储) · [传送与场景](#传送与场景) · [兼容性与配置](#兼容性与配置) · [项目资料](#项目资料)
 

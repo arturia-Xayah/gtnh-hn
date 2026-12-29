@@ -6,9 +6,9 @@
 
 ## 下载与版本
 
-当前开发版为 **0.4.5-alpha.4**，适配 **GTNH 2.9.3**。[Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) · [查看更新日志](../../../CHANGELOG.md)。
+当前预发布版为 **0.4.5-alpha.4**，适配 **GTNH 2.9.3**。[Releases](https://github.com/arturia-Xayah/gtnh-hn/releases) · [查看更新日志](../../../CHANGELOG.md)。
 
-[预发布版 0.4.5-alpha.3](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.3-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门设置与回退](portal-projector.md)
+[预发布版 0.4.5-alpha.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.5-alpha.4-GTNH-2.9.3) · [正式版 0.4.4](https://github.com/arturia-Xayah/gtnh-hn/releases/tag/v0.4.4-GTNH-2.9.3) · [传送门设置与回退](portal-projector.md)
 
 升级前请备份存档和配置。用过同名本地测试包时，请手动替换 JAR。任务书章节会随世界保存，换回旧版不保证移除该章。完整回退请还原备份。
 
@@ -18,7 +18,7 @@
 
 原“GTNH现代化升级”已更名为 GTNH-HN。首次换到改名版请手动替换 JAR，之后可继续使用游戏内更新；历史 Release 保留原文件名。
 
-1. 将对应版本的 HN JAR 放入实例的 `mods`。例如，测试新版任务书时使用 `gtnh-hn-0.4.5-alpha.4-GTNH-2.9.3.jar`。联机时客户端与服务器安装相同版本，单人游戏只需安装在客户端。
+1. 将对应版本的 HN JAR 放入实例的 `mods`。新版任务书包含在 `gtnh-hn-0.4.5-alpha.4-GTNH-2.9.3.jar` 中。联机时客户端与服务器安装相同版本，单人游戏只需安装在客户端。
 2. 移除旧版 **GTNH现代化升级 / 结构终端**，以及独立的 **AE Order Optimizer、Plasma Forge Power、AE Storage Vault** JAR。以上功能已包含在整合版中，不能重复安装。
 3. 升级前备份整个世界。RC2 将注册 ID 统一为 `gtnh-hn` 并自动映射旧 ID，无需手动修改世界。功率设置与聚合器外部数据位置不变。**0.3.0 更改了聚合器库存格式，不能直接读取 0.2.x 的仓库文件**；已有聚合器需先在旧版导出库存，升级后新建仓库并重新投入容量来源。不要删除旧文件来解除锁定。
 
@@ -26,7 +26,7 @@
 
 ## 任务书
 
-开发版 **0.4.5-alpha.4** 的任务书里，**GTNH-HN · 自动化与建造** 紧跟在 AE 章节下方。已发布的 **alpha.3** 仍在任务书末尾，名为「GTNH-HN · 少点几下」。
+打开任务书，**GTNH-HN · 自动化与建造** 紧跟在 AE 章节下方。从 alpha.3 升级后，原来的「少点几下」会自动改名并移到这里。
 
 想接装配线，打开「给装配线的每个输入位置单独接子网」，从左到右看分配网、接口和输入总线。搭聚合器时，按图里的底层、中层和顶层放方块。小窗口里可以在图文区域滚动查看后面的步骤。
 
